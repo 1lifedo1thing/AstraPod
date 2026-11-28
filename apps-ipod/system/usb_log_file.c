@@ -88,6 +88,23 @@ static bool handoff_log_write(const struct usb_handoff_trace *record)
                  USB_HANDOFF_NAME_SIZE, ack->name, ack->id, ack->tick);
         strlcat(line, field, sizeof line);
     }
+    for (unsigned int i = 0; i < MIN(record->recipient_count, MAX_NUM_QUEUES); ++i)
+    {
+        const struct usb_handoff_recipient *recipient = &record->recipients[i];
+        char label[USB_HANDOFF_NAME_SIZE + 1];
+        if (recipient->name[0])
+            snprintf(label, sizeof label, "%.*s", USB_HANDOFF_NAME_SIZE, recipient->name);
+        else
+            snprintf(label, sizeof label, "queue@%lx", (unsigned long)recipient->queue);
+
+        char field[48];
+        if (recipient->ack)
+            snprintf(field, sizeof field, " q=\"%s\"/ack%u", label, recipient->ack);
+        else
+            snprintf(field, sizeof field, " q=\"%s\"/%s", label,
+                     record->unmatched_acks ? "unconfirmed" : "missing");
+        strlcat(line, field, sizeof line);
+    }
     size_t used = strlen(line);
     memset(line + used, ' ', sizeof line - 1 - used);
     line[sizeof line - 1] = '\n';

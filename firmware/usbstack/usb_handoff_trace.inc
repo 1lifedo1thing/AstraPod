@@ -3,7 +3,7 @@
 #ifdef HAVE_USB_HANDOFF_TRACE
 #include "string-extra.h"
 
-#define HANDOFF_TRACE_MAGIC 0x48544631u
+#define HANDOFF_TRACE_MAGIC 0x48544632u
 #define HANDOFF_TRACE_PENDING 4u
 
 /* As with the breadcrumbs, the uncached DRAM alias lets an interrupted
@@ -48,6 +48,7 @@ static void handoff_trace_begin(uint32_t seq)
         active_handoff->reply_tick = active_handoff->end_tick = -1;
     active_handoff->first_command = active_handoff->first_reply = -1;
     active_handoff->expected = active_handoff->ack_count = 0;
+    active_handoff->recipient_count = active_handoff->unmatched_acks = 0;
     active_handoff->outcome = USB_HANDOFF_ACTIVE;
     ++handoff.head;
 }
@@ -55,6 +56,37 @@ static void handoff_trace_begin(uint32_t seq)
 static void handoff_trace_asked(unsigned int expected)
 {
     active_handoff->expected = expected;
+}
+
+void usb_handoff_trace_recipient(const struct event_queue *q, const char *name,
+                                 intptr_t seq)
+{
+    if (q == &usb_queue || !active_handoff || active_handoff->seq != (uint32_t)seq ||
+        active_handoff->recipient_count == MAX_NUM_QUEUES)
+        return;
+    volatile struct usb_handoff_recipient *recipient =
+        &active_handoff->recipients[active_handoff->recipient_count];
+    recipient->queue = (uintptr_t)q;
+    recipient->receiver = recipient->ack = 0;
+    if (name && *name == '&')
+        ++name;
+    strlcpy((char *)recipient->name, name ? name : "", sizeof recipient->name);
+    ++active_handoff->recipient_count;
+}
+
+void usb_handoff_trace_receive(const struct event_queue *q, intptr_t seq)
+{
+    if (!active_handoff || active_handoff->seq != (uint32_t)seq)
+        return;
+    for (unsigned int i = 0; i < active_handoff->recipient_count; ++i)
+    {
+        volatile struct usb_handoff_recipient *recipient = &active_handoff->recipients[i];
+        if (recipient->queue == (uintptr_t)q && !recipient->ack)
+        {
+            recipient->receiver = thread_self();
+            return;
+        }
+    }
 }
 
 static void handoff_trace_ack(intptr_t seq)
@@ -68,6 +100,24 @@ static void handoff_trace_ack(intptr_t seq)
     ack->tick = current_tick;
     strlcpy((char *)ack->name, thread_current_name(), sizeof ack->name);
     ++active_handoff->ack_count;
+
+    volatile struct usb_handoff_recipient *match = NULL;
+    for (unsigned int i = 0; i < active_handoff->recipient_count; ++i)
+    {
+        volatile struct usb_handoff_recipient *recipient = &active_handoff->recipients[i];
+        if (recipient->receiver != ack->id || recipient->ack)
+            continue;
+        if (match)
+        {
+            match = NULL;
+            break;
+        }
+        match = recipient;
+    }
+    if (match)
+        match->ack = active_handoff->ack_count;
+    else
+        ++active_handoff->unmatched_acks;
 }
 
 static void handoff_trace_ready(void)

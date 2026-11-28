@@ -21,15 +21,30 @@
 #include "kernel-internal.h"
 #include "queue.h"
 #include "general.h"
+#include "usb_handoff_trace.h"
 
 /* This array holds all queues that are initiated. It is used for broadcast. */
 static struct
 {
     struct event_queue *queues[MAX_NUM_QUEUES+1];
+#ifdef HAVE_USB_HANDOFF_TRACE
+    const char *names[MAX_NUM_QUEUES];
+#endif
 #ifdef HAVE_CORELOCK_OBJECT
     struct corelock cl;
 #endif
 } all_queues SHAREDBSS_ATTR;
+
+#ifdef HAVE_USB_HANDOFF_TRACE
+static inline void trace_usb_receive(const struct event_queue *q,
+                                     const struct queue_event *ev)
+{
+    if (UNLIKELY(ev->id == SYS_USB_CONNECTED))
+        usb_handoff_trace_receive(q, ev->data);
+}
+#else
+#define trace_usb_receive(q, ev) do {} while (0)
+#endif
 
 /****************************************************************************
  * Queue handling stuff
@@ -192,7 +207,12 @@ static inline void queue_wake_waiter(struct event_queue *q)
 }
 
 /* Queue must not be available for use during this call */
+#ifdef HAVE_USB_HANDOFF_TRACE
+void queue_init_named(struct event_queue *q, bool register_queue,
+                      const char *name)
+#else
 void queue_init(struct event_queue *q, bool register_queue)
+#endif
 {
     int oldlevel = disable_irq_save();
 
@@ -225,12 +245,22 @@ void queue_init(struct event_queue *q, bool register_queue)
         {
             /* Add it to the all_queues array */
             *p = q;
+#ifdef HAVE_USB_HANDOFF_TRACE
+            all_queues.names[p - queues] = name;
+#endif
             corelock_unlock(&all_queues.cl);
         }
     }
 
     restore_irq(oldlevel);
 }
+
+#ifdef HAVE_USB_HANDOFF_TRACE
+void (queue_init)(struct event_queue *q, bool register_queue)
+{
+    queue_init_named(q, register_queue, NULL);
+}
+#endif
 
 /* Queue must not be available for use during this call */
 void queue_delete(struct event_queue *q)
@@ -240,7 +270,18 @@ void queue_delete(struct event_queue *q)
     corelock_lock(&q->cl);
 
     /* Remove the queue if registered */
-    remove_array_ptr((void **)all_queues.queues, q);
+    void **queues = (void **)all_queues.queues;
+#ifdef HAVE_USB_HANDOFF_TRACE
+    size_t slot = find_array_ptr(queues, q) - queues;
+    if (all_queues.queues[slot])
+    {
+        size_t remaining = MAX_NUM_QUEUES - slot - 1;
+        memmove(&all_queues.names[slot], &all_queues.names[slot + 1],
+                remaining * sizeof(all_queues.names[0]));
+        all_queues.names[MAX_NUM_QUEUES - 1] = NULL;
+    }
+#endif
+    remove_array_ptr(queues, q);
 
     corelock_unlock(&all_queues.cl);
 
@@ -315,6 +356,7 @@ void queue_wait(struct event_queue *q, struct queue_event *ev)
         q->read = rd + 1;
         rd &= QUEUE_LENGTH_MASK;
         *ev = q->events[rd];
+        trace_usb_receive(q, ev);
 
         /* Get data for a waiting thread if one */
         queue_do_fetch_sender(q->send, rd);
@@ -399,6 +441,7 @@ void queue_wait_w_tmo(struct event_queue *q, struct queue_event *ev, int ticks)
         q->read = rd + 1;
         rd &= QUEUE_LENGTH_MASK;
         *ev = q->events[rd];
+        trace_usb_receive(q, ev);
 
         /* Get data for a waiting thread if one */
         queue_do_fetch_sender(q->send, rd);
@@ -606,6 +649,7 @@ bool queue_peek_ex(struct event_queue *q, struct queue_event *ev,
 
             if(ev)
             {
+                trace_usb_receive(q, ev);
                 /* Auto-reply */
                 queue_do_auto_reply(q->send);
                 /* Get the thread waiting for reply, if any */
@@ -759,6 +803,11 @@ int queue_broadcast(long id, intptr_t data)
 
     for(q = *p; q != NULL; q = *(++p))
     {
+#ifdef HAVE_USB_HANDOFF_TRACE
+        if (UNLIKELY(id == SYS_USB_CONNECTED))
+            usb_handoff_trace_recipient(q, all_queues.names[p - all_queues.queues],
+                                        data);
+#endif
         queue_post(q, id, data);
     }
 

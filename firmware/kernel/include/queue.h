@@ -141,6 +141,15 @@ struct event_queue
 };
 
 extern void queue_init(struct event_queue *q, bool register_queue);
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK) && !defined(SIMULATOR) && !defined(BOOTLOADER)
+#define HAVE_USB_HANDOFF_TRACE
+extern void queue_init_named(struct event_queue *q, bool register_queue,
+                             const char *name);
+/* Keep the plugin API's queue_init symbol and event_queue layout. */
+#ifndef PLUGIN
+#define queue_init(q, register_queue) queue_init_named(q, register_queue, #q)
+#endif
+#endif
 extern void queue_delete(struct event_queue *q);
 extern void queue_wait(struct event_queue *q, struct queue_event *ev);
 extern void queue_wait_w_tmo(struct event_queue *q, struct queue_event *ev,
