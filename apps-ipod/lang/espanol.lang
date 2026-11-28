@@ -28033,3 +28033,8212 @@
     ipod6g: "Zumbador sin auriculares"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_EXTRAS_DISCARD
+  desc: Button dismissing an Extras editor without saving
+  user: core
+  <source>
+    *: "Discard"
+  </source>
+  <dest>
+    *: "Descartar"
+  </dest>
+  <voice>
+    *: "Descartar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_SYNC_COMPUTER_TIME
+  desc: synchronize the RTC from the resident computer PodLink session
+  user: core
+  <source>
+    *: "Sync time from computer"
+  </source>
+  <dest>
+    *: "Sincronizar hora del ordenador"
+  </dest>
+  <voice>
+    *: "Sincronizar hora del ordenador"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FOLLOW_COMPUTER_ZONE
+  desc: adopt the connected computer's time zone when syncing the clock
+  user: core
+  <source>
+    *: "Follow computer time zone"
+  </source>
+  <dest>
+    *: "Usar zona horaria del ordenador"
+  </dest>
+  <voice>
+    *: "Usar zona horaria del ordenador"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_LYRICS_LEAD
+  desc: milliseconds added to the playback time used by the lyrics viewer
+  user: core
+  <source>
+    *: "Lyrics lead"
+  </source>
+  <dest>
+    *: "Adelanto de la letra"
+  </dest>
+  <voice>
+    *: "Adelanto de la letra"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_TITLE
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Hand off to computer"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "Pasar al ordenador"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_PREPARING
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Handing off…"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "Pasando al ordenador…"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_ACCEPT
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Hand off"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "Transferir"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_LEAVE
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Keep on iPod"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "Seguir en el iPod"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_NOT_FOUND
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Song not found on the computer"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "Canción no encontrada en el ordenador"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_FAILED
+  desc: Continuity handoff
+  user: core
+  <source>
+    *: none
+    ipod6g: "Handoff failed"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "No se pudo transferir"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_USB
+  desc: deprecated
+  user: core
+  <source>
+    *: none
+  </source>
+  <dest>
+    *: none
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_NO_RESPONSE
+  desc: Continuity handoff failure reason
+  user: core
+  <source>
+    *: none
+    ipod6g: "The computer did not respond"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "El ordenador no respondió"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HANDOFF_HOST_FAILED
+  desc: Continuity handoff failure reason
+  user: core
+  <source>
+    *: none
+    ipod6g: "Could not start playback on the computer"
+  </source>
+  <dest>
+    *: none
+    ipod6g: "No se pudo reproducir en el ordenador"
+  </dest>
+  <voice>
+    *: none
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_UI_ANIMATIONS
+  desc: Global screen transitions setting
+  user: core
+  <source>
+    *: "Animations"
+  </source>
+  <dest>
+    *: "Animaciones"
+  </dest>
+  <voice>
+    *: "Animaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_NATIVE_THEME
+  desc: Picker for built-in and custom native themes in Theme Settings
+  user: core
+  <source>
+    *: "Native theme"
+  </source>
+  <dest>
+    *: "Tema nativo"
+  </dest>
+  <voice>
+    *: "Tema nativo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_STATUS_COVER_TINT
+  desc: Setting to let the status bar follow the current cover
+  user: core
+  <source>
+    *: "Status Bar Cover Tint"
+  </source>
+  <dest>
+    *: "Teñir barra con la portada"
+  </dest>
+  <voice>
+    *: "Teñir barra con la portada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_HIRES_CONVERT_NOTICE
+  desc: High sample rate library conversion
+  user: core
+  <source>
+    *: "Skipped audio above 48 kHz. Convert to 48 or 44.1 kHz FLAC."
+  </source>
+  <dest>
+    *: "Se omitió el audio de más de 48 kHz. Conviértalo a FLAC de 48 o 44,1 kHz."
+  </dest>
+  <voice>
+    *: "Se omitió el audio de más de 48 kHz. Conviértalo a FLAC de 48 o 44,1 kHz."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONVERT_LIBRARY_48
+  desc: High sample rate library conversion
+  user: core
+  <source>
+    *: "Convert library to 48 kHz FLAC"
+  </source>
+  <dest>
+    *: "Convertir biblioteca a FLAC de 48 kHz"
+  </dest>
+  <voice>
+    *: "Convertir biblioteca a FLAC de 48 kHz"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_LIBRARY_CONVERT_PROGRESS
+  desc: High sample rate library conversion
+  user: core
+  <source>
+    *: "Checked %d, converted %d. Menu to cancel. %s"
+  </source>
+  <dest>
+    *: "Revisados: %d. Convertidos: %d. Menú cancela. %s"
+  </dest>
+  <voice>
+    *: "Revisados: %d. Convertidos: %d. Menú cancela. %s"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_LIBRARY_CONVERT_RESULTS
+  desc: High sample rate library conversion
+  user: core
+  <source>
+    *: "Converted %d, already converted %d, unsupported %d, failed %d"
+  </source>
+  <dest>
+    *: "Convertidos: %d, ya convertidos: %d, incompatibles: %d, fallidos: %d"
+  </dest>
+  <voice>
+    *: "Convertidos: %d, ya convertidos: %d, incompatibles: %d, fallidos: %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PODLINK_DIAGNOSTICS
+  desc: opens the PodLink benchmark screen from the Debug menu
+  user: core
+  <source>
+    *: "PodLink"
+  </source>
+  <dest>
+    *: "~PodLink"
+  </dest>
+  <voice>
+    *: "~PodLink"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PLAY_NOW
+  desc: choosing a track while the queue plays: play it next, now, and keep the queue
+  user: core
+  <source>
+    *: "Play Now"
+  </source>
+  <dest>
+    *: "Reproducir ahora"
+  </dest>
+  <voice>
+    *: "Reproducir ahora"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_NEW_QUEUE
+  desc: choosing a track while the queue plays: replace the queue with its list
+  user: core
+  <source>
+    *: "New Queue"
+  </source>
+  <dest>
+    *: "Nueva cola"
+  </dest>
+  <voice>
+    *: "Nueva cola"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PLAY_NOW_PROMPT
+  desc: asked when a track is chosen while the queue plays; buttons Play Now and New Queue
+  user: core
+  <source>
+    *: "Play it now, or start a new queue?"
+  </source>
+  <dest>
+    *: "¿Reproducir ahora o iniciar una cola nueva?"
+  </dest>
+  <voice>
+    *: "¿Reproducir ahora o iniciar una cola nueva?"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_CAPTURE_ERROR
+  desc: Recording stopped because the input, encoder or file failed
+  user: core
+  <source>
+    *: none
+    recording: "Recording error"
+  </source>
+  <dest>
+    *: none
+    recording: "Error de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Error de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_CAPTURE_UNAVAILABLE
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Audio capture is unavailable in the simulator"
+  </source>
+  <dest>
+    *: none
+    recording: "El simulador no puede grabar audio"
+  </dest>
+  <voice>
+    *: none
+    recording: "El simulador no puede grabar audio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_INPUT_GAIN
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Microphone Gain"
+  </source>
+  <dest>
+    *: none
+    recording: "Ganancia del micrófono"
+  </dest>
+  <voice>
+    *: none
+    recording: "Ganancia del micrófono"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_FORMAT
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Recording Format"
+  </source>
+  <dest>
+    *: none
+    recording: "Formato de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Formato de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_FREQUENCY
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Recording Sample Rate"
+  </source>
+  <dest>
+    *: none
+    recording: "Frecuencia de muestreo"
+  </dest>
+  <voice>
+    *: none
+    recording: "Frecuencia de muestreo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_CHANNELS
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Recording Channels"
+  </source>
+  <dest>
+    *: none
+    recording: "Canales de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Canales de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_START_DURATION
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Start Hold Time"
+  </source>
+  <dest>
+    *: none
+    recording: "Tiempo de espera para iniciar"
+  </dest>
+  <voice>
+    *: none
+    recording: "Tiempo de espera para iniciar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_STOP_DURATION
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Stop Hold Time"
+  </source>
+  <dest>
+    *: none
+    recording: "Tiempo de espera para parar"
+  </dest>
+  <voice>
+    *: none
+    recording: "Tiempo de espera para parar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_FOLDER
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Recording Folder"
+  </source>
+  <dest>
+    *: none
+    recording: "Carpeta de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Carpeta de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_PRESET_LOAD
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Browse Recording Presets"
+  </source>
+  <dest>
+    *: none
+    recording: "Explorar preajustes de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Explorar preajustes de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_PRESET_SAVE
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Save Recording Preset"
+  </source>
+  <dest>
+    *: none
+    recording: "Guardar preajuste de grabación"
+  </dest>
+  <voice>
+    *: none
+    recording: "Guardar preajuste de grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIEW_WAVEFORM
+  desc: WAV file context menu
+  user: core
+  <source>
+    *: "View waveform"
+  </source>
+  <dest>
+    *: "Ver forma de onda"
+  </dest>
+  <voice>
+    *: "Ver forma de onda"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_COVER_FLOW_TITLE
+  desc: Album Covers' status bar title under Classic
+  user: core
+  <source>
+    *: "Cover Flow"
+  </source>
+  <dest>
+    *: "~Cover Flow"
+  </dest>
+  <voice>
+    *: "~Cover Flow"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NOT_AVAILABLE
+  desc: Fruit Company: splash for a stock row AstraPod has nothing behind
+  user: core
+  <source>
+    *: "Not available on AstraPod"
+  </source>
+  <dest>
+    *: "No disponible en AstraPod"
+  </dest>
+  <voice>
+    *: "No disponible en AstraPod"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_EXTRAS
+  desc: Fruit Company: the main menu's Extras
+  user: core
+  <source>
+    *: "Extras"
+  </source>
+  <dest>
+    *: "~Extras"
+  </dest>
+  <voice>
+    *: "~Extras"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_VIDEOS
+  desc: Fruit Company: the main menu's Videos
+  user: core
+  <source>
+    *: "Videos"
+  </source>
+  <dest>
+    *: "Vídeos"
+  </dest>
+  <voice>
+    *: "Vídeos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_PHOTOS
+  desc: Fruit Company: the main menu's Photos
+  user: core
+  <source>
+    *: "Photos"
+  </source>
+  <dest>
+    *: "Fotos"
+  </dest>
+  <voice>
+    *: "Fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_COMPILATIONS
+  desc: Fruit Company: Music > Compilations
+  user: core
+  <source>
+    *: "Compilations"
+  </source>
+  <dest>
+    *: "Recopilaciones"
+  </dest>
+  <voice>
+    *: "Recopilaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SONGS
+  desc: Songs in Music and Shuffle
+  user: core
+  <source>
+    *: "Songs"
+  </source>
+  <dest>
+    *: "Canciones"
+  </dest>
+  <voice>
+    *: "Canciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENRES
+  desc: Fruit Company: Music > Genres
+  user: core
+  <source>
+    *: "Genres"
+  </source>
+  <dest>
+    *: "Géneros"
+  </dest>
+  <voice>
+    *: "Géneros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_COMPOSERS
+  desc: Fruit Company: Music > Composers
+  user: core
+  <source>
+    *: "Composers"
+  </source>
+  <dest>
+    *: "Autores"
+  </dest>
+  <voice>
+    *: "Autores"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALARMS
+  desc: Fruit Company: Extras > Alarms
+  user: core
+  <source>
+    *: "Alarms"
+  </source>
+  <dest>
+    *: "Alarmas"
+  </dest>
+  <voice>
+    *: "Alarmas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_CALENDARS
+  desc: Fruit Company: Extras > Calendars
+  user: core
+  <source>
+    *: "Calendars"
+  </source>
+  <dest>
+    *: "Calendarios"
+  </dest>
+  <voice>
+    *: "Calendarios"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_CLOCKS
+  desc: Fruit Company: Settings > Main Menu's row for the clocks
+  user: core
+  <source>
+    *: "Clocks"
+  </source>
+  <dest>
+    *: "Reloj internacional"
+  </dest>
+  <voice>
+    *: "Reloj internacional"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_CONTACTS
+  desc: Fruit Company: Extras > Contacts
+  user: core
+  <source>
+    *: "Contacts"
+  </source>
+  <dest>
+    *: "Contactos"
+  </dest>
+  <voice>
+    *: "Contactos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NOTES
+  desc: Fruit Company: Extras > Notes
+  user: core
+  <source>
+    *: "Notes"
+  </source>
+  <dest>
+    *: "Notas"
+  </dest>
+  <voice>
+    *: "Notas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SCREEN_LOCK
+  desc: Fruit Company: Extras > Screen Lock
+  user: core
+  <source>
+    *: "Screen Lock"
+  </source>
+  <dest>
+    *: "Bloqueo pantalla"
+  </dest>
+  <voice>
+    *: "Bloqueo pantalla"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_STOPWATCH
+  desc: Fruit Company: Extras > Stopwatch
+  user: core
+  <source>
+    *: "Stopwatch"
+  </source>
+  <dest>
+    *: "Cronómetro"
+  </dest>
+  <voice>
+    *: "Cronómetro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SLEEP
+  desc: Fruit Company: Settings > Main Menu's Sleep row
+  user: core
+  <source>
+    *: "Sleep"
+  </source>
+  <dest>
+    *: "Reposo"
+  </dest>
+  <voice>
+    *: "Reposo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MUSIC_MENU
+  desc: Fruit Company: Settings > Music Menu
+  user: core
+  <source>
+    *: "Music Menu"
+  </source>
+  <dest>
+    *: "Menú Música"
+  </dest>
+  <voice>
+    *: "Menú Música"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_VOLUME_LIMIT
+  desc: Fruit Company: Settings > Volume Limit
+  user: core
+  <source>
+    *: "Volume Limit"
+  </source>
+  <dest>
+    *: "Límite de volumen"
+  </dest>
+  <voice>
+    *: "Límite de volumen"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_EQ
+  desc: Fruit Company: Settings > EQ
+  user: core
+  <source>
+    *: "EQ"
+  </source>
+  <dest>
+    *: "~EQ"
+  </dest>
+  <voice>
+    *: "~EQ"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SOUND_CHECK
+  desc: Fruit Company: Settings > Sound Check, the ReplayGain setting
+  user: core
+  <source>
+    *: "Sound Check"
+  </source>
+  <dest>
+    *: "Ajuste volumen"
+  </dest>
+  <voice>
+    *: "Ajuste volumen"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_CLICKER
+  desc: Fruit Company: Settings > Clicker, the piezo click
+  user: core
+  <source>
+    *: "Clicker"
+  </source>
+  <dest>
+    *: "~Clicker"
+  </dest>
+  <voice>
+    *: "~Clicker"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DATE_TIME
+  desc: Fruit Company: Settings > Date & Time
+  user: core
+  <source>
+    *: "Date & Time"
+  </source>
+  <dest>
+    *: "Fecha y hora"
+  </dest>
+  <voice>
+    *: "Fecha y hora"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SORT_BY
+  desc: Fruit Company: Settings > Sort By
+  user: core
+  <source>
+    *: "Sort By"
+  </source>
+  <dest>
+    *: "Ordenar por"
+  </dest>
+  <voice>
+    *: "Ordenar por"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_LEGAL
+  desc: Fruit Company: Settings > Legal, the licence
+  user: core
+  <source>
+    *: "Legal"
+  </source>
+  <dest>
+    *: "Copyright"
+  </dest>
+  <voice>
+    *: "Copyright"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ADVANCED_SETTINGS
+  desc: Fruit Company: Settings > Advanced Settings, AstraPod's own Settings
+  user: core
+  <source>
+    *: "Advanced Settings"
+  </source>
+  <dest>
+    *: "Ajustes avanzados"
+  </dest>
+  <voice>
+    *: "Ajustes avanzados"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RADIO
+  desc: Fruit Company: Settings > Main Menu and Music Menu's Radio row
+  user: core
+  <source>
+    *: "Radio"
+  </source>
+  <dest>
+    *: "~Radio"
+  </dest>
+  <voice>
+    *: "~Radio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MOVIES
+  desc: Fruit Company: Videos > Movies
+  user: core
+  <source>
+    *: "Movies"
+  </source>
+  <dest>
+    *: "Películas"
+  </dest>
+  <voice>
+    *: "Películas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RENTALS
+  desc: Fruit Company: Videos > Rentals
+  user: core
+  <source>
+    *: "Rentals"
+  </source>
+  <dest>
+    *: "Alquileres"
+  </dest>
+  <voice>
+    *: "Alquileres"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_TV_SHOWS
+  desc: Fruit Company: Videos > TV Shows
+  user: core
+  <source>
+    *: "TV Shows"
+  </source>
+  <dest>
+    *: "Programas de TV"
+  </dest>
+  <voice>
+    *: "Programas de TV"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MUSIC_VIDEOS
+  desc: Fruit Company: Videos > Music Videos
+  user: core
+  <source>
+    *: "Music Videos"
+  </source>
+  <dest>
+    *: "Videoclips"
+  </dest>
+  <voice>
+    *: "Videoclips"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_VIDEO_PLAYLISTS
+  desc: Fruit Company: Videos > Video Playlists
+  user: core
+  <source>
+    *: "Video Playlists"
+  </source>
+  <dest>
+    *: "Listas repr. vídeo"
+  </dest>
+  <voice>
+    *: "Listas repr. vídeo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALL_PHOTOS
+  desc: Fruit Company: Photos > All Photos
+  user: core
+  <source>
+    *: "All Photos"
+  </source>
+  <dest>
+    *: "Todas las fotos"
+  </dest>
+  <voice>
+    *: "Todas las fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESET_MENU
+  desc: Fruit Company: last row of Settings > Main Menu and Music Menu
+  user: core
+  <source>
+    *: "Reset Menu"
+  </source>
+  <dest>
+    *: "Restaurar menú"
+  </dest>
+  <voice>
+    *: "Restaurar menú"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESET_MAIN_MENU
+  desc: Fruit Company: Settings > Main Menu > Reset Menu's question
+  user: core
+  <source>
+    *: "Do you want to reset the main menu?"
+  </source>
+  <dest>
+    *: "¿Desea restaurar el menú principal?"
+  </dest>
+  <voice>
+    *: "¿Desea restaurar el menú principal?"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESET_MUSIC_MENU
+  desc: Fruit Company: Settings > Music Menu > Reset Menu's question
+  user: core
+  <source>
+    *: "Do you want to reset the music menu?"
+  </source>
+  <dest>
+    *: "¿Desea restaurar el menú Música?"
+  </dest>
+  <voice>
+    *: "¿Desea restaurar el menú Música?"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESET_MENU_DETAIL
+  desc: Fruit Company: Reset Menu's second line
+  user: core
+  <source>
+    *: "This will restore the menu to its original state."
+  </source>
+  <dest>
+    *: "El menú volverá a su estado original."
+  </dest>
+  <voice>
+    *: "El menú volverá a su estado original."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DATE
+  desc: Fruit Company: Settings > Date & Time > Date
+  user: core
+  <source>
+    *: "Date"
+  </source>
+  <dest>
+    *: "Fecha"
+  </dest>
+  <voice>
+    *: "Fecha"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_TIME
+  desc: Fruit Company: Settings > Date & Time > Time
+  user: core
+  <source>
+    *: "Time"
+  </source>
+  <dest>
+    *: "Hora"
+  </dest>
+  <voice>
+    *: "Hora"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_TIME_ZONE
+  desc: Fruit Company: Settings > Date & Time > Time Zone
+  user: core
+  <source>
+    *: "Time Zone"
+  </source>
+  <dest>
+    *: "Zona horaria"
+  </dest>
+  <voice>
+    *: "Zona horaria"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_24_HOUR_CLOCK
+  desc: Fruit Company: Settings > Date & Time > 24 Hour Clock
+  user: core
+  <source>
+    *: "24 Hour Clock"
+  </source>
+  <dest>
+    *: "Reloj 24 horas"
+  </dest>
+  <voice>
+    *: "Reloj 24 horas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_TIME_IN_TITLE
+  desc: Setting: the time in place of a screen's title in the status bar; Fruit Company's Settings > Date & Time > Time in Title
+  user: core
+  <source>
+    *: "Time in Title"
+  </source>
+  <dest>
+    *: "Hora en el título"
+  </dest>
+  <voice>
+    *: "Hora en el título"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_THEME_WARNING
+  desc: Native theme: the question asked before a theme that changes the menus to the stock iPod's
+  user: core
+  <source>
+    *: "This theme changes the menus to the iPod's own layout."
+  </source>
+  <dest>
+    *: "Este tema usa la disposición de los menús del iPod."
+  </dest>
+  <voice>
+    *: "Este tema usa la disposición de los menús del iPod."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_THEME_WARNING_DETAIL
+  desc: Native theme: the second line of LANG_FRUIT_THEME_WARNING
+  user: core
+  <source>
+    *: "AstraPod's settings move to Settings > Advanced Settings. To switch back, choose another theme in Settings > Advanced Settings > Theme Settings > Native theme."
+  </source>
+  <dest>
+    *: "Los ajustes de AstraPod pasan a Ajustes > Ajustes avanzados. Para volver, elija otro tema en Ajustes > Ajustes avanzados > Ajustes del tema > Tema nativo."
+  </dest>
+  <voice>
+    *: "Los ajustes de AstraPod pasan a Ajustes > Ajustes avanzados. Para volver, elija otro tema en Ajustes > Ajustes avanzados > Ajustes del tema > Tema nativo."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_USED
+  desc: Settings > About under Fruit Company: the used space, %s the amount
+  user: core
+  <source>
+    *: "%s Used"
+  </source>
+  <dest>
+    *: "%s usados"
+  </dest>
+  <voice>
+    *: "usados"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_FREE
+  desc: Settings > About under Fruit Company: the free space, %s the amount
+  user: core
+  <source>
+    *: "%s Free"
+  </source>
+  <dest>
+    *: "%s libres"
+  </dest>
+  <voice>
+    *: "libres"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_AUDIO
+  desc: Settings > About under Fruit Company: the capacity bar's key: audio files
+  user: core
+  <source>
+    *: "Audio"
+  </source>
+  <dest>
+    *: "~Audio"
+  </dest>
+  <voice>
+    *: "~Audio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_VIDEO
+  desc: Settings > About under Fruit Company: the capacity bar's key: video files
+  user: core
+  <source>
+    *: "Video"
+  </source>
+  <dest>
+    *: "Vídeo"
+  </dest>
+  <voice>
+    *: "Vídeo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_PHOTOS
+  desc: Settings > About under Fruit Company: the capacity bar's key, and the count of photos
+  user: core
+  <source>
+    *: "Photos"
+  </source>
+  <dest>
+    *: "Fotos"
+  </dest>
+  <voice>
+    *: "Fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_OTHER
+  desc: Settings > About under Fruit Company: the capacity bar's key: everything else
+  user: core
+  <source>
+    *: "Other"
+  </source>
+  <dest>
+    *: "Otros"
+  </dest>
+  <voice>
+    *: "Otros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_SONGS
+  desc: Settings > About under Fruit Company: the count of songs
+  user: core
+  <source>
+    *: "Songs"
+  </source>
+  <dest>
+    *: "Canciones"
+  </dest>
+  <voice>
+    *: "Canciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_VIDEOS
+  desc: Settings > About under Fruit Company: the count of videos
+  user: core
+  <source>
+    *: "Videos"
+  </source>
+  <dest>
+    *: "Vídeos"
+  </dest>
+  <voice>
+    *: "Vídeos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_PODCASTS
+  desc: Settings > About under Fruit Company: the count of podcast episodes
+  user: core
+  <source>
+    *: "Podcasts"
+  </source>
+  <dest>
+    *: "~Podcasts"
+  </dest>
+  <voice>
+    *: "~Podcasts"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_GAMES
+  desc: Settings > About under Fruit Company: the count of games
+  user: core
+  <source>
+    *: "Games"
+  </source>
+  <dest>
+    *: "Juegos"
+  </dest>
+  <voice>
+    *: "Juegos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_CONTACTS
+  desc: Settings > About under Fruit Company: the count of contacts
+  user: core
+  <source>
+    *: "Contacts"
+  </source>
+  <dest>
+    *: "Contactos"
+  </dest>
+  <voice>
+    *: "Contactos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_SERIAL_NUMBER
+  desc: Settings > About under Fruit Company: the player's serial number
+  user: core
+  <source>
+    *: "Serial Number"
+  </source>
+  <dest>
+    *: "Número de serie"
+  </dest>
+  <voice>
+    *: "Número de serie"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_MODEL
+  desc: Settings > About under Fruit Company: the player's model number
+  user: core
+  <source>
+    *: "Model"
+  </source>
+  <dest>
+    *: "Modelo"
+  </dest>
+  <voice>
+    *: "Modelo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_VERSION
+  desc: Settings > About under Fruit Company: the firmware version
+  user: core
+  <source>
+    *: "Version"
+  </source>
+  <dest>
+    *: "Versión"
+  </dest>
+  <voice>
+    *: "Versión"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_WINDOWS_FORMAT
+  desc: Settings > About under Fruit Company: after the version: the disk is formatted for Windows (FAT32)
+  user: core
+  <source>
+    *: "PC"
+  </source>
+  <dest>
+    *: "~PC"
+  </dest>
+  <voice>
+    *: "~PC"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEOS
+  desc: main menu, every video on the player in one list
+  user: core
+  <source>
+    *: "Videos"
+  </source>
+  <dest>
+    *: "Vídeos"
+  </dest>
+  <voice>
+    *: "Vídeos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LIST_OTHER
+  desc: Extras: the folder of apps that are neither games nor demos, and its title
+  user: core
+  <source>
+    *: "Other Apps"
+  </source>
+  <dest>
+    *: "Otras aplicaciones"
+  </dest>
+  <voice>
+    *: "Otras aplicaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_2048
+  desc: Games, Other Apps and Demos lists: 2048 game
+  user: core
+  <source>
+    *: "2048"
+  </source>
+  <dest>
+    *: "~2048"
+  </dest>
+  <voice>
+    *: "~2048"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_AMAZE
+  desc: Games, Other Apps and Demos lists: Amaze game
+  user: core
+  <source>
+    *: "Amaze"
+  </source>
+  <dest>
+    *: "~Amaze"
+  </dest>
+  <voice>
+    *: "~Amaze"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_BLACKJACK
+  desc: Games, Other Apps and Demos lists: Blackjack game
+  user: core
+  <source>
+    *: "Blackjack"
+  </source>
+  <dest>
+    *: "~Blackjack"
+  </dest>
+  <voice>
+    *: "~Blackjack"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_BRICKMANIA
+  desc: Games, Other Apps and Demos lists: Brickmania game
+  user: core
+  <source>
+    *: "Brickmania"
+  </source>
+  <dest>
+    *: "~Brickmania"
+  </dest>
+  <voice>
+    *: "~Brickmania"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_BUBBLES
+  desc: Games, Other Apps and Demos lists: Bubbles game
+  user: core
+  <source>
+    *: "Bubbles"
+  </source>
+  <dest>
+    *: "Burbujas"
+  </dest>
+  <voice>
+    *: "Burbujas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CHESSBOX
+  desc: Games, Other Apps and Demos lists: Chess game
+  user: core
+  <source>
+    *: "Chess"
+  </source>
+  <dest>
+    *: "Ajedrez"
+  </dest>
+  <voice>
+    *: "Ajedrez"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CHOPPER
+  desc: Games, Other Apps and Demos lists: Chopper game
+  user: core
+  <source>
+    *: "Chopper"
+  </source>
+  <dest>
+    *: "Helicóptero"
+  </dest>
+  <voice>
+    *: "Helicóptero"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CLIX
+  desc: Games, Other Apps and Demos lists: Clix game
+  user: core
+  <source>
+    *: "Clix"
+  </source>
+  <dest>
+    *: "~Clix"
+  </dest>
+  <voice>
+    *: "~Clix"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CODEBUSTER
+  desc: Games, Other Apps and Demos lists: Codebuster game
+  user: core
+  <source>
+    *: "Codebuster"
+  </source>
+  <dest>
+    *: "~Codebuster"
+  </dest>
+  <voice>
+    *: "~Codebuster"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DICE
+  desc: Games, Other Apps and Demos lists: Dice game
+  user: core
+  <source>
+    *: "Dice"
+  </source>
+  <dest>
+    *: "Dados"
+  </dest>
+  <voice>
+    *: "Dados"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DOOM
+  desc: Games, Other Apps and Demos lists: Doom game
+  user: core
+  <source>
+    *: "Doom"
+  </source>
+  <dest>
+    *: "~Doom"
+  </dest>
+  <voice>
+    *: "~Doom"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DUKE3D
+  desc: Games, Other Apps and Demos lists: Duke Nukem 3D game
+  user: core
+  <source>
+    *: "Duke Nukem 3D"
+  </source>
+  <dest>
+    *: "~Duke Nukem 3D"
+  </dest>
+  <voice>
+    *: "~Duke Nukem 3D"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_FLIPIT
+  desc: Games, Other Apps and Demos lists: Flip It game
+  user: core
+  <source>
+    *: "Flip It"
+  </source>
+  <dest>
+    *: "~Flip It"
+  </dest>
+  <voice>
+    *: "~Flip It"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_GOBAN
+  desc: Games, Other Apps and Demos lists: Go game
+  user: core
+  <source>
+    *: "Go"
+  </source>
+  <dest>
+    *: "~Go"
+  </dest>
+  <voice>
+    *: "~Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_INVADROX
+  desc: Games, Other Apps and Demos lists: Invaders game
+  user: core
+  <source>
+    *: "Invaders"
+  </source>
+  <dest>
+    *: "Invasores"
+  </dest>
+  <voice>
+    *: "Invasores"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_JACKPOT
+  desc: Games, Other Apps and Demos lists: Jackpot game
+  user: core
+  <source>
+    *: "Jackpot"
+  </source>
+  <dest>
+    *: "~Jackpot"
+  </dest>
+  <voice>
+    *: "~Jackpot"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_JEWELS
+  desc: Games, Other Apps and Demos lists: Jewels game
+  user: core
+  <source>
+    *: "Jewels"
+  </source>
+  <dest>
+    *: "Joyas"
+  </dest>
+  <voice>
+    *: "Joyas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MAZE
+  desc: Games, Other Apps and Demos lists: Maze game
+  user: core
+  <source>
+    *: "Maze"
+  </source>
+  <dest>
+    *: "Laberinto"
+  </dest>
+  <voice>
+    *: "Laberinto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MAZEZAM
+  desc: Games, Other Apps and Demos lists: MazezaM game
+  user: core
+  <source>
+    *: "MazezaM"
+  </source>
+  <dest>
+    *: "~MazezaM"
+  </dest>
+  <voice>
+    *: "~MazezaM"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MINESWEEPER
+  desc: Games, Other Apps and Demos lists: Minesweeper game
+  user: core
+  <source>
+    *: "Minesweeper"
+  </source>
+  <dest>
+    *: "Buscaminas"
+  </dest>
+  <voice>
+    *: "Buscaminas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MOCHIPOD
+  desc: Games, Other Apps and Demos lists: MochiPod game
+  user: core
+  <source>
+    *: "MochiPod"
+  </source>
+  <dest>
+    *: "~MochiPod"
+  </dest>
+  <voice>
+    *: "~MochiPod"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PACBOX
+  desc: Games, Other Apps and Demos lists: Pac-Box game
+  user: core
+  <source>
+    *: "Pac-Box"
+  </source>
+  <dest>
+    *: "~Pac-Box"
+  </dest>
+  <voice>
+    *: "~Pac-Box"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PEGBOX
+  desc: Games, Other Apps and Demos lists: Pegbox game
+  user: core
+  <source>
+    *: "Pegbox"
+  </source>
+  <dest>
+    *: "~Pegbox"
+  </dest>
+  <voice>
+    *: "~Pegbox"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PONG
+  desc: Games, Other Apps and Demos lists: Pong game
+  user: core
+  <source>
+    *: "Pong"
+  </source>
+  <dest>
+    *: "~Pong"
+  </dest>
+  <voice>
+    *: "~Pong"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_QUAKE
+  desc: Games, Other Apps and Demos lists: Quake game
+  user: core
+  <source>
+    *: "Quake"
+  </source>
+  <dest>
+    *: "~Quake"
+  </dest>
+  <voice>
+    *: "~Quake"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_REVERSI
+  desc: Games, Other Apps and Demos lists: Reversi game
+  user: core
+  <source>
+    *: "Reversi"
+  </source>
+  <dest>
+    *: "~Reversi"
+  </dest>
+  <voice>
+    *: "~Reversi"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROBOTFINDSKITTEN
+  desc: Games, Other Apps and Demos lists: robotfindskitten game
+  user: core
+  <source>
+    *: "robotfindskitten"
+  </source>
+  <dest>
+    *: "~robotfindskitten"
+  </dest>
+  <voice>
+    *: "~robotfindskitten"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROCKBLOX
+  desc: Games, Other Apps and Demos lists: Blocks game
+  user: core
+  <source>
+    *: "Blocks"
+  </source>
+  <dest>
+    *: "Bloques"
+  </dest>
+  <voice>
+    *: "Bloques"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROCKBLOX1D
+  desc: Games, Other Apps and Demos lists: Blocks 1D game
+  user: core
+  <source>
+    *: "Blocks 1D"
+  </source>
+  <dest>
+    *: "Bloques 1D"
+  </dest>
+  <voice>
+    *: "Bloques 1D"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROCKBOY
+  desc: Games, Other Apps and Demos lists: Game Boy game
+  user: core
+  <source>
+    *: "Game Boy"
+  </source>
+  <dest>
+    *: "~Game Boy"
+  </dest>
+  <voice>
+    *: "~Game Boy"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_BLACKBOX
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Black Box
+  user: core
+  <source>
+    *: "Black Box"
+  </source>
+  <dest>
+    *: "Caja negra"
+  </dest>
+  <voice>
+    *: "Caja negra"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_BRIDGES
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Bridges
+  user: core
+  <source>
+    *: "Bridges"
+  </source>
+  <dest>
+    *: "Puentes"
+  </dest>
+  <voice>
+    *: "Puentes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_CUBE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Cube
+  user: core
+  <source>
+    *: "Cube"
+  </source>
+  <dest>
+    *: "Cubo"
+  </dest>
+  <voice>
+    *: "Cubo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_DOMINOSA
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Dominosa
+  user: core
+  <source>
+    *: "Dominosa"
+  </source>
+  <dest>
+    *: "~Dominosa"
+  </dest>
+  <voice>
+    *: "~Dominosa"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_FIFTEEN
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Fifteen
+  user: core
+  <source>
+    *: "Fifteen"
+  </source>
+  <dest>
+    *: "Quince"
+  </dest>
+  <voice>
+    *: "Quince"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_FILLING
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Filling
+  user: core
+  <source>
+    *: "Filling"
+  </source>
+  <dest>
+    *: "Relleno"
+  </dest>
+  <voice>
+    *: "Relleno"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_FLIP
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Flip
+  user: core
+  <source>
+    *: "Flip"
+  </source>
+  <dest>
+    *: "Voltear"
+  </dest>
+  <voice>
+    *: "Voltear"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_FLOOD
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Flood
+  user: core
+  <source>
+    *: "Flood"
+  </source>
+  <dest>
+    *: "Inundación"
+  </dest>
+  <voice>
+    *: "Inundación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_GALAXIES
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Galaxies
+  user: core
+  <source>
+    *: "Galaxies"
+  </source>
+  <dest>
+    *: "Galaxias"
+  </dest>
+  <voice>
+    *: "Galaxias"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_GROUP
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Group
+  user: core
+  <source>
+    *: "Group"
+  </source>
+  <dest>
+    *: "Grupos"
+  </dest>
+  <voice>
+    *: "Grupos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_GUESS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Guess
+  user: core
+  <source>
+    *: "Guess"
+  </source>
+  <dest>
+    *: "Adivina"
+  </dest>
+  <voice>
+    *: "Adivina"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_INERTIA
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Inertia
+  user: core
+  <source>
+    *: "Inertia"
+  </source>
+  <dest>
+    *: "Inercia"
+  </dest>
+  <voice>
+    *: "Inercia"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_KEEN
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Keen
+  user: core
+  <source>
+    *: "Keen"
+  </source>
+  <dest>
+    *: "~Keen"
+  </dest>
+  <voice>
+    *: "~Keen"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_LIGHTUP
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Light Up
+  user: core
+  <source>
+    *: "Light Up"
+  </source>
+  <dest>
+    *: "Enciende"
+  </dest>
+  <voice>
+    *: "Enciende"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_LOOPY
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Loopy
+  user: core
+  <source>
+    *: "Loopy"
+  </source>
+  <dest>
+    *: "~Loopy"
+  </dest>
+  <voice>
+    *: "~Loopy"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_MAGNETS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Magnets
+  user: core
+  <source>
+    *: "Magnets"
+  </source>
+  <dest>
+    *: "Imanes"
+  </dest>
+  <voice>
+    *: "Imanes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_MAP
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Map
+  user: core
+  <source>
+    *: "Map"
+  </source>
+  <dest>
+    *: "Mapa"
+  </dest>
+  <voice>
+    *: "Mapa"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_MINES
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Mines
+  user: core
+  <source>
+    *: "Mines"
+  </source>
+  <dest>
+    *: "Minas"
+  </dest>
+  <voice>
+    *: "Minas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_MOSAIC
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Mosaic
+  user: core
+  <source>
+    *: "Mosaic"
+  </source>
+  <dest>
+    *: "Mosaico"
+  </dest>
+  <voice>
+    *: "Mosaico"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_NET
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Net
+  user: core
+  <source>
+    *: "Net"
+  </source>
+  <dest>
+    *: "Red"
+  </dest>
+  <voice>
+    *: "Red"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_NETSLIDE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Netslide
+  user: core
+  <source>
+    *: "Netslide"
+  </source>
+  <dest>
+    *: "~Netslide"
+  </dest>
+  <voice>
+    *: "~Netslide"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_PALISADE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Palisade
+  user: core
+  <source>
+    *: "Palisade"
+  </source>
+  <dest>
+    *: "Empalizada"
+  </dest>
+  <voice>
+    *: "Empalizada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_PATTERN
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Pattern
+  user: core
+  <source>
+    *: "Pattern"
+  </source>
+  <dest>
+    *: "Patrón"
+  </dest>
+  <voice>
+    *: "Patrón"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_PEARL
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Pearl
+  user: core
+  <source>
+    *: "Pearl"
+  </source>
+  <dest>
+    *: "Perlas"
+  </dest>
+  <voice>
+    *: "Perlas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_PEGS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Pegs
+  user: core
+  <source>
+    *: "Pegs"
+  </source>
+  <dest>
+    *: "Clavijas"
+  </dest>
+  <voice>
+    *: "Clavijas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_RANGE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Range
+  user: core
+  <source>
+    *: "Range"
+  </source>
+  <dest>
+    *: "Alcance"
+  </dest>
+  <voice>
+    *: "Alcance"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_RECT
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Rectangles
+  user: core
+  <source>
+    *: "Rectangles"
+  </source>
+  <dest>
+    *: "Rectángulos"
+  </dest>
+  <voice>
+    *: "Rectángulos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SAMEGAME
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Same Game
+  user: core
+  <source>
+    *: "Same Game"
+  </source>
+  <dest>
+    *: "~Same Game"
+  </dest>
+  <voice>
+    *: "~Same Game"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SIGNPOST
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Signpost
+  user: core
+  <source>
+    *: "Signpost"
+  </source>
+  <dest>
+    *: "Señales"
+  </dest>
+  <voice>
+    *: "Señales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SINGLES
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Singles
+  user: core
+  <source>
+    *: "Singles"
+  </source>
+  <dest>
+    *: "Únicos"
+  </dest>
+  <voice>
+    *: "Únicos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SIXTEEN
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Sixteen
+  user: core
+  <source>
+    *: "Sixteen"
+  </source>
+  <dest>
+    *: "Dieciséis"
+  </dest>
+  <voice>
+    *: "Dieciséis"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SLANT
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Slant
+  user: core
+  <source>
+    *: "Slant"
+  </source>
+  <dest>
+    *: "Diagonales"
+  </dest>
+  <voice>
+    *: "Diagonales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SLIDE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Slide
+  user: core
+  <source>
+    *: "Slide"
+  </source>
+  <dest>
+    *: "Deslizar"
+  </dest>
+  <voice>
+    *: "Deslizar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SOKOBAN
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Sokoban
+  user: core
+  <source>
+    *: "Random Sokoban"
+  </source>
+  <dest>
+    *: "Sokoban aleatorio"
+  </dest>
+  <voice>
+    *: "Sokoban aleatorio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_SOLO
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Solo
+  user: core
+  <source>
+    *: "Solo"
+  </source>
+  <dest>
+    *: "~Solo"
+  </dest>
+  <voice>
+    *: "~Solo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_TENTS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Tents
+  user: core
+  <source>
+    *: "Tents"
+  </source>
+  <dest>
+    *: "Tiendas"
+  </dest>
+  <voice>
+    *: "Tiendas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_TOWERS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Towers
+  user: core
+  <source>
+    *: "Towers"
+  </source>
+  <dest>
+    *: "Torres"
+  </dest>
+  <voice>
+    *: "Torres"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_TRACKS
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Tracks
+  user: core
+  <source>
+    *: "Tracks"
+  </source>
+  <dest>
+    *: "Vías"
+  </dest>
+  <voice>
+    *: "Vías"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_TWIDDLE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Twiddle
+  user: core
+  <source>
+    *: "Twiddle"
+  </source>
+  <dest>
+    *: "Giros"
+  </dest>
+  <voice>
+    *: "Giros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_UNDEAD
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Undead
+  user: core
+  <source>
+    *: "Undead"
+  </source>
+  <dest>
+    *: "No muertos"
+  </dest>
+  <voice>
+    *: "No muertos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_UNEQUAL
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Unequal
+  user: core
+  <source>
+    *: "Unequal"
+  </source>
+  <dest>
+    *: "Desiguales"
+  </dest>
+  <voice>
+    *: "Desiguales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_UNRULY
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Unruly
+  user: core
+  <source>
+    *: "Unruly"
+  </source>
+  <dest>
+    *: "Sin reglas"
+  </dest>
+  <voice>
+    *: "Sin reglas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SGT_UNTANGLE
+  desc: Games, Other Apps and Demos lists: Simon Tatham puzzle: Untangle
+  user: core
+  <source>
+    *: "Untangle"
+  </source>
+  <dest>
+    *: "Desenredar"
+  </dest>
+  <voice>
+    *: "Desenredar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SLIDING_PUZZLE
+  desc: Games, Other Apps and Demos lists: Sliding Puzzle game
+  user: core
+  <source>
+    *: "Sliding Puzzle"
+  </source>
+  <dest>
+    *: "Rompecabezas deslizante"
+  </dest>
+  <voice>
+    *: "Rompecabezas deslizante"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SNAKE
+  desc: Games, Other Apps and Demos lists: Snake game
+  user: core
+  <source>
+    *: "Snake"
+  </source>
+  <dest>
+    *: "Serpiente"
+  </dest>
+  <voice>
+    *: "Serpiente"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SNAKE2
+  desc: Games, Other Apps and Demos lists: Snake 2 game
+  user: core
+  <source>
+    *: "Snake 2"
+  </source>
+  <dest>
+    *: "Serpiente 2"
+  </dest>
+  <voice>
+    *: "Serpiente 2"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SOKOBAN
+  desc: Games, Other Apps and Demos lists: Sokoban game
+  user: core
+  <source>
+    *: "Sokoban"
+  </source>
+  <dest>
+    *: "~Sokoban"
+  </dest>
+  <voice>
+    *: "~Sokoban"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SOLITAIRE
+  desc: Games, Other Apps and Demos lists: Solitaire game
+  user: core
+  <source>
+    *: "Solitaire"
+  </source>
+  <dest>
+    *: "Solitario"
+  </dest>
+  <voice>
+    *: "Solitario"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SPACEROCKS
+  desc: Games, Other Apps and Demos lists: Space Rocks game
+  user: core
+  <source>
+    *: "Space Rocks"
+  </source>
+  <dest>
+    *: "Rocas espaciales"
+  </dest>
+  <voice>
+    *: "Rocas espaciales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_STAR
+  desc: Games, Other Apps and Demos lists: Star game
+  user: core
+  <source>
+    *: "Star"
+  </source>
+  <dest>
+    *: "Estrella"
+  </dest>
+  <voice>
+    *: "Estrella"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SUDOKU
+  desc: Games, Other Apps and Demos lists: Sudoku game
+  user: core
+  <source>
+    *: "Sudoku"
+  </source>
+  <dest>
+    *: "~Sudoku"
+  </dest>
+  <voice>
+    *: "~Sudoku"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SUPERDOM
+  desc: Games, Other Apps and Demos lists: Super Domination game
+  user: core
+  <source>
+    *: "Super Domination"
+  </source>
+  <dest>
+    *: "Superdominación"
+  </dest>
+  <voice>
+    *: "Superdominación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_WOLF3D
+  desc: Games, Other Apps and Demos lists: Wolfenstein 3D game
+  user: core
+  <source>
+    *: "Wolfenstein 3D"
+  </source>
+  <dest>
+    *: "~Wolfenstein 3D"
+  </dest>
+  <voice>
+    *: "~Wolfenstein 3D"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_WORMLET
+  desc: Games, Other Apps and Demos lists: Wormlet game
+  user: core
+  <source>
+    *: "Wormlet"
+  </source>
+  <dest>
+    *: "~Wormlet"
+  </dest>
+  <voice>
+    *: "~Wormlet"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_XOBOX
+  desc: Games, Other Apps and Demos lists: Xobox game
+  user: core
+  <source>
+    *: "Xobox"
+  </source>
+  <dest>
+    *: "~Xobox"
+  </dest>
+  <voice>
+    *: "~Xobox"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_XRICK
+  desc: Games, Other Apps and Demos lists: Rick Dangerous game
+  user: core
+  <source>
+    *: "Rick Dangerous"
+  </source>
+  <dest>
+    *: "~Rick Dangerous"
+  </dest>
+  <voice>
+    *: "~Rick Dangerous"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_XWORLD
+  desc: Games, Other Apps and Demos lists: Another World game
+  user: core
+  <source>
+    *: "Another World"
+  </source>
+  <dest>
+    *: "~Another World"
+  </dest>
+  <voice>
+    *: "~Another World"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ZXBOX
+  desc: Games, Other Apps and Demos lists: ZX Spectrum game
+  user: core
+  <source>
+    *: "ZX Spectrum"
+  </source>
+  <dest>
+    *: "~ZX Spectrum"
+  </dest>
+  <voice>
+    *: "~ZX Spectrum"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ANNOUNCE_STATUS
+  desc: Games, Other Apps and Demos lists: Speaks time, battery and track info aloud
+  user: core
+  <source>
+    *: "Announce Status"
+  </source>
+  <dest>
+    *: "Anunciar estado"
+  </dest>
+  <voice>
+    *: "Anunciar estado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CALCULATOR
+  desc: Games, Other Apps and Demos lists: Pocket calculator
+  user: core
+  <source>
+    *: "Calculator"
+  </source>
+  <dest>
+    *: "Calculadora"
+  </dest>
+  <voice>
+    *: "Calculadora"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CHESSCLOCK
+  desc: Games, Other Apps and Demos lists: Two-player game clock
+  user: core
+  <source>
+    *: "Chess Clock"
+  </source>
+  <dest>
+    *: "Reloj de ajedrez"
+  </dest>
+  <voice>
+    *: "Reloj de ajedrez"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_COUNTDOWN_TIMER
+  desc: Games, Other Apps and Demos lists: Countdown timer
+  user: core
+  <source>
+    *: "Timer"
+  </source>
+  <dest>
+    *: "Temporizador"
+  </dest>
+  <voice>
+    *: "Temporizador"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CUE_PLAYLIST
+  desc: Games, Other Apps and Demos lists: Plays tracks from a .cue sheet
+  user: core
+  <source>
+    *: "Cue Playlist"
+  </source>
+  <dest>
+    *: "Lista CUE"
+  </dest>
+  <voice>
+    *: "Lista CUE"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DART_SCORER
+  desc: Games, Other Apps and Demos lists: Darts score keeper
+  user: core
+  <source>
+    *: "Dart Scorer"
+  </source>
+  <dest>
+    *: "Marcador de dardos"
+  </dest>
+  <voice>
+    *: "Marcador de dardos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DB_FOLDER_SELECT
+  desc: Games, Other Apps and Demos lists: Chooses which folders the music database scans
+  user: core
+  <source>
+    *: "Database Folders"
+  </source>
+  <dest>
+    *: "Carpetas de la base de datos"
+  </dest>
+  <voice>
+    *: "Carpetas de la base de datos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DICT
+  desc: Games, Other Apps and Demos lists: English dictionary (WordNet)
+  user: core
+  <source>
+    *: "Dictionary"
+  </source>
+  <dest>
+    *: "Diccionario"
+  </dest>
+  <voice>
+    *: "Diccionario"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DISKTIDY
+  desc: Games, Other Apps and Demos lists: Deletes junk files left by computers
+  user: core
+  <source>
+    *: "Disk Tidy"
+  </source>
+  <dest>
+    *: "Limpiar disco"
+  </dest>
+  <voice>
+    *: "Limpiar disco"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_EQ_OPTIMIZER
+  desc: Games, Other Apps and Demos lists: Tunes the equalizer for headphones
+  user: core
+  <source>
+    *: "EQ Optimizer"
+  </source>
+  <dest>
+    *: "Optimizador de ecualización"
+  </dest>
+  <voice>
+    *: "Optimizador de ecualización"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_H264_PLAYER
+  desc: Games, Other Apps and Demos lists: Plays H.264 MP4 videos
+  user: core
+  <source>
+    *: "Video Player"
+  </source>
+  <dest>
+    *: "Reproductor de vídeo"
+  </dest>
+  <voice>
+    *: "Reproductor de vídeo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_IMAGEVIEWER
+  desc: Games, Other Apps and Demos lists: Views JPEG/PNG/BMP/GIF pictures
+  user: core
+  <source>
+    *: "Image Viewer"
+  </source>
+  <dest>
+    *: "Visor de imágenes"
+  </dest>
+  <voice>
+    *: "Visor de imágenes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_IMAGEVIEWER_COMPAT
+  desc: Games, Other Apps and Demos lists: Rockbox image viewer
+  user: core
+  <source>
+    *: "Image Viewer (Classic)"
+  </source>
+  <dest>
+    *: "Visor de imágenes (clásico)"
+  </dest>
+  <voice>
+    *: "Visor de imágenes (clásico)"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_KEYBOX
+  desc: Games, Other Apps and Demos lists: Encrypted password store
+  user: core
+  <source>
+    *: "Keybox"
+  </source>
+  <dest>
+    *: "~Keybox"
+  </dest>
+  <voice>
+    *: "~Keybox"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_KEYREMAP
+  desc: Games, Other Apps and Demos lists: Remaps buttons
+  user: core
+  <source>
+    *: "Key Remap"
+  </source>
+  <dest>
+    *: "Reasignar botones"
+  </dest>
+  <voice>
+    *: "Reasignar botones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LAMP
+  desc: Games, Other Apps and Demos lists: Turns the screen into a light
+  user: core
+  <source>
+    *: "Lamp"
+  </source>
+  <dest>
+    *: "Linterna"
+  </dest>
+  <voice>
+    *: "Linterna"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LASTFM_SCROBBLER
+  desc: Games, Other Apps and Demos lists: Logs plays for Last.fm
+  user: core
+  <source>
+    *: "Last.fm Scrobbler"
+  </source>
+  <dest>
+    *: "Registro en Last.fm"
+  </dest>
+  <voice>
+    *: "Registro en Last.fm"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LASTFM_SCROBBLER_VIEWER
+  desc: Games, Other Apps and Demos lists: Views the Last.fm play log
+  user: core
+  <source>
+    *: "Scrobble Log"
+  </source>
+  <dest>
+    *: "Historial de escuchas"
+  </dest>
+  <voice>
+    *: "Historial de escuchas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LRCPLAYER
+  desc: Games, Other Apps and Demos lists: Shows synced .lrc lyrics
+  user: core
+  <source>
+    *: "Lyrics Player"
+  </source>
+  <dest>
+    *: "Visor de letras"
+  </dest>
+  <voice>
+    *: "Visor de letras"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MAIN_MENU_CONFIG
+  desc: Games, Other Apps and Demos lists: Edits the main menu
+  user: core
+  <source>
+    *: "Main Menu Setup"
+  </source>
+  <dest>
+    *: "Configurar menú principal"
+  </dest>
+  <voice>
+    *: "Configurar menú principal"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MD5SUM
+  desc: Games, Other Apps and Demos lists: Computes file checksums
+  user: core
+  <source>
+    *: "MD5 Sum"
+  </source>
+  <dest>
+    *: "Suma MD5"
+  </dest>
+  <voice>
+    *: "Suma MD5"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_METRONOME
+  desc: Games, Other Apps and Demos lists: Metronome with tap tempo
+  user: core
+  <source>
+    *: "Metronome"
+  </source>
+  <dest>
+    *: "Metrónomo"
+  </dest>
+  <voice>
+    *: "Metrónomo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MIDI
+  desc: Games, Other Apps and Demos lists: Plays MIDI files
+  user: core
+  <source>
+    *: "MIDI Player"
+  </source>
+  <dest>
+    *: "Reproductor MIDI"
+  </dest>
+  <voice>
+    *: "Reproductor MIDI"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MIKMOD
+  desc: Games, Other Apps and Demos lists: Plays MOD/XM/S3M/IT tracker music
+  user: core
+  <source>
+    *: "Module Player"
+  </source>
+  <dest>
+    *: "Reproductor de módulos"
+  </dest>
+  <voice>
+    *: "Reproductor de módulos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MPEGPLAYER
+  desc: Games, Other Apps and Demos lists: Plays MPEG-1/2 video
+  user: core
+  <source>
+    *: "MPEG Player"
+  </source>
+  <dest>
+    *: "Reproductor MPEG"
+  </dest>
+  <voice>
+    *: "Reproductor MPEG"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_OPEN_PLUGINS
+  desc: Games, Other Apps and Demos lists: Assigns apps to file types
+  user: core
+  <source>
+    *: "Open With"
+  </source>
+  <dest>
+    *: "Abrir con"
+  </dest>
+  <voice>
+    *: "Abrir con"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_OTP
+  desc: Games, Other Apps and Demos lists: TOTP/HOTP code generator
+  user: core
+  <source>
+    *: "One-Time Passwords"
+  </source>
+  <dest>
+    *: "Contraseñas de un solo uso"
+  </dest>
+  <voice>
+    *: "Contraseñas de un solo uso"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PDBOX
+  desc: Games, Other Apps and Demos lists: Pure Data patch player
+  user: core
+  <source>
+    *: "Pure Data"
+  </source>
+  <dest>
+    *: "~Pure Data"
+  </dest>
+  <voice>
+    *: "~Pure Data"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PERIODIC_TABLE
+  desc: Games, Other Apps and Demos lists: Periodic table of elements
+  user: core
+  <source>
+    *: "Periodic Table"
+  </source>
+  <dest>
+    *: "Tabla periódica"
+  </dest>
+  <voice>
+    *: "Tabla periódica"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PITCH_DETECTOR
+  desc: Games, Other Apps and Demos lists: Instrument tuner using the microphone
+  user: core
+  <source>
+    *: "Tuner"
+  </source>
+  <dest>
+    *: "Afinador"
+  </dest>
+  <voice>
+    *: "Afinador"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PITCH_SCREEN
+  desc: Games, Other Apps and Demos lists: Changes playback pitch and speed
+  user: core
+  <source>
+    *: "Pitch"
+  </source>
+  <dest>
+    *: "Tono"
+  </dest>
+  <voice>
+    *: "Tono"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PLAYING_TIME
+  desc: Games, Other Apps and Demos lists: Total time of the playlist
+  user: core
+  <source>
+    *: "Playing Time"
+  </source>
+  <dest>
+    *: "Tiempo de reproducción"
+  </dest>
+  <voice>
+    *: "Tiempo de reproducción"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PROPERTIES
+  desc: Games, Other Apps and Demos lists: File details
+  user: core
+  <source>
+    *: "Properties"
+  </source>
+  <dest>
+    *: "Propiedades"
+  </dest>
+  <voice>
+    *: "Propiedades"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_RANDOM_FOLDER_ADVANCE_CONFIG
+  desc: Games, Other Apps and Demos lists: Sets up random folder advance
+  user: core
+  <source>
+    *: "Random Folder"
+  </source>
+  <dest>
+    *: "Carpeta aleatoria"
+  </dest>
+  <voice>
+    *: "Carpeta aleatoria"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_RB_INFO
+  desc: Games, Other Apps and Demos lists: Diagnostic pages for developers
+  user: core
+  <source>
+    *: "System Info"
+  </source>
+  <dest>
+    *: "Información del sistema"
+  </dest>
+  <voice>
+    *: "Información del sistema"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_REMOTE_CONTROL
+  desc: Games, Other Apps and Demos lists: Uses the iPod as a computer remote
+  user: core
+  <source>
+    *: "Remote Control"
+  </source>
+  <dest>
+    *: "Mando a distancia"
+  </dest>
+  <voice>
+    *: "Mando a distancia"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_RESISTOR
+  desc: Games, Other Apps and Demos lists: Resistor colour code calculator
+  user: core
+  <source>
+    *: "Resistor Codes"
+  </source>
+  <dest>
+    *: "Códigos de resistencias"
+  </dest>
+  <voice>
+    *: "Códigos de resistencias"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROCKPAINT
+  desc: Games, Other Apps and Demos lists: Drawing program
+  user: core
+  <source>
+    *: "Paint"
+  </source>
+  <dest>
+    *: "Dibujo"
+  </dest>
+  <voice>
+    *: "Dibujo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SETTINGS_DUMPER
+  desc: Games, Other Apps and Demos lists: Writes all settings to a file
+  user: core
+  <source>
+    *: "Settings Dump"
+  </source>
+  <dest>
+    *: "Exportar ajustes"
+  </dest>
+  <voice>
+    *: "Exportar ajustes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SHORTCUTS_APPEND
+  desc: Games, Other Apps and Demos lists: Adds a file to Shortcuts
+  user: core
+  <source>
+    *: "Add Shortcut"
+  </source>
+  <dest>
+    *: "Añadir acceso directo"
+  </dest>
+  <voice>
+    *: "Añadir acceso directo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SHORTCUTS_VIEW
+  desc: Games, Other Apps and Demos lists: Lists shortcuts
+  user: core
+  <source>
+    *: "Shortcuts"
+  </source>
+  <dest>
+    *: "Accesos directos"
+  </dest>
+  <voice>
+    *: "Accesos directos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SORT
+  desc: Games, Other Apps and Demos lists: Sorts a text file's lines
+  user: core
+  <source>
+    *: "Sort Lines"
+  </source>
+  <dest>
+    *: "Ordenar líneas"
+  </dest>
+  <voice>
+    *: "Ordenar líneas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SPEEDREAD
+  desc: Games, Other Apps and Demos lists: Shows text one word at a time
+  user: core
+  <source>
+    *: "Speed Reader"
+  </source>
+  <dest>
+    *: "Lectura rápida"
+  </dest>
+  <voice>
+    *: "Lectura rápida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_STATS
+  desc: Games, Other Apps and Demos lists: Counts files and folders on the disk
+  user: core
+  <source>
+    *: "File Stats"
+  </source>
+  <dest>
+    *: "Estadísticas de archivos"
+  </dest>
+  <voice>
+    *: "Estadísticas de archivos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_TAGNAVI_EDIT
+  desc: Games, Other Apps and Demos lists: Edits the music database menu
+  user: core
+  <source>
+    *: "Database Menu Editor"
+  </source>
+  <dest>
+    *: "Editar menú de la base de datos"
+  </dest>
+  <voice>
+    *: "Editar menú de la base de datos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_TEXT_EDITOR
+  desc: Games, Other Apps and Demos lists: Edits text files
+  user: core
+  <source>
+    *: "Text Editor"
+  </source>
+  <dest>
+    *: "Editor de texto"
+  </dest>
+  <voice>
+    *: "Editor de texto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_TEXT_VIEWER
+  desc: Games, Other Apps and Demos lists: Reads text files
+  user: core
+  <source>
+    *: "Text Viewer"
+  </source>
+  <dest>
+    *: "Visor de texto"
+  </dest>
+  <voice>
+    *: "Visor de texto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_THEME_REMOVE
+  desc: Games, Other Apps and Demos lists: Removes installed themes
+  user: core
+  <source>
+    *: "Theme Remover"
+  </source>
+  <dest>
+    *: "Eliminar temas"
+  </dest>
+  <voice>
+    *: "Eliminar temas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_BATTERY_BENCH
+  desc: Games, Other Apps and Demos lists: Logs battery drain over time
+  user: core
+  <source>
+    *: "Battery Bench"
+  </source>
+  <dest>
+    *: "Prueba de batería"
+  </dest>
+  <voice>
+    *: "Prueba de batería"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_BOUNCE
+  desc: Games, Other Apps and Demos lists: Bouncing text demo
+  user: core
+  <source>
+    *: "Bounce"
+  </source>
+  <dest>
+    *: "Rebote"
+  </dest>
+  <voice>
+    *: "Rebote"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CREDITS
+  desc: Games, Other Apps and Demos lists: Scrolling credits
+  user: core
+  <source>
+    *: "Credits"
+  </source>
+  <dest>
+    *: "Créditos"
+  </dest>
+  <voice>
+    *: "Créditos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_CUBE
+  desc: Games, Other Apps and Demos lists: Rotating 3D cube
+  user: core
+  <source>
+    *: "Cube"
+  </source>
+  <dest>
+    *: "Cubo"
+  </dest>
+  <voice>
+    *: "Cubo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_DEMYSTIFY
+  desc: Games, Other Apps and Demos lists: Line-pattern screensaver
+  user: core
+  <source>
+    *: "Demystify"
+  </source>
+  <dest>
+    *: "~Demystify"
+  </dest>
+  <voice>
+    *: "~Demystify"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_FFT
+  desc: Games, Other Apps and Demos lists: Audio spectrum analyser
+  user: core
+  <source>
+    *: "Spectrum"
+  </source>
+  <dest>
+    *: "Espectro"
+  </dest>
+  <voice>
+    *: "Espectro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_FIRE
+  desc: Games, Other Apps and Demos lists: Fire effect
+  user: core
+  <source>
+    *: "Fire"
+  </source>
+  <dest>
+    *: "Fuego"
+  </dest>
+  <voice>
+    *: "Fuego"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_FIREWORKS
+  desc: Games, Other Apps and Demos lists: Fireworks display
+  user: core
+  <source>
+    *: "Fireworks"
+  </source>
+  <dest>
+    *: "Fuegos artificiales"
+  </dest>
+  <voice>
+    *: "Fuegos artificiales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_FRACTALS
+  desc: Games, Other Apps and Demos lists: Mandelbrot explorer
+  user: core
+  <source>
+    *: "Fractals"
+  </source>
+  <dest>
+    *: "Fractales"
+  </dest>
+  <voice>
+    *: "Fractales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_LOGO
+  desc: Games, Other Apps and Demos lists: Bouncing logo
+  user: core
+  <source>
+    *: "Logo"
+  </source>
+  <dest>
+    *: "~Logo"
+  </dest>
+  <voice>
+    *: "~Logo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MATRIX
+  desc: Games, Other Apps and Demos lists: Falling green code
+  user: core
+  <source>
+    *: "Matrix"
+  </source>
+  <dest>
+    *: "Matriz"
+  </dest>
+  <voice>
+    *: "Matriz"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_MOSAIQUE
+  desc: Games, Other Apps and Demos lists: Screen mosaic effect
+  user: core
+  <source>
+    *: "Mosaique"
+  </source>
+  <dest>
+    *: "Mosaico"
+  </dest>
+  <voice>
+    *: "Mosaico"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_OSCILLOSCOPE
+  desc: Games, Other Apps and Demos lists: Audio waveform display
+  user: core
+  <source>
+    *: "Oscilloscope"
+  </source>
+  <dest>
+    *: "Osciloscopio"
+  </dest>
+  <voice>
+    *: "Osciloscopio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PICTUREFLOW
+  desc: Games, Other Apps and Demos lists: Album cover flow
+  user: core
+  <source>
+    *: "PictureFlow"
+  </source>
+  <dest>
+    *: "~PictureFlow"
+  </dest>
+  <voice>
+    *: "~PictureFlow"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PLASMA
+  desc: Games, Other Apps and Demos lists: Plasma colour effect
+  user: core
+  <source>
+    *: "Plasma"
+  </source>
+  <dest>
+    *: "~Plasma"
+  </dest>
+  <voice>
+    *: "~Plasma"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_PODLINK_ECHO
+  desc: Games, Other Apps and Demos lists: PodLink connection test
+  user: core
+  <source>
+    *: "PodLink Echo"
+  </source>
+  <dest>
+    *: "Eco de PodLink"
+  </dest>
+  <voice>
+    *: "Eco de PodLink"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_ROCKLIFE
+  desc: Games, Other Apps and Demos lists: Conway's Game of Life
+  user: core
+  <source>
+    *: "Life"
+  </source>
+  <dest>
+    *: "Vida"
+  </dest>
+  <voice>
+    *: "Vida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_SNOW
+  desc: Games, Other Apps and Demos lists: Falling snow
+  user: core
+  <source>
+    *: "Snow"
+  </source>
+  <dest>
+    *: "Nieve"
+  </dest>
+  <voice>
+    *: "Nieve"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_STARFIELD
+  desc: Games, Other Apps and Demos lists: Flying through stars
+  user: core
+  <source>
+    *: "Starfield"
+  </source>
+  <dest>
+    *: "Campo estelar"
+  </dest>
+  <voice>
+    *: "Campo estelar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_TEST_KBD
+  desc: Games, Other Apps and Demos lists: On-screen keyboard test
+  user: core
+  <source>
+    *: "Keyboard Test"
+  </source>
+  <dest>
+    *: "Prueba de botones"
+  </dest>
+  <voice>
+    *: "Prueba de botones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_VU_METER
+  desc: Games, Other Apps and Demos lists: Analog VU meters
+  user: core
+  <source>
+    *: "VU Meter"
+  </source>
+  <dest>
+    *: "Vúmetro"
+  </dest>
+  <voice>
+    *: "Vúmetro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_NOTES
+  desc: Extras > Notes: the screen's title
+  user: core
+  <source>
+    *: "Notes"
+  </source>
+  <dest>
+    *: "Notas"
+  </dest>
+  <voice>
+    *: "Notas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_NOTES_INSTRUCTIONS
+  desc: Extras > Notes: the built-in note on how to add notes, its row and title
+  user: core
+  <source>
+    *: "Instructions"
+  </source>
+  <dest>
+    *: "Instrucciones"
+  </dest>
+  <voice>
+    *: "Instrucciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_NOTES_HOWTO
+  desc: Extras > Notes > Instructions: the heading
+  user: core
+  <source>
+    *: "How to view and create notes:"
+  </source>
+  <dest>
+    *: "Visualización y creación de notas:"
+  </dest>
+  <voice>
+    *: "Visualización y creación de notas:"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_NOTES_HOWTO_TEXT
+  desc: Extras > Notes > Instructions: the first paragraph
+  user: core
+  <source>
+    *: "To view text files here, enable your iPod for disk use in iTunes, then simply drag text files to the Notes folder on your iPod."
+  </source>
+  <dest>
+    *: "Para ver archivos de texto aquí, active la opción de usar el iPod como disco en iTunes y, a continuación, arrastre los archivos de texto a la carpeta Notes del iPod."
+  </dest>
+  <voice>
+    *: "Para ver archivos de texto aquí, active la opción de usar el iPod como disco en iTunes y, a continuación, arrastre los archivos de texto a la carpeta Notes del iPod."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_NOTES_HOWTO_MORE
+  desc: Extras > Notes > Instructions: the second paragraph
+  user: core
+  <source>
+    *: "See the iPod Features Guide or visit www.apple.com/support/ipod for additional information."
+  </source>
+  <dest>
+    *: "Para más información, consulte el Manual de funciones del iPod o visite www.apple.com/es/support/ipod."
+  </dest>
+  <voice>
+    *: "Para más información, consulte el Manual de funciones del iPod o visite www.apple.com/es/support/ipod."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS
+  desc: Extras > Calendars: the menu's title
+  user: core
+  <source>
+    *: "Calendars"
+  </source>
+  <dest>
+    *: "Calendarios"
+  </dest>
+  <voice>
+    *: "Calendarios"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_ALL
+  desc: Extras > Calendars: the row that opens the month view
+  user: core
+  <source>
+    *: "All Calendars"
+  </source>
+  <dest>
+    *: "Todos"
+  </dest>
+  <voice>
+    *: "Todos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TODOS
+  desc: Extras > Calendars: the row that opens the To Do items
+  user: core
+  <source>
+    *: "To Do's"
+  </source>
+  <dest>
+    *: "Tareas"
+  </dest>
+  <voice>
+    *: "Tareas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_ALARMS
+  desc: Extras > Calendars: the row that sets how event alarms sound
+  user: core
+  <source>
+    *: "Alarms"
+  </source>
+  <dest>
+    *: "Alarmas"
+  </dest>
+  <voice>
+    *: "Alarmas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_BEEP
+  desc: Extras > Calendars > Alarms: event alarms beep
+  user: core
+  <source>
+    *: "Beep"
+  </source>
+  <dest>
+    *: "Bip"
+  </dest>
+  <voice>
+    *: "Bip"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_NONE
+  desc: Extras > Calendars > Alarms: event alarms show without a sound
+  user: core
+  <source>
+    *: "None"
+  </source>
+  <dest>
+    *: "Ninguno"
+  </dest>
+  <voice>
+    *: "Ninguno"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TODO_HOWTO
+  desc: Extras > Calendars > To Do's: the heading
+  user: core
+  <source>
+    *: "How to view To Do items:"
+  </source>
+  <dest>
+    *: "Visualización de tareas:"
+  </dest>
+  <voice>
+    *: "Visualización de tareas:"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TODO_TEXT
+  desc: Extras > Calendars > To Do's: the first paragraph
+  user: core
+  <source>
+    *: "To view your To Do items here, enable syncing from iTunes under the Calendar section of the Contacts tab."
+  </source>
+  <dest>
+    *: "Para ver sus tareas aquí, active la sincronización en iTunes (en la sección Calendario de la pestaña Contactos)."
+  </dest>
+  <voice>
+    *: "Para ver sus tareas aquí, active la sincronización en iTunes (en la sección Calendario de la pestaña Contactos)."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_NO_EVENTS
+  desc: Extras > Calendars: a day without events
+  user: core
+  <source>
+    *: "No events for this day"
+  </source>
+  <dest>
+    *: "No hay eventos este día"
+  </dest>
+  <voice>
+    *: "No hay eventos este día"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_MONTH_TITLE
+  desc: Extras > Calendars: the month view's title; M is replaced by the short month name, Y by the year
+  user: core
+  <source>
+    *: "M Y"
+  </source>
+  <dest>
+    *: "M de Y"
+  </dest>
+  <voice>
+    *: "M de Y"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_DAY_TITLE
+  desc: Extras > Calendars: a day's title; M is replaced by the full month name, D by the day, Y by the year
+  user: core
+  <source>
+    *: "M D, Y"
+  </source>
+  <dest>
+    *: "D de M de Y"
+  </dest>
+  <voice>
+    *: "D de M de Y"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_JANUARY
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "January"
+  </source>
+  <dest>
+    *: "enero"
+  </dest>
+  <voice>
+    *: "enero"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_FEBRUARY
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "February"
+  </source>
+  <dest>
+    *: "febrero"
+  </dest>
+  <voice>
+    *: "febrero"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_MARCH
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "March"
+  </source>
+  <dest>
+    *: "marzo"
+  </dest>
+  <voice>
+    *: "marzo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_APRIL
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "April"
+  </source>
+  <dest>
+    *: "abril"
+  </dest>
+  <voice>
+    *: "abril"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_MAY
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "May"
+  </source>
+  <dest>
+    *: "mayo"
+  </dest>
+  <voice>
+    *: "mayo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_JUNE
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "June"
+  </source>
+  <dest>
+    *: "junio"
+  </dest>
+  <voice>
+    *: "junio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_JULY
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "July"
+  </source>
+  <dest>
+    *: "julio"
+  </dest>
+  <voice>
+    *: "julio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_AUGUST
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "August"
+  </source>
+  <dest>
+    *: "agosto"
+  </dest>
+  <voice>
+    *: "agosto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_SEPTEMBER
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "September"
+  </source>
+  <dest>
+    *: "septiembre"
+  </dest>
+  <voice>
+    *: "septiembre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_OCTOBER
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "October"
+  </source>
+  <dest>
+    *: "octubre"
+  </dest>
+  <voice>
+    *: "octubre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_NOVEMBER
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "November"
+  </source>
+  <dest>
+    *: "noviembre"
+  </dest>
+  <voice>
+    *: "noviembre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_DECEMBER
+  desc: Extras > Calendars: full month name in a day's title
+  user: core
+  <source>
+    *: "December"
+  </source>
+  <dest>
+    *: "diciembre"
+  </dest>
+  <voice>
+    *: "diciembre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_SUNDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Sunday"
+  </source>
+  <dest>
+    *: "Domingo"
+  </dest>
+  <voice>
+    *: "Domingo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_MONDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Monday"
+  </source>
+  <dest>
+    *: "Lunes"
+  </dest>
+  <voice>
+    *: "Lunes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TUESDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Tuesday"
+  </source>
+  <dest>
+    *: "Martes"
+  </dest>
+  <voice>
+    *: "Martes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_WEDNESDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Wednesday"
+  </source>
+  <dest>
+    *: "Miércoles"
+  </dest>
+  <voice>
+    *: "Miércoles"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_THURSDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Thursday"
+  </source>
+  <dest>
+    *: "Jueves"
+  </dest>
+  <voice>
+    *: "Jueves"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_FRIDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Friday"
+  </source>
+  <dest>
+    *: "Viernes"
+  </dest>
+  <voice>
+    *: "Viernes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_SATURDAY
+  desc: Extras > Calendars: full weekday name under the calendar page
+  user: core
+  <source>
+    *: "Saturday"
+  </source>
+  <dest>
+    *: "Sábado"
+  </dest>
+  <voice>
+    *: "Sábado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK
+  desc: Extras > Screen Lock: the item and its screen title
+  user: core
+  <source>
+    *: "Screen Lock"
+  </source>
+  <dest>
+    *: "Bloqueo pantalla"
+  </dest>
+  <voice>
+    *: "Bloqueo pantalla"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_NEW
+  desc: Extras > Screen Lock: choosing a new four-digit combination
+  user: core
+  <source>
+    *: "New Combination"
+  </source>
+  <dest>
+    *: "Nueva clave"
+  </dest>
+  <voice>
+    *: "Nueva clave"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_CONFIRM
+  desc: Extras > Screen Lock: entering the new combination again
+  user: core
+  <source>
+    *: "Confirm Combination"
+  </source>
+  <dest>
+    *: "Confirmar clave"
+  </dest>
+  <voice>
+    *: "Confirmar clave"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_ENTER
+  desc: Extras > Screen Lock: entering the combination to unlock or reset
+  user: core
+  <source>
+    *: "Enter Combination"
+  </source>
+  <dest>
+    *: "Introducir clave"
+  </dest>
+  <voice>
+    *: "Introducir clave"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_INCORRECT
+  desc: Extras > Screen Lock: the combination entered was wrong
+  user: core
+  <source>
+    *: "Incorrect Combination"
+  </source>
+  <dest>
+    *: "Combinación incorrecta"
+  </dest>
+  <voice>
+    *: "Combinación incorrecta"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_LOCK
+  desc: Extras > Screen Lock: button that locks the screen
+  user: core
+  <source>
+    *: "Lock"
+  </source>
+  <dest>
+    *: "Bloquear"
+  </dest>
+  <voice>
+    *: "Bloquear"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_RESET
+  desc: Extras > Screen Lock: button that changes the combination
+  user: core
+  <source>
+    *: "Reset"
+  </source>
+  <dest>
+    *: "Restaurar"
+  </dest>
+  <voice>
+    *: "Restaurar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_NONE
+  desc: Extras menu side pane: no screen lock combination is set
+  user: core
+  <source>
+    *: "No Combination"
+  </source>
+  <dest>
+    *: "Falta la clave"
+  </dest>
+  <voice>
+    *: "Falta la clave"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_SCREEN_LOCK_SET
+  desc: Extras menu side pane: a screen lock combination is set
+  user: core
+  <source>
+    *: "Combination Set"
+  </source>
+  <dest>
+    *: "Clave definida"
+  </dest>
+  <voice>
+    *: "Clave definida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH
+  desc: Extras > Stopwatch: its title and menu row
+  user: core
+  <source>
+    *: "Stopwatch"
+  </source>
+  <dest>
+    *: "Cronómetro"
+  </dest>
+  <voice>
+    *: "Cronómetro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_NEW_TIMER
+  desc: Stopwatch menu: start a fresh session
+  user: core
+  <source>
+    *: "New Timer"
+  </source>
+  <dest>
+    *: "Nuevo temporiz."
+  </dest>
+  <voice>
+    *: "Nuevo temporiz."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_CLEAR_LOGS
+  desc: Stopwatch menu: delete every session
+  user: core
+  <source>
+    *: "Clear Logs"
+  </source>
+  <dest>
+    *: "Borrar registros"
+  </dest>
+  <voice>
+    *: "Borrar registros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_CURRENT_LOG
+  desc: Stopwatch menu: the running session's log
+  user: core
+  <source>
+    *: "Current Log"
+  </source>
+  <dest>
+    *: "Registro actual"
+  </dest>
+  <voice>
+    *: "Registro actual"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_LOG
+  desc: Stopwatch: title of a session's log
+  user: core
+  <source>
+    *: "Stopwatch Log"
+  </source>
+  <dest>
+    *: "Registro del cronómetro"
+  </dest>
+  <voice>
+    *: "Registro del cronómetro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_TOTAL
+  desc: Stopwatch log: the session's whole time
+  user: core
+  <source>
+    *: "Total"
+  </source>
+  <dest>
+    *: "~Total"
+  </dest>
+  <voice>
+    *: "~Total"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_SHORTEST
+  desc: Stopwatch log: the shortest lap
+  user: core
+  <source>
+    *: "Shortest"
+  </source>
+  <dest>
+    *: "Corto"
+  </dest>
+  <voice>
+    *: "Corto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_LONGEST
+  desc: Stopwatch log: the longest lap
+  user: core
+  <source>
+    *: "Longest"
+  </source>
+  <dest>
+    *: "Largo"
+  </dest>
+  <voice>
+    *: "Largo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_AVERAGE
+  desc: Stopwatch log: the mean lap
+  user: core
+  <source>
+    *: "Average"
+  </source>
+  <dest>
+    *: "Media"
+  </dest>
+  <voice>
+    *: "Media"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_LAP
+  desc: Stopwatch log: one lap's row, %d is its number
+  user: core
+  <source>
+    *: "Lap %d"
+  </source>
+  <dest>
+    *: "Tiempo %d"
+  </dest>
+  <voice>
+    *: "Tiempo %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_STOPWATCH_DELETE_LOG
+  desc: Stopwatch log: delete this session
+  user: core
+  <source>
+    *: "Delete Log"
+  </source>
+  <dest>
+    *: "Eliminar registro"
+  </dest>
+  <voice>
+    *: "Eliminar registro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_ADD
+  desc: Clocks: button that adds a clock
+  user: core
+  <source>
+    *: "Add"
+  </source>
+  <dest>
+    *: "Añadir"
+  </dest>
+  <voice>
+    *: "Añadir"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_REGION
+  desc: Clocks: title of the region list
+  user: core
+  <source>
+    *: "Region"
+  </source>
+  <dest>
+    *: "Zona"
+  </dest>
+  <voice>
+    *: "Zona"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_CITY
+  desc: Clocks: title of the city list
+  user: core
+  <source>
+    *: "City"
+  </source>
+  <dest>
+    *: "Ciudad"
+  </dest>
+  <voice>
+    *: "Ciudad"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_TODAY
+  desc: Clocks: a clock's day is the player's day
+  user: core
+  <source>
+    *: "Today"
+  </source>
+  <dest>
+    *: "Hoy"
+  </dest>
+  <voice>
+    *: "Hoy"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_TOMORROW
+  desc: Clocks: a clock's day is the player's next day
+  user: core
+  <source>
+    *: "Tomorrow"
+  </source>
+  <dest>
+    *: "Mañana"
+  </dest>
+  <voice>
+    *: "Mañana"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_YESTERDAY
+  desc: Clocks: a clock's day is the player's previous day
+  user: core
+  <source>
+    *: "Yesterday"
+  </source>
+  <dest>
+    *: "Ayer"
+  </dest>
+  <voice>
+    *: "Ayer"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_AFRICA
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Africa"
+  </source>
+  <dest>
+    *: "África"
+  </dest>
+  <voice>
+    *: "África"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_ASIA
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Asia"
+  </source>
+  <dest>
+    *: "~Asia"
+  </dest>
+  <voice>
+    *: "~Asia"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_ATLANTIC
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Atlantic"
+  </source>
+  <dest>
+    *: "Atlántico"
+  </dest>
+  <voice>
+    *: "Atlántico"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_AUSTRALIA
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Australia"
+  </source>
+  <dest>
+    *: "~Australia"
+  </dest>
+  <voice>
+    *: "~Australia"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_EUROPE
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Europe"
+  </source>
+  <dest>
+    *: "Europa"
+  </dest>
+  <voice>
+    *: "Europa"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_NORTH_AMERICA
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "North America"
+  </source>
+  <dest>
+    *: "Norteamérica"
+  </dest>
+  <voice>
+    *: "Norteamérica"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_PACIFIC
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "Pacific"
+  </source>
+  <dest>
+    *: "Pacífico"
+  </dest>
+  <voice>
+    *: "Pacífico"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CLOCK_SOUTH_AMERICA
+  desc: Clocks: region
+  user: core
+  <source>
+    *: "South America"
+  </source>
+  <dest>
+    *: "Suramérica"
+  </dest>
+  <voice>
+    *: "Suramérica"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS
+  desc: Extras Alarms: the Alarms screen's title
+  user: core
+  <source>
+    *: "Alarms"
+  </source>
+  <dest>
+    *: "Alarmas"
+  </dest>
+  <voice>
+    *: "Alarmas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_ALARM
+  desc: Extras Alarms: an alarm, its On/Off row and default label
+  user: core
+  <source>
+    *: "Alarm"
+  </source>
+  <dest>
+    *: "Alarma"
+  </dest>
+  <voice>
+    *: "Alarma"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_CREATE
+  desc: Extras Alarms: row that adds an alarm
+  user: core
+  <source>
+    *: "Create Alarm"
+  </source>
+  <dest>
+    *: "Alarmas"
+  </dest>
+  <voice>
+    *: "Alarmas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_NEW
+  desc: Extras Alarms: under Create Alarm
+  user: core
+  <source>
+    *: "New Alarm"
+  </source>
+  <dest>
+    *: "Crear nueva"
+  </dest>
+  <voice>
+    *: "Crear nueva"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_INACTIVE
+  desc: Extras Alarms: sleep timer off
+  user: core
+  <source>
+    *: "Inactive"
+  </source>
+  <dest>
+    *: "Inactivo"
+  </dest>
+  <voice>
+    *: "Inactivo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_MINUTES
+  desc: Extras Alarms: a sleep timer length, %d minutes
+  user: core
+  <source>
+    *: "%d Minutes"
+  </source>
+  <dest>
+    *: "%d minutos"
+  </dest>
+  <voice>
+    *: "%d minutos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_REMAINING
+  desc: Extras Alarms: sleep timer running, %d minutes left
+  user: core
+  <source>
+    *: "%d Min Remaining"
+  </source>
+  <dest>
+    *: "Faltan %d min."
+  </dest>
+  <voice>
+    *: "Faltan %d min."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_TIME_AM
+  desc: Extras Alarms: a morning time, hour then minute
+  user: core
+  <source>
+    *: "%d:%02d AM"
+  </source>
+  <dest>
+    *: "%d:%02d a. m."
+  </dest>
+  <voice>
+    *: "%d:%02d a. m."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_TIME_PM
+  desc: Extras Alarms: an afternoon time, hour then minute
+  user: core
+  <source>
+    *: "%d:%02d PM"
+  </source>
+  <dest>
+    *: "%d:%02d p. m."
+  </dest>
+  <voice>
+    *: "%d:%02d p. m."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_AM
+  desc: Extras Alarms: the time editor's morning slot
+  user: core
+  <source>
+    *: "AM"
+  </source>
+  <dest>
+    *: "am"
+  </dest>
+  <voice>
+    *: "am"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_PM
+  desc: Extras Alarms: the time editor's afternoon slot
+  user: core
+  <source>
+    *: "PM"
+  </source>
+  <dest>
+    *: "pm"
+  </dest>
+  <voice>
+    *: "pm"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_WHEN
+  desc: Extras Alarms: day, month abbreviation, time
+  user: core
+  <source>
+    *: "%d %s %s"
+  </source>
+  <dest>
+    *: "~%d %s %s"
+  </dest>
+  <voice>
+    *: "~%d %s %s"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_LABEL
+  desc: Extras Alarms: editor row
+  user: core
+  <source>
+    *: "Label"
+  </source>
+  <dest>
+    *: "Etiqueta"
+  </dest>
+  <voice>
+    *: "Etiqueta"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_SOUNDS
+  desc: Extras Alarms: alarm sound menu title
+  user: core
+  <source>
+    *: "Sounds"
+  </source>
+  <dest>
+    *: "Sonidos"
+  </dest>
+  <voice>
+    *: "Sonidos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_TONES
+  desc: Extras Alarms: built-in alarm tones
+  user: core
+  <source>
+    *: "Tones"
+  </source>
+  <dest>
+    *: "Tonos"
+  </dest>
+  <voice>
+    *: "Tonos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_NONE
+  desc: Extras Alarms: no sound
+  user: core
+  <source>
+    *: "None"
+  </source>
+  <dest>
+    *: "Ninguno"
+  </dest>
+  <voice>
+    *: "Ninguno"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_BEEP
+  desc: Extras Alarms: beep tone
+  user: core
+  <source>
+    *: "Beep"
+  </source>
+  <dest>
+    *: "Bip"
+  </dest>
+  <voice>
+    *: "Bip"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_ONCE
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Once"
+  </source>
+  <dest>
+    *: "Una vez"
+  </dest>
+  <voice>
+    *: "Una vez"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_EVERY_DAY
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Every Day"
+  </source>
+  <dest>
+    *: "Cada día"
+  </dest>
+  <voice>
+    *: "Cada día"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_WEEKDAYS
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Weekdays"
+  </source>
+  <dest>
+    *: "Entre semana"
+  </dest>
+  <voice>
+    *: "Entre semana"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_WEEKENDS
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Weekends"
+  </source>
+  <dest>
+    *: "Fin de semana"
+  </dest>
+  <voice>
+    *: "Fin de semana"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_EVERY_WEEK
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Every Week"
+  </source>
+  <dest>
+    *: "Cada semana"
+  </dest>
+  <voice>
+    *: "Cada semana"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_EVERY_MONTH
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Every Month"
+  </source>
+  <dest>
+    *: "Cada mes"
+  </dest>
+  <voice>
+    *: "Cada mes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_EVERY_YEAR
+  desc: Extras Alarms: repeat
+  user: core
+  <source>
+    *: "Every Year"
+  </source>
+  <dest>
+    *: "Cada año"
+  </dest>
+  <voice>
+    *: "Cada año"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_WAKE_UP
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Wake up"
+  </source>
+  <dest>
+    *: "Despertador"
+  </dest>
+  <voice>
+    *: "Despertador"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_WORK
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Work"
+  </source>
+  <dest>
+    *: "Trabajo"
+  </dest>
+  <voice>
+    *: "Trabajo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_CLASS
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Class"
+  </source>
+  <dest>
+    *: "Clase"
+  </dest>
+  <voice>
+    *: "Clase"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_APPOINTMENT
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Appointment"
+  </source>
+  <dest>
+    *: "Cita"
+  </dest>
+  <voice>
+    *: "Cita"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_PHONE_CALL
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Phone Call"
+  </source>
+  <dest>
+    *: "Llamada telef."
+  </dest>
+  <voice>
+    *: "Llamada telef."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_BREAKFAST
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Breakfast"
+  </source>
+  <dest>
+    *: "Desayuno"
+  </dest>
+  <voice>
+    *: "Desayuno"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_LUNCH
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Lunch"
+  </source>
+  <dest>
+    *: "Comida"
+  </dest>
+  <voice>
+    *: "Comida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DINNER
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Dinner"
+  </source>
+  <dest>
+    *: "Cena"
+  </dest>
+  <voice>
+    *: "Cena"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_IMPORTANT
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Important"
+  </source>
+  <dest>
+    *: "Importante"
+  </dest>
+  <voice>
+    *: "Importante"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_PRESCRIPTION
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Prescription"
+  </source>
+  <dest>
+    *: "Receta"
+  </dest>
+  <voice>
+    *: "Receta"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_TAKE_MEDICINE
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Take Medicine"
+  </source>
+  <dest>
+    *: "Medicamento"
+  </dest>
+  <voice>
+    *: "Medicamento"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_RETURN_CALL
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Return Call"
+  </source>
+  <dest>
+    *: "Devolver llamada"
+  </dest>
+  <voice>
+    *: "Devolver llamada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DELIVERY
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Delivery"
+  </source>
+  <dest>
+    *: "Entrega"
+  </dest>
+  <voice>
+    *: "Entrega"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_PICK_UP
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Pick-Up"
+  </source>
+  <dest>
+    *: "Recogida"
+  </dest>
+  <voice>
+    *: "Recogida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_MEETING
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Meeting"
+  </source>
+  <dest>
+    *: "Reunión"
+  </dest>
+  <voice>
+    *: "Reunión"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_REMINDER
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Reminder"
+  </source>
+  <dest>
+    *: "Recordatorio"
+  </dest>
+  <voice>
+    *: "Recordatorio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DATE
+  desc: Extras Alarms: label, a social date
+  user: core
+  <source>
+    *: "Date"
+  </source>
+  <dest>
+    *: "Fecha"
+  </dest>
+  <voice>
+    *: "Fecha"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_ANNIVERSARY
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Anniversary"
+  </source>
+  <dest>
+    *: "Aniversario"
+  </dest>
+  <voice>
+    *: "Aniversario"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_BIRTHDAY
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Birthday"
+  </source>
+  <dest>
+    *: "Cumpleaños"
+  </dest>
+  <voice>
+    *: "Cumpleaños"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_HOLIDAY
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Holiday"
+  </source>
+  <dest>
+    *: "Festividad"
+  </dest>
+  <voice>
+    *: "Festividad"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_GO_HOME
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Go Home"
+  </source>
+  <dest>
+    *: "Ir a casa"
+  </dest>
+  <voice>
+    *: "Ir a casa"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_PARTY
+  desc: Extras Alarms: label
+  user: core
+  <source>
+    *: "Party"
+  </source>
+  <dest>
+    *: "Fiesta"
+  </dest>
+  <voice>
+    *: "Fiesta"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DISMISS
+  desc: Extras Alarms: alert option
+  user: core
+  <source>
+    *: "Dismiss"
+  </source>
+  <dest>
+    *: "Descartar"
+  </dest>
+  <voice>
+    *: "Descartar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_SNOOZE
+  desc: Extras Alarms: alert option
+  user: core
+  <source>
+    *: "Snooze"
+  </source>
+  <dest>
+    *: "Posponer"
+  </dest>
+  <voice>
+    *: "Posponer"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_WAKE_UP
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "It's time to wake up."
+  </source>
+  <dest>
+    *: "Es hora de levantarse."
+  </dest>
+  <voice>
+    *: "Es hora de levantarse."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_WORK
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have work to do."
+  </source>
+  <dest>
+    *: "Tiene trabajo que hacer."
+  </dest>
+  <voice>
+    *: "Tiene trabajo que hacer."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_CLASS
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a class to attend."
+  </source>
+  <dest>
+    *: "Tiene que ir a clase."
+  </dest>
+  <voice>
+    *: "Tiene que ir a clase."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_ALARM
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have an alarm."
+  </source>
+  <dest>
+    *: "Tiene una alarma."
+  </dest>
+  <voice>
+    *: "Tiene una alarma."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_APPOINTMENT
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have an upcoming appointment."
+  </source>
+  <dest>
+    *: "Tiene una cita."
+  </dest>
+  <voice>
+    *: "Tiene una cita."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_PHONE_CALL
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a phone call to make."
+  </source>
+  <dest>
+    *: "Tiene que hacer una llamada."
+  </dest>
+  <voice>
+    *: "Tiene que hacer una llamada."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_BREAKFAST
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "It's time for breakfast."
+  </source>
+  <dest>
+    *: "Es hora de desayunar."
+  </dest>
+  <voice>
+    *: "Es hora de desayunar."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_LUNCH
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "It's time for lunch."
+  </source>
+  <dest>
+    *: "Es hora de comer."
+  </dest>
+  <voice>
+    *: "Es hora de comer."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_DINNER
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "It's time for dinner."
+  </source>
+  <dest>
+    *: "Es hora de cenar."
+  </dest>
+  <voice>
+    *: "Es hora de cenar."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_IMPORTANT
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "An important event is about to occur."
+  </source>
+  <dest>
+    *: "Va a pasar algo importante."
+  </dest>
+  <voice>
+    *: "Va a pasar algo importante."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_PRESCRIPTION
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a prescription to pick up or refill."
+  </source>
+  <dest>
+    *: "Tiene que ir por una receta."
+  </dest>
+  <voice>
+    *: "Tiene que ir por una receta."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_TAKE_MEDICINE
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "It's time to take your medicine."
+  </source>
+  <dest>
+    *: "Es hora de tomar el medicamento."
+  </dest>
+  <voice>
+    *: "Es hora de tomar el medicamento."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_RETURN_CALL
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a phone call to return."
+  </source>
+  <dest>
+    *: "Tiene que devolver una llamada."
+  </dest>
+  <voice>
+    *: "Tiene que devolver una llamada."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_DELIVERY
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You need to make a delivery."
+  </source>
+  <dest>
+    *: "Tiene que hacer una entrega."
+  </dest>
+  <voice>
+    *: "Tiene que hacer una entrega."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_PICK_UP
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You need to pick up a delivery."
+  </source>
+  <dest>
+    *: "Tiene que recoger una entrega."
+  </dest>
+  <voice>
+    *: "Tiene que recoger una entrega."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_MEETING
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a meeting to attend."
+  </source>
+  <dest>
+    *: "Tiene que asistir a una reunión."
+  </dest>
+  <voice>
+    *: "Tiene que asistir a una reunión."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_REMINDER
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "There is something you should be doing right now."
+  </source>
+  <dest>
+    *: "Hay algo que debería hacer ya."
+  </dest>
+  <voice>
+    *: "Hay algo que debería hacer ya."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_DATE
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "An important date is about to occur."
+  </source>
+  <dest>
+    *: "Se acerca una fecha importante."
+  </dest>
+  <voice>
+    *: "Se acerca una fecha importante."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_ANNIVERSARY
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have an upcoming anniversary to celebrate."
+  </source>
+  <dest>
+    *: "Se acerca la fecha de un aniversario."
+  </dest>
+  <voice>
+    *: "Se acerca la fecha de un aniversario."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_BIRTHDAY
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have an upcoming birthday to celebrate."
+  </source>
+  <dest>
+    *: "Se acerca la fecha de un cumpleaños."
+  </dest>
+  <voice>
+    *: "Se acerca la fecha de un cumpleaños."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_HOLIDAY
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have an upcoming holiday to celebrate."
+  </source>
+  <dest>
+    *: "Se acerca un día de fiesta."
+  </dest>
+  <voice>
+    *: "Se acerca un día de fiesta."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_GO_HOME
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You should be going home soon."
+  </source>
+  <dest>
+    *: "Debería irse a casa pronto."
+  </dest>
+  <voice>
+    *: "Debería irse a casa pronto."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_ALARMS_DESC_PARTY
+  desc: Extras Alarms: alert text for a label
+  user: core
+  <source>
+    *: "You have a party to attend."
+  </source>
+  <dest>
+    *: "Tiene que asistir a una fiesta."
+  </dest>
+  <voice>
+    *: "Tiene que asistir a una fiesta."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_CONTACTS
+  desc: Fruit Company: Extras side pane beside Contacts, which lists none
+  user: core
+  <source>
+    *: "No Contacts"
+  </source>
+  <dest>
+    *: "No hay contactos"
+  </dest>
+  <voice>
+    *: "No hay contactos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_COUNT
+  desc: Fruit Company: Extras side pane beside Games, the number of games; keep %d
+  user: core
+  <source>
+    *: "%d Games"
+  </source>
+  <dest>
+    *: "%d juegos"
+  </dest>
+  <voice>
+    *: "%d juegos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_GAME
+  desc: Fruit Company: Extras side pane beside Games when there is one
+  user: core
+  <source>
+    *: "1 Game"
+  </source>
+  <dest>
+    *: "1 juego"
+  </dest>
+  <voice>
+    *: "1 juego"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_APP_APP_TRAY_DEMO
+  desc: Extras: Demos list, the app reminder demo (demos/app_tray_demo)
+  user: core
+  <source>
+    *: "App Tray Demo"
+  </source>
+  <dest>
+    *: "Demostración del menú de aplicaciones"
+  </dest>
+  <voice>
+    *: "Demostración del menú de aplicaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_SORT_BY
+  desc: Setting: Extras > Contacts in order of first or last name; Fruit Company's Settings > Sort By
+  user: core
+  <source>
+    *: "Sort Contacts By"
+  </source>
+  <dest>
+    *: "Ordenar contactos por"
+  </dest>
+  <voice>
+    *: "Ordenar contactos por"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_FIRST
+  desc: Fruit Company: Settings > Sort By, contacts by first name
+  user: core
+  <source>
+    *: "First"
+  </source>
+  <dest>
+    *: "Nombre"
+  </dest>
+  <voice>
+    *: "Nombre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_LAST
+  desc: Fruit Company: Settings > Sort By, contacts by last name
+  user: core
+  <source>
+    *: "Last"
+  </source>
+  <dest>
+    *: "Apellido"
+  </dest>
+  <voice>
+    *: "Apellido"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_MOBILE
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a mobile number
+  user: core
+  <source>
+    *: "Mobile"
+  </source>
+  <dest>
+    *: "Móvil"
+  </dest>
+  <voice>
+    *: "Móvil"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_HOME
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a home number, email or address
+  user: core
+  <source>
+    *: "Home"
+  </source>
+  <dest>
+    *: "Casa"
+  </dest>
+  <voice>
+    *: "Casa"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_WORK
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a work number, email or address
+  user: core
+  <source>
+    *: "Work"
+  </source>
+  <dest>
+    *: "Trabajo"
+  </dest>
+  <voice>
+    *: "Trabajo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_FAX
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a fax number
+  user: core
+  <source>
+    *: "Fax"
+  </source>
+  <dest>
+    *: "~Fax"
+  </dest>
+  <voice>
+    *: "~Fax"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_PAGER
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a pager number
+  user: core
+  <source>
+    *: "Pager"
+  </source>
+  <dest>
+    *: "Buscapersonas"
+  </dest>
+  <voice>
+    *: "Buscapersonas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_MAIN
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a main number
+  user: core
+  <source>
+    *: "Main"
+  </source>
+  <dest>
+    *: "Principal"
+  </dest>
+  <voice>
+    *: "Principal"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_OTHER
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a number, email or address of no kind it names
+  user: core
+  <source>
+    *: "Other"
+  </source>
+  <dest>
+    *: "Otro"
+  </dest>
+  <voice>
+    *: "Otro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_NOTES
+  desc: Fruit Company: Extras > Contacts, a contact's page, before the contact's note
+  user: core
+  <source>
+    *: "Notes"
+  </source>
+  <dest>
+    *: "Notas"
+  </dest>
+  <voice>
+    *: "Notas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_NO_NAME
+  desc: Fruit Company: Extras > Contacts, a contact with no name or company
+  user: core
+  <source>
+    *: "No Name"
+  </source>
+  <dest>
+    *: "Sin nombre"
+  </dest>
+  <voice>
+    *: "Sin nombre"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ITUNES_U
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "iTunes U"
+  </source>
+  <dest>
+    *: "~iTunes U"
+  </dest>
+  <voice>
+    *: "~iTunes U"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALL_ARTISTS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "All Artists"
+  </source>
+  <dest>
+    *: "Artistas"
+  </dest>
+  <voice>
+    *: "Artistas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALL_SONGS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "All Songs"
+  </source>
+  <dest>
+    *: "Canciones"
+  </dest>
+  <voice>
+    *: "Canciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_ALBUM
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Album"
+  </source>
+  <dest>
+    *: "%d álbum"
+  </dest>
+  <voice>
+    *: "%d álbum"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALBUM_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Albums"
+  </source>
+  <dest>
+    *: "%d álbumes"
+  </dest>
+  <voice>
+    *: "%d álbumes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_ARTIST
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Artist"
+  </source>
+  <dest>
+    *: "%d artista"
+  </dest>
+  <voice>
+    *: "%d artista"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ARTIST_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Artists"
+  </source>
+  <dest>
+    *: "%d artistas"
+  </dest>
+  <voice>
+    *: "%d artistas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_SONG
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Song"
+  </source>
+  <dest>
+    *: "%d canción"
+  </dest>
+  <voice>
+    *: "%d canción"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SONG_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Songs"
+  </source>
+  <dest>
+    *: "%d canciones"
+  </dest>
+  <voice>
+    *: "%d canciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_COMPILATIONS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Compilations"
+  </source>
+  <dest>
+    *: "Sin recopilaciones"
+  </dest>
+  <voice>
+    *: "Sin recopilaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_COMPOSERS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Composers"
+  </source>
+  <dest>
+    *: "No hay autores"
+  </dest>
+  <voice>
+    *: "No hay autores"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_AUDIOBOOKS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Audiobooks"
+  </source>
+  <dest>
+    *: "No hay audiolibros"
+  </dest>
+  <voice>
+    *: "No hay audiolibros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_PODCASTS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Podcasts"
+  </source>
+  <dest>
+    *: "No hay podcasts"
+  </dest>
+  <voice>
+    *: "No hay podcasts"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_PODCAST
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Podcast"
+  </source>
+  <dest>
+    *: "%d podcast"
+  </dest>
+  <voice>
+    *: "%d podcast"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_PODCAST_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Podcasts"
+  </source>
+  <dest>
+    *: "~%d Podcasts"
+  </dest>
+  <voice>
+    *: "~%d Podcasts"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_AUDIOBOOK
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Audiobook"
+  </source>
+  <dest>
+    *: "%d audiolibro"
+  </dest>
+  <voice>
+    *: "%d audiolibro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_AUDIOBOOK_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Audiobooks"
+  </source>
+  <dest>
+    *: "%d audiolibros"
+  </dest>
+  <voice>
+    *: "%d audiolibros"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_QUERY
+  desc: search query shown in the stock results list
+  user: core
+  <source>
+    *: "Results for: %s"
+  </source>
+  <dest>
+    *: "Resultados de: %s"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_EMPTY
+  desc: stock Search before entering a query
+  user: core
+  <source>
+    *: "No Search Results"
+  </source>
+  <dest>
+    *: "0 resultados de búsqueda"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_COUNT
+  desc: stock Search title with result count
+  user: core
+  <source>
+    *: "Search Results: %d"
+  </source>
+  <dest>
+    *: "Resultados de la búsqueda: %d"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "On-The-Go"
+  </source>
+  <dest>
+    *: "~On-The-Go"
+  </dest>
+  <voice>
+    *: "~On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_ADD
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Add to On-The-Go"
+  </source>
+  <dest>
+    *: "Añadir a On-The-Go"
+  </dest>
+  <voice>
+    *: "Añadir a On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_SAVE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Save Playlist"
+  </source>
+  <dest>
+    *: "Guardar lista"
+  </dest>
+  <voice>
+    *: "Guardar lista"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_CLEAR
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Clear Playlist"
+  </source>
+  <dest>
+    *: "Borrar lista"
+  </dest>
+  <voice>
+    *: "Borrar lista"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_NEW_PLAYLIST
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "New Playlist %d"
+  </source>
+  <dest>
+    *: "Nueva lista %d"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_ONE_SONG
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "%d Song"
+  </source>
+  <dest>
+    *: "%d canción"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_MANY_SONGS
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "%d Songs"
+  </source>
+  <dest>
+    *: "%d canciones"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_REMOVE_ONE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Remove %d Song"
+  </source>
+  <dest>
+    *: "Quitar %d canción"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_REMOVE_MANY
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Remove %d Songs"
+  </source>
+  <dest>
+    *: "Quitar %d canciones"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_BROWSE_ALBUM
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Browse Album"
+  </source>
+  <dest>
+    *: "Explorar álbum"
+  </dest>
+  <voice>
+    *: "Explorar álbum"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_BROWSE_ARTIST
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Browse Artist"
+  </source>
+  <dest>
+    *: "Explorar artista"
+  </dest>
+  <voice>
+    *: "Explorar artista"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius"
+  </source>
+  <dest>
+    *: "~Genius"
+  </dest>
+  <voice>
+    *: "~Genius"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_MIXES
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius Mixes"
+  </source>
+  <dest>
+    *: "Mezclas Genius"
+  </dest>
+  <voice>
+    *: "Mezclas Genius"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_START
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Start Genius"
+  </source>
+  <dest>
+    *: "Iniciar Genius"
+  </dest>
+  <voice>
+    *: "Iniciar Genius"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_UNAVAILABLE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius playlists are unavailable on this player. Open Music > Genius Mixes."
+  </source>
+  <dest>
+    *: "Las listas Genius no están disponibles en este reproductor. Abra Música > Mezclas Genius."
+  </dest>
+  <voice>
+    *: "Las listas Genius no están disponibles en este reproductor. Abra Música > Mezclas Genius."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_HELP
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius playlists are unavailable on this player. Open Music > Genius Mixes."
+  </source>
+  <dest>
+    *: "Las listas Genius no están disponibles en este reproductor. Abra Música > Mezclas Genius."
+  </dest>
+  <voice>
+    *: "Las listas Genius no están disponibles en este reproductor. Abra Música > Mezclas Genius."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_HELP
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "When a song is selected, press and hold the center button to add it to the On-The-Go playlist. Press and hold on a playlist, artist, or album to add all of its songs to the On-The-Go playlist."
+  </source>
+  <dest>
+    *: "Cuando seleccione una canción, mantenga pulsado el botón central para añadirla a la lista de reproducción On-The-Go. Mantenga pulsado el botón cuando seleccione una lista de reproducción, un artista o un álbum para añadir todas las canciones a la lista de reproducción On-The-Go."
+  </dest>
+  <voice>
+    *: "Cuando seleccione una canción, mantenga pulsado el botón central para añadirla a la lista de reproducción On-The-Go. Mantenga pulsado el botón cuando seleccione una lista de reproducción, un artista o un álbum para añadir todas las canciones a la lista de reproducción On-The-Go."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_MIXES_HELP
+  desc: Genius Mixes empty library
+  user: core
+  <source>
+    *: "Add more music by different artists to make Genius Mixes on this player."
+  </source>
+  <dest>
+    *: "Añada más música de distintos artistas para crear mezclas Genius en este reproductor."
+  </dest>
+  <voice>
+    *: "Añada más música de distintos artistas para crear mezclas Genius en este reproductor."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_CONFIRM_CLEAR
+  desc: Confirm clearing the On-The-Go playlist
+  user: core
+  <source>
+    *: "Clear"
+  </source>
+  <dest>
+    *: "Borrar"
+  </dest>
+  <voice>
+    *: "Borrar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_TRANSITION
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Transitions"
+  </source>
+  <dest>
+    *: "Transiciones"
+  </dest>
+  <voice>
+    *: "Transiciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_REPEAT
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Repeat"
+  </source>
+  <dest>
+    *: "Repetir"
+  </dest>
+  <voice>
+    *: "Repetir"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_FADE
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Cross Fade"
+  </source>
+  <dest>
+    *: "Fundido"
+  </dest>
+  <voice>
+    *: "Fundido"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_TIME_PER_SLIDE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Time Per Slide"
+  </source>
+  <dest>
+    *: "Tiempo por diapositiva"
+  </dest>
+  <voice>
+    *: "Tiempo por diapositiva"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MANUAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Manual"
+  </source>
+  <dest>
+    *: "~Manual"
+  </dest>
+  <voice>
+    *: "~Manual"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_NONE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "None"
+  </source>
+  <dest>
+    *: "Ninguna"
+  </dest>
+  <voice>
+    *: "Ninguna"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MUSIC
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Music"
+  </source>
+  <dest>
+    *: "Música"
+  </dest>
+  <voice>
+    *: "Música"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_SHUFFLE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Shuffle Photos"
+  </source>
+  <dest>
+    *: "Aleatorio fotos"
+  </dest>
+  <voice>
+    *: "Aleatorio fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_BLACK
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Fade To Black"
+  </source>
+  <dest>
+    *: "Fundido negro"
+  </dest>
+  <voice>
+    *: "Fundido negro"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_ZOOM
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Zoom Out"
+  </source>
+  <dest>
+    *: "Reducir zoom"
+  </dest>
+  <voice>
+    *: "Reducir zoom"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_WIPE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Wipe Across"
+  </source>
+  <dest>
+    *: "Barrido transversal"
+  </dest>
+  <voice>
+    *: "Barrido transversal"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_CENTER
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Wipe Center"
+  </source>
+  <dest>
+    *: "Barrido centrado"
+  </dest>
+  <voice>
+    *: "Barrido centrado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_TV_OUT
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Out"
+  </source>
+  <dest>
+    *: "Salida TV"
+  </dest>
+  <voice>
+    *: "Salida TV"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_TV_SIGNAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Signal"
+  </source>
+  <dest>
+    *: "Señal TV"
+  </dest>
+  <voice>
+    *: "Señal TV"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_ASK
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Ask"
+  </source>
+  <dest>
+    *: "Preguntar"
+  </dest>
+  <voice>
+    *: "Preguntar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_NTSC
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "NTSC"
+  </source>
+  <dest>
+    *: "~NTSC"
+  </dest>
+  <voice>
+    *: "~NTSC"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_PAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "PAL"
+  </source>
+  <dest>
+    *: "~PAL"
+  </dest>
+  <voice>
+    *: "~PAL"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_TV_SCREEN
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Screen"
+  </source>
+  <dest>
+    *: "Pantalla TV"
+  </dest>
+  <voice>
+    *: "Pantalla TV"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_STANDARD
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Standard"
+  </source>
+  <dest>
+    *: "Estándar"
+  </dest>
+  <voice>
+    *: "Estándar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_WIDESCREEN
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Widescreen"
+  </source>
+  <dest>
+    *: "Panorámica"
+  </dest>
+  <voice>
+    *: "Panorámica"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Picture Scaling"
+  </source>
+  <dest>
+    *: "Ajuste de imagen"
+  </dest>
+  <voice>
+    *: "Ajuste de imagen"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_FIT
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Fit"
+  </source>
+  <dest>
+    *: "Ajustar"
+  </dest>
+  <voice>
+    *: "Ajustar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_FILL
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Fill"
+  </source>
+  <dest>
+    *: "Rellenar"
+  </dest>
+  <voice>
+    *: "Rellenar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_STRETCH
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Stretch"
+  </source>
+  <dest>
+    *: "Estirar"
+  </dest>
+  <voice>
+    *: "Estirar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ALT_AUDIO
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Alternate Audio"
+  </source>
+  <dest>
+    *: "Audio alternativo"
+  </dest>
+  <voice>
+    *: "Audio alternativo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_CAPTIONS
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Captions"
+  </source>
+  <dest>
+    *: "Subtítulos opcionales"
+  </dest>
+  <voice>
+    *: "Subtítulos opcionales"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SUBTITLES
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Subtitles"
+  </source>
+  <dest>
+    *: "Subtítulos"
+  </dest>
+  <voice>
+    *: "Subtítulos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_ARTIST
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Unknown Artist"
+  </source>
+  <dest>
+    *: "Artista desconocido"
+  </dest>
+  <voice>
+    *: "Artista desconocido"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_SHOW
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Unknown Show"
+  </source>
+  <dest>
+    *: "Programa desconocido"
+  </dest>
+  <voice>
+    *: "Programa desconocido"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SECONDS
+  desc: Stock Videos lists: a video shorter than a minute
+  user: core
+  <source>
+    *: "%d Seconds"
+  </source>
+  <dest>
+    *: "%d segundos"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ONE_EPISODE
+  desc: Stock TV Shows list: a show with one episode
+  user: core
+  <source>
+    *: "1 Episode"
+  </source>
+  <dest>
+    *: "1 episodio"
+  </dest>
+  <voice>
+    *: "1 episodio"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_EPISODES
+  desc: Stock TV Shows list: a show's episode count
+  user: core
+  <source>
+    *: "%d Episodes"
+  </source>
+  <dest>
+    *: "%d episodios"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_RELEASE
+  desc: Stock TV show episode list: an episode with no release date
+  user: core
+  <source>
+    *: "Unknown Release Date"
+  </source>
+  <dest>
+    *: "Fecha publicación desconocida"
+  </dest>
+  <voice>
+    *: "Fecha publicación desconocida"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ONE_VIDEO
+  desc: Stock Videos menu side pane: the library holds one video
+  user: core
+  <source>
+    *: "1 Video"
+  </source>
+  <dest>
+    *: "1 vídeo"
+  </dest>
+  <voice>
+    *: "1 vídeo"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_COUNT
+  desc: Stock Videos menu side pane: the library's video count
+  user: core
+  <source>
+    *: "%d Videos"
+  </source>
+  <dest>
+    *: "%d vídeos"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_VIDEOS
+  desc: Stock Videos menu side pane: the library holds no videos
+  user: core
+  <source>
+    *: "No Videos"
+  </source>
+  <dest>
+    *: "No hay vídeos"
+  </dest>
+  <voice>
+    *: "No hay vídeos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SEASONS
+  desc: Stock TV Shows list: a show's season count
+  user: core
+  <source>
+    *: "%d Seasons"
+  </source>
+  <dest>
+    *: "%d temporadas"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SEASON
+  desc: Stock TV show seasons list: one season's row and title
+  user: core
+  <source>
+    *: "Season %d"
+  </source>
+  <dest>
+    *: "Temporada %d"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_MOVIES
+  desc: Stock Videos menu side pane: no movies
+  user: core
+  <source>
+    *: "No Movies"
+  </source>
+  <dest>
+    *: "No hay películas"
+  </dest>
+  <voice>
+    *: "No hay películas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_RENTALS
+  desc: Stock Videos menu side pane: no rentals
+  user: core
+  <source>
+    *: "No Rentals"
+  </source>
+  <dest>
+    *: "Ninguna película alquilada"
+  </dest>
+  <voice>
+    *: "Ninguna película alquilada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_TV_SHOWS
+  desc: Stock Videos menu side pane: no TV shows
+  user: core
+  <source>
+    *: "No TV Shows"
+  </source>
+  <dest>
+    *: "No hay programas de TV"
+  </dest>
+  <voice>
+    *: "No hay programas de TV"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_MUSIC_VIDEOS
+  desc: Stock Videos menu side pane: no music videos
+  user: core
+  <source>
+    *: "No Music Videos"
+  </source>
+  <dest>
+    *: "No hay videoclips"
+  </dest>
+  <voice>
+    *: "No hay videoclips"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_OTG
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "On-The-Go"
+  </source>
+  <dest>
+    *: "~On-The-Go"
+  </dest>
+  <voice>
+    *: "~On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MUSIC_PICKER
+  desc: Stock photo slideshow music picker
+  user: core
+  <source>
+    *: "Slideshow Music"
+  </source>
+  <dest>
+    *: "Música diapositivas"
+  </dest>
+  <voice>
+    *: "Música diapositivas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_SECONDS
+  desc: Slideshow interval unit
+  user: core
+  <source>
+    *: "Seconds"
+  </source>
+  <dest>
+    *: "Segundos"
+  </dest>
+  <voice>
+    *: "Segundos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_ITUNES_U
+  desc: Settings > About under Fruit Company: the count of iTunes U items
+  user: core
+  <source>
+    *: "iTunes U"
+  </source>
+  <dest>
+    *: "~iTunes U"
+  </dest>
+  <voice>
+    *: "~iTunes U"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_USB_STOCK_DO_NOT_DISCONNECT
+  desc: first line of the stock USB screen while the host accesses storage
+  user: core
+  <source>
+    *: "Do not disconnect."
+  </source>
+  <dest>
+    *: "No desconectar"
+  </dest>
+  <voice>
+    *: "No desconectar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_USB_STOCK_OK_TO_DISCONNECT
+  desc: first line of the stock USB screen once the host has ejected the disk
+  user: core
+  <source>
+    *: "OK to disconnect."
+  </source>
+  <dest>
+    *: "Puede desconectarlo."
+  </dest>
+  <voice>
+    *: "Puede desconectarlo."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CHARGING
+  desc: title of the stock charging standby screen
+  user: core
+  <source>
+    *: "Charging"
+  </source>
+  <dest>
+    *: "Cargando"
+  </dest>
+  <voice>
+    *: "Cargando"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CHARGED
+  desc: title of the stock charging standby screen when the battery is full
+  user: core
+  <source>
+    *: "Charged"
+  </source>
+  <dest>
+    *: "Cargado"
+  </dest>
+  <voice>
+    *: "Cargado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_LOW_BATTERY
+  desc: title of the stock low-battery shutdown screen
+  user: core
+  <source>
+    *: "Low Battery"
+  </source>
+  <dest>
+    *: "Batería baja"
+  </dest>
+  <voice>
+    *: "Batería baja"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CONNECT_POWER
+  desc: detail line of the stock low-battery screen when the battery is empty
+  user: core
+  <source>
+    *: "Please Connect to Power"
+  </source>
+  <dest>
+    *: "Conecte a la corriente"
+  </dest>
+  <voice>
+    *: "Conecte a la corriente"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_CAR
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a car phone number
+  user: core
+  <source>
+    *: "Car"
+  </source>
+  <dest>
+    *: "Coche"
+  </dest>
+  <voice>
+    *: "Coche"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CONTACTS_WEB
+  desc: Fruit Company: Extras > Contacts, a contact's page, before a website URL
+  user: core
+  <source>
+    *: "Web"
+  </source>
+  <dest>
+    *: "~Web"
+  </dest>
+  <voice>
+    *: "~Web"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_GAMES
+  desc: Fruit Company: Extras side pane beside Games when none are installed
+  user: core
+  <source>
+    *: "No Games"
+  </source>
+  <dest>
+    *: "No hay juegos"
+  </dest>
+  <voice>
+    *: "No hay juegos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_NEVER_PLAYED
+  desc: Fruit Company: Extras > Games row subline when a game has not been played
+  user: core
+  <source>
+    *: "Never Played"
+  </source>
+  <dest>
+    *: "Ninguna partida jugada"
+  </dest>
+  <voice>
+    *: "Ninguna partida jugada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_PLAYED_ONCE
+  desc: Fruit Company: Extras > Games row subline when a game has been played once
+  user: core
+  <source>
+    *: "Played Once"
+  </source>
+  <dest>
+    *: "Una partida jugada"
+  </dest>
+  <voice>
+    *: "Una partida jugada"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_PLAYED_TIMES
+  desc: Fruit Company: Extras > Games row subline when a game has been played multiple times; keep %d
+  user: core
+  <source>
+    *: "Played %d Times"
+  </source>
+  <dest>
+    *: "%d partidas jugadas"
+  </dest>
+  <voice>
+    *: "%d partidas jugadas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_ERROR
+  desc: Fruit Company: Extras > Games launch error screen title bar
+  user: core
+  <source>
+    *: "Error"
+  </source>
+  <dest>
+    *: "~Error"
+  </dest>
+  <voice>
+    *: "~Error"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_LAUNCH_ERROR
+  desc: Fruit Company: Extras > Games launch error screen heading
+  user: core
+  <source>
+    *: "This game cannot be launched."
+  </source>
+  <dest>
+    *: "Este juego no puede abrirse."
+  </dest>
+  <voice>
+    *: "Este juego no puede abrirse."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GAMES_LAUNCH_ERROR_BODY
+  desc: Fruit Company: Extras > Games launch error screen recovery guidance
+  user: core
+  <source>
+    *: "Check that the game file is installed and intact, then try again."
+  </source>
+  <dest>
+    *: "Compruebe que el archivo del juego está instalado e intacto y vuelva a intentarlo."
+  </dest>
+  <voice>
+    *: "Compruebe que el archivo del juego está instalado e intacto y vuelva a intentarlo."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TODO_LIST
+  desc: Fruit Company: Extras > Calendars > To Do's list title bar
+  user: core
+  <source>
+    *: "List of To Do's"
+  </source>
+  <dest>
+    *: "Lista de tareas"
+  </dest>
+  <voice>
+    *: "Lista de tareas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_SUMMARY
+  desc: Fruit Company: Extras > Calendars detail label before summary
+  user: core
+  <source>
+    *: "Summary"
+  </source>
+  <dest>
+    *: "Resumen"
+  </dest>
+  <voice>
+    *: "Resumen"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_DATE
+  desc: Fruit Company: Extras > Calendars detail label before date
+  user: core
+  <source>
+    *: "Date"
+  </source>
+  <dest>
+    *: "Fecha"
+  </dest>
+  <voice>
+    *: "Fecha"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_TIME
+  desc: Fruit Company: Extras > Calendars detail label before time
+  user: core
+  <source>
+    *: "Time"
+  </source>
+  <dest>
+    *: "Hora"
+  </dest>
+  <voice>
+    *: "Hora"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_LOCATION
+  desc: Fruit Company: Extras > Calendars detail label before location
+  user: core
+  <source>
+    *: "Location"
+  </source>
+  <dest>
+    *: "Lugar"
+  </dest>
+  <voice>
+    *: "Lugar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_ATTENDEES
+  desc: Fruit Company: Extras > Calendars detail label before attendees
+  user: core
+  <source>
+    *: "Attendees"
+  </source>
+  <dest>
+    *: "Asistentes"
+  </dest>
+  <voice>
+    *: "Asistentes"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_NOTES
+  desc: Fruit Company: Extras > Calendars detail label before notes
+  user: core
+  <source>
+    *: "Notes"
+  </source>
+  <dest>
+    *: "Notas"
+  </dest>
+  <voice>
+    *: "Notas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_DUE
+  desc: Fruit Company: Extras > Calendars To Do detail label before due date
+  user: core
+  <source>
+    *: "Due"
+  </source>
+  <dest>
+    *: "Vencimiento"
+  </dest>
+  <voice>
+    *: "Vencimiento"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_STATUS
+  desc: Fruit Company: Extras > Calendars To Do detail label before status
+  user: core
+  <source>
+    *: "Status"
+  </source>
+  <dest>
+    *: "Estado"
+  </dest>
+  <voice>
+    *: "Estado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_PRIORITY
+  desc: Fruit Company: Extras > Calendars To Do detail label before priority
+  user: core
+  <source>
+    *: "Priority"
+  </source>
+  <dest>
+    *: "Prioridad"
+  </dest>
+  <voice>
+    *: "Prioridad"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_NEEDS_ACTION
+  desc: Fruit Company: Extras > Calendars To Do status value
+  user: core
+  <source>
+    *: "Needs Action"
+  </source>
+  <dest>
+    *: "Acción pendiente"
+  </dest>
+  <voice>
+    *: "Acción pendiente"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_COMPLETED
+  desc: Fruit Company: Extras > Calendars To Do status value
+  user: core
+  <source>
+    *: "Completed"
+  </source>
+  <dest>
+    *: "Completado"
+  </dest>
+  <voice>
+    *: "Completado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_IN_PROCESS
+  desc: Fruit Company: Extras > Calendars To Do status value
+  user: core
+  <source>
+    *: "In-Process"
+  </source>
+  <dest>
+    *: "Procesando"
+  </dest>
+  <voice>
+    *: "Procesando"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_CANCELLED
+  desc: Fruit Company: Extras > Calendars To Do status value
+  user: core
+  <source>
+    *: "Cancelled"
+  </source>
+  <dest>
+    *: "Cancelado"
+  </dest>
+  <voice>
+    *: "Cancelado"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_EXTRAS_CALENDARS_ALL_DAY
+  desc: Fruit Company: Extras > Calendars event detail time for an all-day event
+  user: core
+  <source>
+    *: "All Day"
+  </source>
+  <dest>
+    *: "Todo el día"
+  </dest>
+  <voice>
+    *: "Todo el día"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_PHOTO_COUNT
+  desc: Fruit Company: Photos thumbnail grid, the number of photos in the album; keep %d
+  user: core
+  <source>
+    *: "%d Photos"
+  </source>
+  <dest>
+    *: "%d fotos"
+  </dest>
+  <voice>
+    *: "%d fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_PHOTO
+  desc: Fruit Company: Photos thumbnail grid when the album holds one photo
+  user: core
+  <source>
+    *: "1 Photo"
+  </source>
+  <dest>
+    *: "1 foto"
+  </dest>
+  <voice>
+    *: "1 foto"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_PHOTOS
+  desc: Fruit Company: Photos side pane when the library has no photos
+  user: core
+  <source>
+    *: "No Photos"
+  </source>
+  <dest>
+    *: "No hay fotos"
+  </dest>
+  <voice>
+    *: "No hay fotos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_DURATION_PICKER
+  desc: Stock photo slideshow Time Per Slide picker title
+  user: core
+  <source>
+    *: "Next Slide"
+  </source>
+  <dest>
+    *: "Diapositiva siguiente"
+  </dest>
+  <voice>
+    *: "Diapositiva siguiente"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_BROWSE_PHOTOS
+  desc: Fruit Company: Photos > Browse Files
+  user: core
+  <source>
+    *: "Browse Files"
+  </source>
+  <dest>
+    *: "Explorar archivos"
+  </dest>
+  <voice>
+    *: "Explorar archivos"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_VOICE_MEMOS
+  desc: Stock main menu: Voice Memos, shown while a headset microphone is in
+  user: core
+  <source>
+    *: "Voice Memos"
+  </source>
+  <dest>
+    *: "Notas voz"
+  </dest>
+  <voice>
+    *: "Notas voz"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_START_RECORDING
+  desc: Stock Voice Memos menu
+  user: core
+  <source>
+    *: "Start Recording"
+  </source>
+  <dest>
+    *: "Iniciar grabación"
+  </dest>
+  <voice>
+    *: "Iniciar grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY
+  desc: Stock Voice Memos menu: recording quality
+  user: core
+  <source>
+    *: "Quality"
+  </source>
+  <dest>
+    *: "Calidad"
+  </dest>
+  <voice>
+    *: "Calidad"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_LOW
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "Low"
+  </source>
+  <dest>
+    *: "Baja"
+  </dest>
+  <voice>
+    *: "Baja"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_HIGH
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "High"
+  </source>
+  <dest>
+    *: "Alta"
+  </dest>
+  <voice>
+    *: "Alta"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESUME
+  desc: Stock Voice Memos paused menu: resume recording
+  user: core
+  <source>
+    *: "Resume"
+  </source>
+  <dest>
+    *: "Reanudar"
+  </dest>
+  <voice>
+    *: "Reanudar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_STOP_AND_SAVE
+  desc: Stock Voice Memos paused menu
+  user: core
+  <source>
+    *: "Stop and Save"
+  </source>
+  <dest>
+    *: "Detener y guardar"
+  </dest>
+  <voice>
+    *: "Detener y guardar"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_RECORDING
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recording"
+  </source>
+  <dest>
+    *: "%d grabación"
+  </dest>
+  <voice>
+    *: "%d grabación"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RECORDING_COUNT
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recordings"
+  </source>
+  <dest>
+    *: "%d grabaciones"
+  </dest>
+  <voice>
+    *: "%d grabaciones"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO
+  desc: Stock Voice Memos recording screen: the memo's number
+  user: core
+  <source>
+    *: "Memo %d"
+  </source>
+  <dest>
+    *: "Nota %d"
+  </dest>
+  <voice>
+    *: "Nota %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL
+  desc: Stock Voice Memos menu: the row that deletes every memo
+  user: core
+  <source>
+    *: "Delete All"
+  </source>
+  <dest>
+    *: "Borrar todas"
+  </dest>
+  <voice>
+    *: "Borrar todas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS
+  desc: Stock Voice Memos: the title of Delete All's question
+  user: core
+  <source>
+    *: "Delete All Memos"
+  </source>
+  <dest>
+    *: "Borrar todas las notas"
+  </dest>
+  <voice>
+    *: "Borrar todas las notas"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_ASK
+  desc: Stock Voice Memos: Delete All's question
+  user: core
+  <source>
+    *: "Do you want to delete all of your previously recorded memos?"
+  </source>
+  <dest>
+    *: "¿Desea borrar todas las notas que había grabado?"
+  </dest>
+  <voice>
+    *: "¿Desea borrar todas las notas que había grabado?"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_DETAIL
+  desc: Stock Voice Memos: the line under Delete All's question
+  user: core
+  <source>
+    *: "This will permanently remove all recordings from your iPod."
+  </source>
+  <dest>
+    *: "Esta operación eliminará permanentemente todas las grabaciones de su iPod."
+  </dest>
+  <voice>
+    *: "Esta operación eliminará permanentemente todas las grabaciones de su iPod."
+  </voice>
+</phrase>

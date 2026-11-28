@@ -33960,3 +33960,1932 @@
     ipod6g: "未插耳机时用蜂鸣器"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_EXTRAS_DISCARD
+  desc: Button dismissing an Extras editor without saving
+  user: core
+  <source>
+    *: "Discard"
+  </source>
+  <dest>
+    *: "丢弃"
+  </dest>
+  <voice>
+    *: "丢弃"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_SYNC_COMPUTER_TIME
+  desc: synchronize the RTC from the resident computer PodLink session
+  user: core
+  <source>
+    *: "Sync time from computer"
+  </source>
+  <dest>
+    *: "同步电脑时间"
+  </dest>
+  <voice>
+    *: "同步电脑时间"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FOLLOW_COMPUTER_ZONE
+  desc: adopt the connected computer's time zone when syncing the clock
+  user: core
+  <source>
+    *: "Follow computer time zone"
+  </source>
+  <dest>
+    *: "跟随电脑时区"
+  </dest>
+  <voice>
+    *: "跟随电脑时区"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_LYRICS_LEAD
+  desc: milliseconds added to the playback time used by the lyrics viewer
+  user: core
+  <source>
+    *: "Lyrics lead"
+  </source>
+  <dest>
+    *: "歌词提前量"
+  </dest>
+  <voice>
+    *: "歌词提前量"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PODLINK_DIAGNOSTICS
+  desc: opens the PodLink benchmark screen from the Debug menu
+  user: core
+  <source>
+    *: "PodLink"
+  </source>
+  <dest>
+    *: "~PodLink"
+  </dest>
+  <voice>
+    *: "~PodLink"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PLAY_NOW
+  desc: choosing a track while the queue plays: play it next, now, and keep the queue
+  user: core
+  <source>
+    *: "Play Now"
+  </source>
+  <dest>
+    *: "立即播放"
+  </dest>
+  <voice>
+    *: "立即播放"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_NEW_QUEUE
+  desc: choosing a track while the queue plays: replace the queue with its list
+  user: core
+  <source>
+    *: "New Queue"
+  </source>
+  <dest>
+    *: "新建队列"
+  </dest>
+  <voice>
+    *: "新建队列"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PLAY_NOW_PROMPT
+  desc: asked when a track is chosen while the queue plays; buttons Play Now and New Queue
+  user: core
+  <source>
+    *: "Play it now, or start a new queue?"
+  </source>
+  <dest>
+    *: "立即播放，还是新建队列？"
+  </dest>
+  <voice>
+    *: "立即播放，还是新建队列？"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_CAPTURE_ERROR
+  desc: Recording stopped because the input, encoder or file failed
+  user: core
+  <source>
+    *: none
+    recording: "Recording error"
+  </source>
+  <dest>
+    *: none
+    recording: "录音错误"
+  </dest>
+  <voice>
+    *: none
+    recording: "录音错误"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_CAPTURE_UNAVAILABLE
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Audio capture is unavailable in the simulator"
+  </source>
+  <dest>
+    *: none
+    recording: "模拟器不支持录音"
+  </dest>
+  <voice>
+    *: none
+    recording: "模拟器不支持录音"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_INPUT_GAIN
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Microphone Gain"
+  </source>
+  <dest>
+    *: none
+    recording: "麦克风增益"
+  </dest>
+  <voice>
+    *: none
+    recording: "麦克风增益"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_START_DURATION
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Start Hold Time"
+  </source>
+  <dest>
+    *: none
+    recording: "触发开始所需时间"
+  </dest>
+  <voice>
+    *: none
+    recording: "触发开始所需时间"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_STOP_DURATION
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Stop Hold Time"
+  </source>
+  <dest>
+    *: none
+    recording: "触发停止所需时间"
+  </dest>
+  <voice>
+    *: none
+    recording: "触发停止所需时间"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_FOLDER
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Recording Folder"
+  </source>
+  <dest>
+    *: none
+    recording: "录音文件夹"
+  </dest>
+  <voice>
+    *: none
+    recording: "录音文件夹"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_PRESET_LOAD
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Browse Recording Presets"
+  </source>
+  <dest>
+    *: none
+    recording: "浏览录音预设"
+  </dest>
+  <voice>
+    *: none
+    recording: "浏览录音预设"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_REC_PRESET_SAVE
+  desc: Recording screen and settings
+  user: core
+  <source>
+    *: none
+    recording: "Save Recording Preset"
+  </source>
+  <dest>
+    *: none
+    recording: "保存录音预设"
+  </dest>
+  <voice>
+    *: none
+    recording: "保存录音预设"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIEW_WAVEFORM
+  desc: WAV file context menu
+  user: core
+  <source>
+    *: "View waveform"
+  </source>
+  <dest>
+    *: "查看波形"
+  </dest>
+  <voice>
+    *: "查看波形"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_COVER_FLOW_TITLE
+  desc: Album Covers' status bar title under Classic
+  user: core
+  <source>
+    *: "Cover Flow"
+  </source>
+  <dest>
+    *: "~Cover Flow"
+  </dest>
+  <voice>
+    *: "~Cover Flow"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ITUNES_U
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "iTunes U"
+  </source>
+  <dest>
+    *: "~iTunes U"
+  </dest>
+  <voice>
+    *: "~iTunes U"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALL_ARTISTS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "All Artists"
+  </source>
+  <dest>
+    *: "所有表演者"
+  </dest>
+  <voice>
+    *: "所有表演者"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALL_SONGS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "All Songs"
+  </source>
+  <dest>
+    *: "所有歌曲"
+  </dest>
+  <voice>
+    *: "所有歌曲"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_ALBUM
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Album"
+  </source>
+  <dest>
+    *: "%d 个专辑"
+  </dest>
+  <voice>
+    *: "%d 个专辑"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ALBUM_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Albums"
+  </source>
+  <dest>
+    *: "%d 个专辑"
+  </dest>
+  <voice>
+    *: "%d 个专辑"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_ARTIST
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Artist"
+  </source>
+  <dest>
+    *: "%d 个表演者"
+  </dest>
+  <voice>
+    *: "%d 个表演者"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ARTIST_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Artists"
+  </source>
+  <dest>
+    *: "%d 个表演者"
+  </dest>
+  <voice>
+    *: "%d 个表演者"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_SONG
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Song"
+  </source>
+  <dest>
+    *: "%d 首歌曲"
+  </dest>
+  <voice>
+    *: "%d 首歌曲"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SONG_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Songs"
+  </source>
+  <dest>
+    *: "%d 首歌曲"
+  </dest>
+  <voice>
+    *: "%d 首歌曲"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_COMPILATIONS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Compilations"
+  </source>
+  <dest>
+    *: "无选集"
+  </dest>
+  <voice>
+    *: "无选集"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_COMPOSERS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Composers"
+  </source>
+  <dest>
+    *: "无作曲"
+  </dest>
+  <voice>
+    *: "无作曲"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_AUDIOBOOKS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Audiobooks"
+  </source>
+  <dest>
+    *: "无有声读物"
+  </dest>
+  <voice>
+    *: "无有声读物"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_PODCASTS
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "No Podcasts"
+  </source>
+  <dest>
+    *: "无 Podcast"
+  </dest>
+  <voice>
+    *: "无 Podcast"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_PODCAST
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Podcast"
+  </source>
+  <dest>
+    *: "%d 个 Podcast"
+  </dest>
+  <voice>
+    *: "%d 个 Podcast"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_PODCAST_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Podcasts"
+  </source>
+  <dest>
+    *: "%d 个 Podcast"
+  </dest>
+  <voice>
+    *: "%d 个 Podcast"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_AUDIOBOOK
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Audiobook"
+  </source>
+  <dest>
+    *: "%d 个有声读物"
+  </dest>
+  <voice>
+    *: "%d 个有声读物"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_AUDIOBOOK_COUNT
+  desc: Stock music browser
+  user: core
+  <source>
+    *: "%d Audiobooks"
+  </source>
+  <dest>
+    *: "%d 个有声读物"
+  </dest>
+  <voice>
+    *: "%d 个有声读物"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_QUERY
+  desc: search query shown in the stock results list
+  user: core
+  <source>
+    *: "Results for: %s"
+  </source>
+  <dest>
+    *: "搜索 %s 的结果"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_EMPTY
+  desc: stock Search before entering a query
+  user: core
+  <source>
+    *: "No Search Results"
+  </source>
+  <dest>
+    *: "无搜索结果"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_SEARCH_COUNT
+  desc: stock Search title with result count
+  user: core
+  <source>
+    *: "Search Results: %d"
+  </source>
+  <dest>
+    *: "搜索结果：%d"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "On-The-Go"
+  </source>
+  <dest>
+    *: "~On-The-Go"
+  </dest>
+  <voice>
+    *: "~On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_ADD
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Add to On-The-Go"
+  </source>
+  <dest>
+    *: "添加到 On-The-Go"
+  </dest>
+  <voice>
+    *: "添加到 On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_SAVE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Save Playlist"
+  </source>
+  <dest>
+    *: "存储播放列表"
+  </dest>
+  <voice>
+    *: "存储播放列表"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_CLEAR
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Clear Playlist"
+  </source>
+  <dest>
+    *: "清空播放列表"
+  </dest>
+  <voice>
+    *: "清空播放列表"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_NEW_PLAYLIST
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "New Playlist %d"
+  </source>
+  <dest>
+    *: "新播放列表 %d"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_ONE_SONG
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "%d Song"
+  </source>
+  <dest>
+    *: "%d 首歌曲"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_MANY_SONGS
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "%d Songs"
+  </source>
+  <dest>
+    *: "%d 首歌曲"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_REMOVE_ONE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Remove %d Song"
+  </source>
+  <dest>
+    *: "移除 %d 首歌曲"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_REMOVE_MANY
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Remove %d Songs"
+  </source>
+  <dest>
+    *: "移除 %d 首歌曲"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_BROWSE_ALBUM
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Browse Album"
+  </source>
+  <dest>
+    *: "浏览专辑"
+  </dest>
+  <voice>
+    *: "浏览专辑"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_BROWSE_ARTIST
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Browse Artist"
+  </source>
+  <dest>
+    *: "浏览表演者"
+  </dest>
+  <voice>
+    *: "浏览表演者"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius"
+  </source>
+  <dest>
+    *: "~Genius"
+  </dest>
+  <voice>
+    *: "~Genius"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_MIXES
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius Mixes"
+  </source>
+  <dest>
+    *: "Genius 混合曲目"
+  </dest>
+  <voice>
+    *: "Genius 混合曲目"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_START
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Start Genius"
+  </source>
+  <dest>
+    *: "启动 Genius"
+  </dest>
+  <voice>
+    *: "启动 Genius"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_UNAVAILABLE
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius playlists are unavailable on this player. Open Music > Genius Mixes."
+  </source>
+  <dest>
+    *: "这台播放器无法使用 Genius 播放列表。请打开“音乐”>“Genius 混合曲目”。"
+  </dest>
+  <voice>
+    *: "这台播放器无法使用 Genius 播放列表。请打开“音乐”>“Genius 混合曲目”。"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_HELP
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "Genius playlists are unavailable on this player. Open Music > Genius Mixes."
+  </source>
+  <dest>
+    *: "这台播放器无法使用 Genius 播放列表。请打开“音乐”>“Genius 混合曲目”。"
+  </dest>
+  <voice>
+    *: "这台播放器无法使用 Genius 播放列表。请打开“音乐”>“Genius 混合曲目”。"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_HELP
+  desc: Fruit Company playlist or music context menu
+  user: core
+  <source>
+    *: "When a song is selected, press and hold the center button to add it to the On-The-Go playlist. Press and hold on a playlist, artist, or album to add all of its songs to the On-The-Go playlist."
+  </source>
+  <dest>
+    *: "选中歌曲后，请按住中央按钮，将歌曲添加到 On-The-Go 播放列表。选中播放列表、表演者或专辑并按住该按钮，可以将其中的所有歌曲添加到 On-The-Go 播放列表。"
+  </dest>
+  <voice>
+    *: "选中歌曲后，请按住中央按钮，将歌曲添加到 On-The-Go 播放列表。选中播放列表、表演者或专辑并按住该按钮，可以将其中的所有歌曲添加到 On-The-Go 播放列表。"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_GENIUS_MIXES_HELP
+  desc: Genius Mixes empty library
+  user: core
+  <source>
+    *: "Add more music by different artists to make Genius Mixes on this player."
+  </source>
+  <dest>
+    *: "请添加更多不同表演者的歌曲，以创建 Genius 混合曲目。"
+  </dest>
+  <voice>
+    *: "请添加更多不同表演者的歌曲，以创建 Genius 混合曲目。"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_OTG_CONFIRM_CLEAR
+  desc: Confirm clearing the On-The-Go playlist
+  user: core
+  <source>
+    *: "Clear"
+  </source>
+  <dest>
+    *: "清空"
+  </dest>
+  <voice>
+    *: "清空"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_TRANSITION
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Transitions"
+  </source>
+  <dest>
+    *: "过渡"
+  </dest>
+  <voice>
+    *: "过渡"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_REPEAT
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Repeat"
+  </source>
+  <dest>
+    *: "重复播放"
+  </dest>
+  <voice>
+    *: "重复播放"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_FADE
+  desc: Photo slideshow setting
+  user: core
+  <source>
+    *: "Cross Fade"
+  </source>
+  <dest>
+    *: "交叉渐变"
+  </dest>
+  <voice>
+    *: "交叉渐变"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_TIME_PER_SLIDE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Time Per Slide"
+  </source>
+  <dest>
+    *: "每张幻灯片的时间"
+  </dest>
+  <voice>
+    *: "每张幻灯片的时间"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MANUAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Manual"
+  </source>
+  <dest>
+    *: "手动"
+  </dest>
+  <voice>
+    *: "手动"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_NONE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "None"
+  </source>
+  <dest>
+    *: "无"
+  </dest>
+  <voice>
+    *: "无"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MUSIC
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Music"
+  </source>
+  <dest>
+    *: "音乐"
+  </dest>
+  <voice>
+    *: "音乐"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_SHUFFLE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Shuffle Photos"
+  </source>
+  <dest>
+    *: "随机显示照片"
+  </dest>
+  <voice>
+    *: "随机显示照片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_BLACK
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Fade To Black"
+  </source>
+  <dest>
+    *: "渐变到黑色"
+  </dest>
+  <voice>
+    *: "渐变到黑色"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_ZOOM
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Zoom Out"
+  </source>
+  <dest>
+    *: "缩小"
+  </dest>
+  <voice>
+    *: "缩小"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_WIPE
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Wipe Across"
+  </source>
+  <dest>
+    *: "横向擦除"
+  </dest>
+  <voice>
+    *: "横向擦除"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_CENTER
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Wipe Center"
+  </source>
+  <dest>
+    *: "中间擦除"
+  </dest>
+  <voice>
+    *: "中间擦除"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_TV_OUT
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Out"
+  </source>
+  <dest>
+    *: "电视输出"
+  </dest>
+  <voice>
+    *: "电视输出"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_TV_SIGNAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Signal"
+  </source>
+  <dest>
+    *: "电视信号"
+  </dest>
+  <voice>
+    *: "电视信号"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_ASK
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Ask"
+  </source>
+  <dest>
+    *: "询问"
+  </dest>
+  <voice>
+    *: "询问"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_NTSC
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "NTSC"
+  </source>
+  <dest>
+    *: "~NTSC"
+  </dest>
+  <voice>
+    *: "~NTSC"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_MEDIA_PAL
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "PAL"
+  </source>
+  <dest>
+    *: "~PAL"
+  </dest>
+  <voice>
+    *: "~PAL"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_TV_SCREEN
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "TV Screen"
+  </source>
+  <dest>
+    *: "电视屏幕"
+  </dest>
+  <voice>
+    *: "电视屏幕"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_STANDARD
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Standard"
+  </source>
+  <dest>
+    *: "标准"
+  </dest>
+  <voice>
+    *: "标准"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_WIDESCREEN
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Widescreen"
+  </source>
+  <dest>
+    *: "宽屏幕"
+  </dest>
+  <voice>
+    *: "宽屏幕"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Picture Scaling"
+  </source>
+  <dest>
+    *: "画面缩放"
+  </dest>
+  <voice>
+    *: "画面缩放"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_FIT
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Fit"
+  </source>
+  <dest>
+    *: "适合屏幕"
+  </dest>
+  <voice>
+    *: "适合屏幕"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_FILL
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Fill"
+  </source>
+  <dest>
+    *: "填满屏幕"
+  </dest>
+  <voice>
+    *: "填满屏幕"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_PICTURE_STRETCH
+  desc: Video picture scaling
+  user: core
+  <source>
+    *: "Stretch"
+  </source>
+  <dest>
+    *: "拉伸"
+  </dest>
+  <voice>
+    *: "拉伸"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ALT_AUDIO
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Alternate Audio"
+  </source>
+  <dest>
+    *: "备用音频"
+  </dest>
+  <voice>
+    *: "备用音频"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_CAPTIONS
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Captions"
+  </source>
+  <dest>
+    *: "说明"
+  </dest>
+  <voice>
+    *: "说明"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SUBTITLES
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Subtitles"
+  </source>
+  <dest>
+    *: "字幕"
+  </dest>
+  <voice>
+    *: "字幕"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_ARTIST
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Unknown Artist"
+  </source>
+  <dest>
+    *: "未知表演者"
+  </dest>
+  <voice>
+    *: "未知表演者"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_SHOW
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "Unknown Show"
+  </source>
+  <dest>
+    *: "未知节目"
+  </dest>
+  <voice>
+    *: "未知节目"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SECONDS
+  desc: Stock Videos lists: a video shorter than a minute
+  user: core
+  <source>
+    *: "%d Seconds"
+  </source>
+  <dest>
+    *: "%d 秒钟"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ONE_EPISODE
+  desc: Stock TV Shows list: a show with one episode
+  user: core
+  <source>
+    *: "1 Episode"
+  </source>
+  <dest>
+    *: "1 个专题节目"
+  </dest>
+  <voice>
+    *: "1 个专题节目"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_EPISODES
+  desc: Stock TV Shows list: a show's episode count
+  user: core
+  <source>
+    *: "%d Episodes"
+  </source>
+  <dest>
+    *: "%d 个专题节目"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_UNKNOWN_RELEASE
+  desc: Stock TV show episode list: an episode with no release date
+  user: core
+  <source>
+    *: "Unknown Release Date"
+  </source>
+  <dest>
+    *: "未知发布日期"
+  </dest>
+  <voice>
+    *: "未知发布日期"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_ONE_VIDEO
+  desc: Stock Videos menu side pane: the library holds one video
+  user: core
+  <source>
+    *: "1 Video"
+  </source>
+  <dest>
+    *: "1 个视频"
+  </dest>
+  <voice>
+    *: "1 个视频"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_COUNT
+  desc: Stock Videos menu side pane: the library's video count
+  user: core
+  <source>
+    *: "%d Videos"
+  </source>
+  <dest>
+    *: "%d 个视频"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_VIDEOS
+  desc: Stock Videos menu side pane: the library holds no videos
+  user: core
+  <source>
+    *: "No Videos"
+  </source>
+  <dest>
+    *: "无视频"
+  </dest>
+  <voice>
+    *: "无视频"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SEASONS
+  desc: Stock TV Shows list: a show's season count
+  user: core
+  <source>
+    *: "%d Seasons"
+  </source>
+  <dest>
+    *: "%d 季"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_VIDEO_SEASON
+  desc: Stock TV show seasons list: one season's row and title
+  user: core
+  <source>
+    *: "Season %d"
+  </source>
+  <dest>
+    *: "第 %d 季"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_MOVIES
+  desc: Stock Videos menu side pane: no movies
+  user: core
+  <source>
+    *: "No Movies"
+  </source>
+  <dest>
+    *: "无影片"
+  </dest>
+  <voice>
+    *: "无影片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_RENTALS
+  desc: Stock Videos menu side pane: no rentals
+  user: core
+  <source>
+    *: "No Rentals"
+  </source>
+  <dest>
+    *: "无租借项目"
+  </dest>
+  <voice>
+    *: "无租借项目"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_TV_SHOWS
+  desc: Stock Videos menu side pane: no TV shows
+  user: core
+  <source>
+    *: "No TV Shows"
+  </source>
+  <dest>
+    *: "无电视节目"
+  </dest>
+  <voice>
+    *: "无电视节目"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_MUSIC_VIDEOS
+  desc: Stock Videos menu side pane: no music videos
+  user: core
+  <source>
+    *: "No Music Videos"
+  </source>
+  <dest>
+    *: "无音乐视频"
+  </dest>
+  <voice>
+    *: "无音乐视频"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_OTG
+  desc: Stock media browser
+  user: core
+  <source>
+    *: "On-The-Go"
+  </source>
+  <dest>
+    *: "~On-The-Go"
+  </dest>
+  <voice>
+    *: "~On-The-Go"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_MUSIC_PICKER
+  desc: Stock photo slideshow music picker
+  user: core
+  <source>
+    *: "Slideshow Music"
+  </source>
+  <dest>
+    *: "幻灯片音乐"
+  </dest>
+  <voice>
+    *: "幻灯片音乐"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_SECONDS
+  desc: Slideshow interval unit
+  user: core
+  <source>
+    *: "Seconds"
+  </source>
+  <dest>
+    *: "秒钟"
+  </dest>
+  <voice>
+    *: "秒钟"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_ABOUT_ITUNES_U
+  desc: Settings > About under Fruit Company: the count of iTunes U items
+  user: core
+  <source>
+    *: "iTunes U"
+  </source>
+  <dest>
+    *: "~iTunes U"
+  </dest>
+  <voice>
+    *: "~iTunes U"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_USB_STOCK_DO_NOT_DISCONNECT
+  desc: first line of the stock USB screen while the host accesses storage
+  user: core
+  <source>
+    *: "Do not disconnect."
+  </source>
+  <dest>
+    *: "不要断开连接"
+  </dest>
+  <voice>
+    *: "不要断开连接"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_USB_STOCK_OK_TO_DISCONNECT
+  desc: first line of the stock USB screen once the host has ejected the disk
+  user: core
+  <source>
+    *: "OK to disconnect."
+  </source>
+  <dest>
+    *: "可以断开连接"
+  </dest>
+  <voice>
+    *: "可以断开连接"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CHARGING
+  desc: title of the stock charging standby screen
+  user: core
+  <source>
+    *: "Charging"
+  </source>
+  <dest>
+    *: "正在充电"
+  </dest>
+  <voice>
+    *: "正在充电"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CHARGED
+  desc: title of the stock charging standby screen when the battery is full
+  user: core
+  <source>
+    *: "Charged"
+  </source>
+  <dest>
+    *: "已充满电"
+  </dest>
+  <voice>
+    *: "已充满电"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_LOW_BATTERY
+  desc: title of the stock low-battery shutdown screen
+  user: core
+  <source>
+    *: "Low Battery"
+  </source>
+  <dest>
+    *: "电池电量不足"
+  </dest>
+  <voice>
+    *: "电池电量不足"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_POWER_STOCK_CONNECT_POWER
+  desc: detail line of the stock low-battery screen when the battery is empty
+  user: core
+  <source>
+    *: "Please Connect to Power"
+  </source>
+  <dest>
+    *: "请连接电源"
+  </dest>
+  <voice>
+    *: "请连接电源"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_PHOTO_COUNT
+  desc: Fruit Company: Photos thumbnail grid, the number of photos in the album; keep %d
+  user: core
+  <source>
+    *: "%d Photos"
+  </source>
+  <dest>
+    *: "%d 张照片"
+  </dest>
+  <voice>
+    *: "%d 张照片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_PHOTO
+  desc: Fruit Company: Photos thumbnail grid when the album holds one photo
+  user: core
+  <source>
+    *: "1 Photo"
+  </source>
+  <dest>
+    *: "1 张照片"
+  </dest>
+  <voice>
+    *: "1 张照片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_NO_PHOTOS
+  desc: Fruit Company: Photos side pane when the library has no photos
+  user: core
+  <source>
+    *: "No Photos"
+  </source>
+  <dest>
+    *: "无照片"
+  </dest>
+  <voice>
+    *: "无照片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_PHOTO_DURATION_PICKER
+  desc: Stock photo slideshow Time Per Slide picker title
+  user: core
+  <source>
+    *: "Next Slide"
+  </source>
+  <dest>
+    *: "下一张幻灯片"
+  </dest>
+  <voice>
+    *: "下一张幻灯片"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_VOICE_MEMOS
+  desc: Stock main menu: Voice Memos, shown while a headset microphone is in
+  user: core
+  <source>
+    *: "Voice Memos"
+  </source>
+  <dest>
+    *: "语音备忘录"
+  </dest>
+  <voice>
+    *: "语音备忘录"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_START_RECORDING
+  desc: Stock Voice Memos menu
+  user: core
+  <source>
+    *: "Start Recording"
+  </source>
+  <dest>
+    *: "开始录音"
+  </dest>
+  <voice>
+    *: "开始录音"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY
+  desc: Stock Voice Memos menu: recording quality
+  user: core
+  <source>
+    *: "Quality"
+  </source>
+  <dest>
+    *: "质量"
+  </dest>
+  <voice>
+    *: "质量"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_LOW
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "Low"
+  </source>
+  <dest>
+    *: "低"
+  </dest>
+  <voice>
+    *: "低"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_HIGH
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "High"
+  </source>
+  <dest>
+    *: "高"
+  </dest>
+  <voice>
+    *: "高"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESUME
+  desc: Stock Voice Memos paused menu: resume recording
+  user: core
+  <source>
+    *: "Resume"
+  </source>
+  <dest>
+    *: "继续"
+  </dest>
+  <voice>
+    *: "继续"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_STOP_AND_SAVE
+  desc: Stock Voice Memos paused menu
+  user: core
+  <source>
+    *: "Stop and Save"
+  </source>
+  <dest>
+    *: "停止并存储"
+  </dest>
+  <voice>
+    *: "停止并存储"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_RECORDING
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recording"
+  </source>
+  <dest>
+    *: "%d 个备忘录录音"
+  </dest>
+  <voice>
+    *: "%d 个备忘录录音"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RECORDING_COUNT
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recordings"
+  </source>
+  <dest>
+    *: "%d 个备忘录录音"
+  </dest>
+  <voice>
+    *: "%d 个备忘录录音"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO
+  desc: Stock Voice Memos recording screen: the memo's number
+  user: core
+  <source>
+    *: "Memo %d"
+  </source>
+  <dest>
+    *: "备忘录 %d"
+  </dest>
+  <voice>
+    *: "备忘录 %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL
+  desc: Stock Voice Memos menu: the row that deletes every memo
+  user: core
+  <source>
+    *: "Delete All"
+  </source>
+  <dest>
+    *: "全部删除"
+  </dest>
+  <voice>
+    *: "全部删除"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS
+  desc: Stock Voice Memos: the title of Delete All's question
+  user: core
+  <source>
+    *: "Delete All Memos"
+  </source>
+  <dest>
+    *: "删除全部备忘录"
+  </dest>
+  <voice>
+    *: "删除全部备忘录"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_ASK
+  desc: Stock Voice Memos: Delete All's question
+  user: core
+  <source>
+    *: "Do you want to delete all of your previously recorded memos?"
+  </source>
+  <dest>
+    *: "您要将以前录制的备忘录全部删除吗？"
+  </dest>
+  <voice>
+    *: "您要将以前录制的备忘录全部删除吗？"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_DETAIL
+  desc: Stock Voice Memos: the line under Delete All's question
+  user: core
+  <source>
+    *: "This will permanently remove all recordings from your iPod."
+  </source>
+  <dest>
+    *: "这会将 iPod 上的所有备忘录录音永久性地删除。"
+  </dest>
+  <voice>
+    *: "这会将 iPod 上的所有备忘录录音永久性地删除。"
+  </voice>
+</phrase>
