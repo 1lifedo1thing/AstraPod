@@ -652,7 +652,7 @@ static const char *const dead[] = {
     LIB_ART_DIR "/noart_artists.lst.tmp",
     /* Layout 5's carry dates; the walk at boot writes them again */
     LIB_DOCUMENTS_FILE,
-    LIB_IMAGES_FILE,
+    LIB_CACHE_DIR "/images.dat",
 };
 
 static void remove_dead(void)

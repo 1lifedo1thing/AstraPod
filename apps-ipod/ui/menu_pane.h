@@ -52,12 +52,16 @@ void menu_pane_set_picture(const struct menu_pane_content *content);
  * 1:1, its window panning from one side to the other, then the next photo.
  * The row's pane callback names the set of photos in *art. next() puts the
  * next photo of a set in `pixels` and returns true, or returns false while
- * none is ready. It is polled, and must not block. NULL ends it. */
+ * none is ready. It is polled, and must not block. NULL ends it; setting
+ * the source shown already changes nothing. */
 struct menu_pane_photos {
     fb_data *pixels;
     bool (*next)(int set);
 };
 void menu_pane_set_photos(const struct menu_pane_photos *source);
+/* The library's photos (stock_photos_pane_photo()), read by the background
+ * thread into the slideshow's buffer, for a row with no buffer of its own */
+const struct menu_pane_photos *menu_pane_library_photos(void);
 /* The pane and its shadow in screen coordinates. */
 struct ui_rect menu_pane_rect(void);
 /* Draw the part of the pane in `clip` to the default framebuffer. */

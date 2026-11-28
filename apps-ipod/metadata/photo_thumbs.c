@@ -44,6 +44,7 @@
 #include "file.h"
 #include "dir.h"
 #include "usb.h"
+#include "core_alloc.h"
 #include "lcd.h"
 #include "draw/bmp.h"
 #include "draw/resize.h"
@@ -645,6 +646,53 @@ bool photo_thumbs_open(struct photo_folders *pf, void *buf, size_t size,
     }
     pt.running = true;
     return true;
+}
+
+bool photo_thumbs_screen_file(const char *path, uint32_t mtime,
+                              fb_data *pixels)
+{
+    struct photo_file f = { .mtime = mtime };
+    uint32_t hash, check;
+    int fd = open(path, O_RDONLY);
+    if (fd < 0)
+        return false;
+    f.size = ffilesize(fd);
+    path_key(path, &hash, &check);
+    int handle = core_alloc_free_space(WORK_BYTES);
+    if (handle <= 0)
+    {
+        close(fd);
+        return false;
+    }
+    unsigned char *work = core_get_data_pinned(handle);
+    long start = current_tick;
+    bool copy = read_screen(&f, hash, check, (fb_data *)work);
+    bool ok = copy;
+    if (copy)
+        memcpy(pixels, work, SCREEN_PIXELS * sizeof(fb_data));
+    else
+    {
+        struct image_src src = { .fd = fd, .len = -1 };
+        struct bitmap bm = { .width = LCD_WIDTH, .height = LCD_HEIGHT,
+                             .data = work, .format = FORMAT_NATIVE };
+        int rc = image_load(&src, &bm, WORK_BYTES,
+                            FORMAT_NATIVE | FORMAT_RESIZE | FORMAT_KEEP_ASPECT,
+                            &format_native);
+        ok = rc > 0 && bm.width > 0 && bm.height > 0 &&
+             bm.width <= LCD_WIDTH && bm.height <= LCD_HEIGHT;
+        if (ok)
+            centre(&bm, pixels, LCD_WIDTH, LCD_HEIGHT);
+    }
+    close(fd);
+    core_put_data_pinned(work);
+    core_free(handle);
+    if (ok && !copy && current_tick - start > SLOW_DECODE)
+    {
+        mkdir(PHOTOS_DIR);
+        mkdir(SCREEN_DIR);
+        write_screen(&f, hash, check, pixels);
+    }
+    return ok;
 }
 
 bool photo_thumbs_ready(void)

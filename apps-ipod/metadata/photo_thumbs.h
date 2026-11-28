@@ -57,6 +57,12 @@ enum photo_thumb_state photo_thumbs_screen(int file, fb_data *pixels,
                                            long wait);
 enum photo_thumb_state photo_thumbs_screen_take(int file, fb_data *pixels);
 
+/* Fills pixels, a whole screen, with the picture at path fitted to it,
+ * from its screen copy or a decode that leaves one when slow. Without the
+ * worker, so with Photos closed; it blocks, and wants free buffer space. */
+bool photo_thumbs_screen_file(const char *path, uint32_t mtime,
+                              fb_data *pixels);
+
 /* Readies a file's screen copy ahead of photo_thumbs_screen() */
 void photo_thumbs_prefetch(int file);
 

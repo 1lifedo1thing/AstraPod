@@ -1444,6 +1444,19 @@ static void paint_no_photos(struct stock_canvas *band)
                    0xffffff);
 }
 
+/* Stock's No Photos pane, or its bare backdrop while that is not known */
+static enum list_pane_kind no_photos_pane(bool known)
+{
+    struct menu_pane_content c = {
+        .kind = LIST_PANE_PICTURE, .art = -1, .baseline = 179, .centre = 238,
+        .paint = known ? paint_no_photos : NULL,
+    };
+    if (known)
+        strlcpy(c.title, str(LANG_FRUIT_NO_PHOTOS), sizeof(c.title));
+    menu_pane_set_picture(&c);
+    return LIST_PANE_PICTURE;
+}
+
 static enum list_pane_kind photos_pane(int row, void *data, int *art)
 {
     const struct albums *a = data;
@@ -1452,14 +1465,114 @@ static enum list_pane_kind photos_pane(int row, void *data, int *art)
         *art = row >= PHOTO_MENU_ROWS ? row : 0;
         return LIST_PANE_PHOTO;
     }
-    struct menu_pane_content c = {
-        .kind = LIST_PANE_PICTURE, .art = -1, .baseline = 179, .centre = 238,
-        .paint = a->loaded ? paint_no_photos : NULL,
-    };
-    if (a->loaded)
-        strlcpy(c.title, str(LANG_FRUIT_NO_PHOTOS), sizeof(c.title));
-    menu_pane_set_picture(&c);
-    return LIST_PANE_PICTURE;
+    return no_photos_pane(a->loaded);
+}
+
+static off_t size_of(const char *path)
+{
+    int fd = open(path, O_RDONLY);
+    if (fd < 0)
+        return 0;
+    off_t size = ffilesize(fd);
+    close(fd);
+    return size;
+}
+
+/* A Photo Database's list of photos, false when it has none */
+static bool db_images(struct stock_db *db, struct stock_record *images)
+{
+    if (stock_db_open(db, true))
+    {
+        if (stock_db_list(db, 1, "mhli", images) && images->count)
+            return true;
+        stock_db_close(db);
+    }
+    return false;
+}
+
+/* Counted again only when the Photo Database or the list has been written
+ * since */
+bool stock_photos_any(void)
+{
+    static off_t counted_db = -1, counted_list = -1;
+    static bool any;
+    off_t db_size = size_of(STOCK_PHOTOS), list_size = size_of(LIB_IMAGES_FILE);
+    if (db_size == counted_db && list_size == counted_list)
+        return any;
+    counted_db = db_size;
+    counted_list = list_size;
+    struct stock_db db;
+    struct stock_record images;
+    any = db_images(&db, &images);
+    if (any)
+        stock_db_close(&db);
+    else
+        any = photo_folders_list_pick(LIB_IMAGES_FILE, -1, NULL, 0, NULL) > 0;
+    return any;
+}
+
+static int other_than(int previous, int total)
+{
+    int pick = rand() % total;
+    return pick == previous && total > 1 ? (pick + 1) % total : pick;
+}
+
+/* The k-th photo of a Photo Database read at screen size, through a copy so
+ * that pixels never shows half of it */
+static bool db_photo(const struct stock_db *db, const struct stock_record *images,
+                     int k, fb_data *pixels)
+{
+    struct stock_record r;
+    off_t at = images->body;
+    for (int i = 0; i < k; i++, at = r.end)
+        if (!stock_record_read(db, at, images->end, "mhii", &r))
+            return false;
+    int handle = core_alloc_free_space(PHOTO_PIXELS * sizeof(fb_data));
+    if (handle <= 0)
+        return false;
+    fb_data *copy = core_get_data_pinned(handle);
+    bool ok = stock_photo_pixels(db, at, LCD_WIDTH, LCD_HEIGHT, copy);
+    if (ok)
+        memcpy(pixels, copy, PHOTO_PIXELS * sizeof(fb_data));
+    core_put_data_pinned(copy);
+    core_free(handle);
+    return ok;
+}
+
+int stock_photos_pane_photo(int previous, fb_data *pixels)
+{
+    struct stock_db db;
+    struct stock_record images;
+    int pick = -1;
+    if (db_images(&db, &images))
+    {
+        pick = other_than(previous, images.count);
+        if (!db_photo(&db, &images, pick, pixels))
+            pick = -1;
+        stock_db_close(&db);
+        return pick;
+    }
+    int total = photo_folders_list_pick(LIB_IMAGES_FILE, -1, NULL, 0, NULL);
+    char path[MAX_PATH];
+    uint32_t mtime;
+    if (total)
+    {
+        pick = other_than(previous, total);
+        if (photo_folders_list_pick(LIB_IMAGES_FILE, pick, path, sizeof(path),
+                                    &mtime) <= pick ||
+            !photo_thumbs_screen_file(path, mtime, pixels))
+            pick = -1;
+    }
+    return pick;
+}
+
+enum list_pane_kind stock_photos_home_pane(int *art)
+{
+    if (!stock_photos_any())
+        return no_photos_pane(true);
+    menu_pane_set_photos(menu_pane_library_photos());
+    *art = 0;
+    return LIST_PANE_PHOTO;
 }
 
 static struct albums *pane_albums;

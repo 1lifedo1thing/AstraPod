@@ -2016,6 +2016,9 @@ enum list_pane_kind root_menu_item_pane(const struct menu_item_ex *item,
             *art = STOCK_ART_NO_CONTENT_AUDIOBOOKS_PREVIEW;
             break;
         case GO_TO_IMAGES:
+            /* images_scrn() opens Photos there */
+            if (ui_theme_style(UI_STYLE_WPS_LAYOUT) == UI_WPS_LAYOUT_CLASSIC)
+                return stock_photos_home_pane(art);
             *art = STOCK_ART_NO_CONTENT_PHOTO_PREVIEW;
             break;
         case GO_TO_VIDEOS:
