@@ -214,7 +214,7 @@ int main(void)
     {
         int mapct = core_load_key_remap(CORE_KEYREMAP_FILE);
         if (mapct <= 0)
-            splashf(HZ, "key remap failed: %d,  %s", mapct, CORE_KEYREMAP_FILE);
+            splashf(HZ, str(LANG_KEY_REMAP_LOAD_FAILED), mapct, CORE_KEYREMAP_FILE);
     }
 #endif
 
@@ -680,18 +680,20 @@ static void main_stack_guard(void)
 /* Recovery deliberately skips UI caches, codecs, themes and settings. */
 static void sm1_boot_recovery(void)
 {
+    lang_init(core_language_builtin, language_strings,
+              LANG_LAST_INDEX_IN_ARRAY);
     lcd_setfont(FONT_SYSFIXED);
     backlight_init();
     lcd_clear_display();
     if (crumbs_recovery_hold()) {
-        lcd_puts(0, 0, "Recovery stopped");
-        lcd_puts(0, 2, "Reset: Menu + Center");
-        lcd_puts(0, 3, "Then Center + Play");
+        lcd_puts(0, 0, str(LANG_BOOT_RECOVERY_STOPPED));
+        lcd_puts(0, 2, str(LANG_BOOT_RECOVERY_RESET_KEYS));
+        lcd_puts(0, 3, str(LANG_BOOT_RECOVERY_DISK_KEYS));
         lcd_update();
         for (;;) sleep(HZ);
     }
-    lcd_puts(0, 0, "Crash recovery: Disk Mode");
-    lcd_puts(0, 2, "Connect USB to repair");
+    lcd_puts(0, 0, str(LANG_BOOT_RECOVERY_DISK_MODE));
+    lcd_puts(0, 2, str(LANG_BOOT_RECOVERY_CONNECT_USB));
     lcd_update();
     adc_init();
     usb_init();
@@ -699,9 +701,9 @@ static void sm1_boot_recovery(void)
     powermgmt_init();
     int rc = storage_init();
     if (rc) {
-        lcd_putsf(0, 3, "Storage error: %d", rc);
-        lcd_puts(0, 4, "Reset: Menu + Center");
-        lcd_puts(0, 5, "Then Center + Play");
+        lcd_putsf(0, 3, str(LANG_BOOT_RECOVERY_STORAGE_ERROR), rc);
+        lcd_puts(0, 4, str(LANG_BOOT_RECOVERY_RESET_KEYS));
+        lcd_puts(0, 5, str(LANG_BOOT_RECOVERY_DISK_KEYS));
         lcd_update();
         for (;;) sleep(HZ);
     }
@@ -720,7 +722,7 @@ static void sm1_boot_recovery(void)
             connected = false;
             finished = true;
             if (!usb_storage_is_ejected()) {
-                lcd_puts(0, 3, "Press Center to restart");
+                lcd_puts(0, 3, str(LANG_BOOT_RECOVERY_RESTART_KEY));
                 lcd_update();
             }
         }
@@ -852,8 +854,8 @@ static void init(void)
     if(rc)
     {
         lcd_clear_display();
-        lcd_putsf(0, 1, "ATA error: %d", rc);
-        lcd_puts(0, 3, "Press button to debug");
+        lcd_putsf(0, 1, str(LANG_BOOT_ATA_ERROR), rc);
+        lcd_puts(0, 3, str(LANG_BOOT_DEBUG_BUTTON));
         lcd_update();
         while(!(button_get(true) & BUTTON_REL)); /* DO NOT CHANGE TO ACTION SYSTEM */
         dbg_ports();
@@ -872,9 +874,9 @@ static void init(void)
         {
             int line=0;
             lcd_clear_display();
-            lcd_putsf(0, line++, "No partition found (%d).", rc);
-            lcd_puts(0, line++, "Insert USB cable");
-            lcd_puts(0, line++, "and fix it.");
+            lcd_putsf(0, line++, str(LANG_BOOT_NO_PARTITION), rc);
+            lcd_puts(0, line++, str(LANG_BOOT_CONNECT_USB));
+            lcd_puts(0, line++, str(LANG_BOOT_FIX_PARTITION));
             lcd_puts(0, line++, rbversion);
 
             struct storage_info sinfo;
@@ -906,7 +908,7 @@ static void init(void)
 #else
             rc = disk_mount_all();
             if (rc <= 0) {
-                lcd_putsf(0, 4, "Error mounting: %08x", rc);
+                lcd_putsf(0, 4, str(LANG_BOOT_MOUNT_ERROR), rc);
                 lcd_update();
                 sleep(HZ*5);
                 system_reboot();

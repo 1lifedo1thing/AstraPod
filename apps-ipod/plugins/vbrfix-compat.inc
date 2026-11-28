@@ -72,7 +72,7 @@ static bool scan_stream(struct mpeg_stream *stream, unsigned char *toc,
             cached_start = pos;
             cached_end = pos + size;
             rb->splash_progress((pos - stream->first) * 100LL / audio_size,
-                                100, "Scanning MP3\nMenu cancels");
+                                100, rb->str(LANG_ROCK_SCANNING_MP3));
         }
 
         unsigned long header =
@@ -240,7 +240,7 @@ static bool copy_range(struct mpeg_stream *stream, off_t begin, off_t end)
             return false;
         pos += size;
         rb->splash_progress((pos - begin) * 100LL / (end - begin), 100,
-                            "Writing repaired MP3\nMenu cancels");
+                            rb->str(LANG_ROCK_WRITING_REPAIRED_MP3));
     }
     return true;
 }
@@ -251,17 +251,17 @@ enum plugin_status plugin_start(const void *parameter)
     if (!path)
     {
         rb->splash(2 * HZ,
-                   "Hold Select on an MP3 and choose Repair VBR seek table");
+                   rb->str(LANG_ROCK_VBR_HOWTO));
         return PLUGIN_OK;
     }
 
     const struct mp3entry *playing = rb->audio_current_track();
     if (playing && !rb->strcasecmp(path, playing->path))
     {
-        rb->splash(2 * HZ, "Stop this track before repairing it");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_VBR_PLAYBACK_STOP));
         return PLUGIN_OK;
     }
-    if (!encoder_confirm("Replace the VBR seek table?"))
+    if (!encoder_confirm(rb->str(LANG_ROCK_REPLACE_VBR_TABLE)))
         return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 
     struct encoder_file file = {.input = -1, .output = -1};
@@ -290,7 +290,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (!stream.variable)
     {
         encoder_discard(&file);
-        rb->splash(2 * HZ, "Not a variable-bitrate MP3");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_NOT_VBR));
         return PLUGIN_OK;
     }
 
@@ -306,5 +306,5 @@ enum plugin_status plugin_start(const void *parameter)
               copy_range(&stream, stream.first, size) &&
               !stream_cancel(&stream) && encoder_commit(&file, path);
     return encoder_result(&file, ok, stream.cancelled,
-                          "VBR seek table repaired");
+                          rb->str(LANG_ROCK_VBR_REPAIRED));
 }

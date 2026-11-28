@@ -75,7 +75,7 @@ static bool save_accts(void)
         ok = end_replace(fd, temp, ACCT_FILE, ok);
     }
     if (!ok && !rb->plugin_usb_taken())
-        rb->splash(HZ * 2, "Accounts not saved");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_OTP_SAVE_ERROR));
     save_failed = !ok;
     return ok;
 }
@@ -192,7 +192,7 @@ static bool parse_uri(struct account_t *account, char *uri)
 static void add_acct_file(void)
 {
     char path[MAX_PATH];
-    if (rb->pick_file(path, sizeof(path), "/", "Choose OTP account file",
+    if (rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_OTP_CHOOSE_FILE),
                       NULL, 0, false) <= 0)
         return;
 
@@ -200,7 +200,7 @@ static void add_acct_file(void)
     int fd = open_text(path, &bom);
     if (fd < 0)
     {
-        rb->splash(HZ, "Unable to open account file");
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_OPEN_ERROR));
         return;
     }
 
@@ -232,11 +232,11 @@ static void add_acct_file(void)
     {
         next_slot = before;
         if (!rb->plugin_usb_taken())
-            rb->splash(HZ, "Account import cancelled or unreadable");
+            rb->splash(HZ, rb->str(LANG_ROCK_OTP_IMPORT_ERROR));
         return;
     }
     if (next_slot == before)
-        rb->splash(HZ, "No valid accounts found");
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_NO_VALID));
     else if (save_accts())
-        rb->splashf(HZ * 2, "Added %d, skipped %d", next_slot - before, invalid);
+        rb->splashf(HZ * 2, rb->str(LANG_ROCK_OTP_IMPORT_COUNT), next_slot - before, invalid);
 }

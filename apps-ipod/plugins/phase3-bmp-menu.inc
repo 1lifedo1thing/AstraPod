@@ -52,8 +52,8 @@ static int play_bitmap_puzzle_callback(int action,
 }
 
 MENUITEM_FUNCTION(edit_bitmap_item, MENU_FUNC_CHECK_RETVAL,
-                  "Edit Bitmap", edit_bitmap, edit_bitmap_callback,
+                  ID2P(LANG_ROCK_EDIT_BITMAP), edit_bitmap, edit_bitmap_callback,
                   Icon_NOICON);
 MENUITEM_FUNCTION(play_bitmap_puzzle_item, MENU_FUNC_CHECK_RETVAL,
-                  "Play Sliding Puzzle", play_bitmap_puzzle,
+                  ID2P(LANG_ROCK_PLAY_SLIDING), play_bitmap_puzzle,
                   play_bitmap_puzzle_callback, Icon_NOICON);

@@ -1,1 +1,2 @@
 - **Photos** no longer shows album art, `.bmp` files or the user manual's pictures. After updating, the player rescans its files once to rebuild the list.
+- The USB connection dialog and more built-in screens now use the selected language. Install the language files from the same firmware package.

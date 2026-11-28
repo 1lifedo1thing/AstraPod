@@ -28,7 +28,7 @@ def stage(text, preferences):
     return rb->close(fd) == 0 && complete;''')
     text = replace(text, '            rb->set_option("Sound",&settings.sound, RB_INT,\n'
                          '                               noyes, 2, NULL);',
-                         '            rb->splash(HZ, "Sound unavailable in this build");')
+                         '            rb->splash(HZ, rb->str(LANG_ROCK_PACBOX_NO_SOUND));')
     text = replace(text, '    return (result==PBMI_QUIT);',
                          '    return result == PBMI_QUIT || result == MENU_ATTACHED_USB;')
     start = text.index('/* Sound is emulated in ISR context')
@@ -90,11 +90,12 @@ enum plugin_status plugin_start''')
         if (result == PLUGIN_OK &&
             rb->memcmp(&settings, &old_settings, sizeof(settings)) &&
             !pacbox_save_settings())
-            rb->splash(HZ, "Could not save Pacbox settings");''')
+            rb->splash(HZ, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));''')
     text = replace(text, '        rb->splashf(HZ*2, "No ROMs in %s/pacman/", ROCKBOX_DIR);',
-                         '''        result = rb->view_text(
-            "Pacbox ROM files",
-            "Place six compatible 4 KiB ROM files in " ROCKBOX_DIR "/pacman/.");''')
+                         '''        char message[160];
+        rb->snprintf(message, sizeof(message), rb->str(LANG_ROCK_PACBOX_PLACE_ROMS),
+                     ROCKBOX_DIR "/pacman/");
+        result = rb->view_text(rb->str(LANG_APP_PACBOX), message);''')
     return replace(text, '    backlight_use_settings();\n\n    return PLUGIN_OK;',
                          '    backlight_use_settings();\n\n    return result;')
 

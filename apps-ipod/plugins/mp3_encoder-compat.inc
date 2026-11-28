@@ -35,7 +35,7 @@ enum plugin_status plugin_start(const void *parameter)
     const char *path = parameter;
     if (!path)
     {
-        rb->splash(2 * HZ, "Hold Select on a WAV file and choose Encode MP3");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MP3_ENCODE_HOWTO));
         return PLUGIN_OK;
     }
 
@@ -50,7 +50,7 @@ enum plugin_status plugin_start(const void *parameter)
         rb->lseek(file.input, wave.offset, SEEK_SET) != wave.offset)
     {
         encoder_discard(&file);
-        rb->splash(2 * HZ, "Requires a mono or stereo 16-bit PCM WAV");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MP3_WAV_REQUIRED));
         return PLUGIN_ERROR;
     }
 
@@ -61,17 +61,17 @@ enum plugin_status plugin_start(const void *parameter)
             break;
         default:
             encoder_discard(&file);
-            rb->splash(2 * HZ, "Unsupported MP3 sample rate");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_MP3_SAMPLE_RATE));
             return PLUGIN_ERROR;
     }
 
     static const int rates[] = {64, 80, 96, 112, 128, 160, 192, 224, 256, 320};
-    MENUITEM_STRINGLIST(standard, "MP3 bitrate", NULL, "64 kbps", "80 kbps",
+    MENUITEM_STRINGLIST(standard, ID2P(LANG_ROCK_MP3_BITRATE), NULL, "64 kbps", "80 kbps",
                         "96 kbps", "112 kbps", "128 kbps", "160 kbps",
                         "192 kbps", "224 kbps", "256 kbps", "320 kbps");
-    MENUITEM_STRINGLIST(limited, "MP3 bitrate", NULL, "64 kbps", "80 kbps",
+    MENUITEM_STRINGLIST(limited, ID2P(LANG_ROCK_MP3_BITRATE), NULL, "64 kbps", "80 kbps",
                         "96 kbps", "112 kbps", "128 kbps", "160 kbps");
-    MENUITEM_STRINGLIST(rate32k, "MP3 bitrate", NULL, "64 kbps", "80 kbps",
+    MENUITEM_STRINGLIST(rate32k, ID2P(LANG_ROCK_MP3_BITRATE), NULL, "64 kbps", "80 kbps",
                         "96 kbps", "112 kbps", "128 kbps", "160 kbps",
                         "192 kbps", "224 kbps");
     const struct menu_item_ex *menu = &standard;
@@ -82,7 +82,7 @@ enum plugin_status plugin_start(const void *parameter)
     int selected = 4;
     int rate = rb->do_menu(menu, &selected, NULL, false);
     if ((unsigned int)rate >= ARRAYLEN(rates) ||
-        (rb->file_exists(destination) && !encoder_confirm("Replace MP3 file?")))
+        (rb->file_exists(destination) && !encoder_confirm(rb->str(LANG_ROCK_REPLACE_MP3))))
         return encoder_result(&file, false, true, NULL);
 
     enc_buffer = rb->plugin_get_buffer(&enc_buffer_size);
@@ -111,5 +111,5 @@ enum plugin_status plugin_start(const void *parameter)
     }
     if (ok)
         ok = encoder_commit(&file, destination);
-    return encoder_result(&file, ok, cancelled, "MP3 saved");
+    return encoder_result(&file, ok, cancelled, rb->str(LANG_ROCK_MP3_SAVED));
 }

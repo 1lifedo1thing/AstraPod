@@ -152,21 +152,21 @@ section("static int parse_buffer(void)", "static int enter_pw",
 section("static int enter_pw", "static void reset", """\
 static bool enter_pw(bool new_file)
 {
-    rb->splash(HZ, new_file ? "Enter new master password" :
-                              "Enter master password");
+    rb->splash(HZ, new_file ? rb->str(LANG_ROCK_KEYBOX_NEW_MASTER) :
+                              rb->str(LANG_ROCK_KEYBOX_ENTER_MASTER));
     if (rb->kbd_input(master_pw, sizeof(master_pw), NULL) < 0)
         return false;
     if (new_file)
     {
         char confirmation[FIELD_LEN] = {0};
-        rb->splash(HZ, "Confirm master password");
+        rb->splash(HZ, rb->str(LANG_ROCK_KEYBOX_CONFIRM));
         bool matches = rb->kbd_input(confirmation, sizeof(confirmation), NULL) == 0
                        && !rb->strcmp(master_pw, confirmation);
         rb->memset(confirmation, 0, sizeof(confirmation));
         if (!matches)
         {
             if (!rb->plugin_usb_taken())
-                rb->splash(HZ, "Password not confirmed");
+                rb->splash(HZ, rb->str(LANG_ROCK_KEYBOX_NOT_CONFIRMED));
             return false;
         }
     }
@@ -217,9 +217,9 @@ section("    static const char *yes_lines[]=", "static int main_menu(void)", """
         rb->file_exists(KEYBOX_FILE))
     {
         if (rb->remove(KEYBOX_FILE) == 0)
-            rb->splash(HZ, "Keybox reset");
+            rb->splash(HZ, rb->str(LANG_ROCK_KEYBOX_RESET_DONE));
         else
-            rb->splash(HZ * 2, "Keybox not reset");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_KEYBOX_RESET_ERROR));
     }
 }
 
@@ -232,9 +232,9 @@ replace("""            ret = keybox();
             if (rb->plugin_usb_taken())
                 return PLUGIN_USB_CONNECTED;
             if (ret == FILE_OPEN_ERROR)
-                rb->splash(HZ * 2, "Cannot read keybox file");
+                rb->splash(HZ * 2, rb->str(LANG_ROCK_KEYBOX_READ_ERROR));
             if (ret == FILE_SAVE_ERROR)
-                rb->splash(HZ * 2, "Keybox changes not saved");""")
+                rb->splash(HZ * 2, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));""")
 replace("""        case 3:
             exit = true;""",
         """        case MENU_ATTACHED_USB:
@@ -248,7 +248,7 @@ replace("    return 0;\n}\n\nenum plugin_status plugin_start",
         "    return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;\n}\n\nenum plugin_status plugin_start")
 section("    int ret;\n\n    rb->gui_synclist_init", "\n    init_ll();", """\
     rb->gui_synclist_init(&kb_list, &kb_list_cb, NULL, false, 1, NULL);
-    rb->gui_synclist_set_title(&kb_list, "Keybox", NOICON);
+    rb->gui_synclist_set_title(&kb_list, rb->str(LANG_APP_KEYBOX), NOICON);
 """)
 text = text[:text.index("    ret = main_menu();")] + "    return main_menu();\n}\n"
 output.write_text(text)

@@ -76,7 +76,7 @@ def text_editor(source):
     source = replace(source, "if (rb->strlcpy(buf, b, buf_len) >= buf_len)",
                      "if (rb->strlcpy(buf, b, buf_len) >= buf_len && buf_len >= 5)")
     source = replace(source, """    rb->gui_synclist_set_nb_items(lists,line_count);""",
-                     """    rb->gui_synclist_set_title(lists, "Text Editor", Icon_Plugin);
+                     """    rb->gui_synclist_set_title(lists, rb->str(LANG_APP_TEXT_EDITOR), Icon_Plugin);
     rb->gui_synclist_set_nb_items(lists,line_count);""")
     source = replace(source, """            if (!audio_buf)
                 playback_control(NULL);
@@ -99,13 +99,13 @@ def text_editor(source):
                     ret = MENU_RET_UPDATE;
                 }}
                 else
-                    rb->splash(HZ, "Document exceeds plugin memory");""")
+                    rb->splash(HZ, rb->str(LANG_ROCK_EDITOR_DOC_MEMORY));""")
     source = replace(source, """                do_action(ACTION_CONCAT,0,cur_sel);
                 ret = MENU_RET_UPDATE;""",
                      """                if (do_action(ACTION_CONCAT, NULL, cur_sel))
                     ret = MENU_RET_UPDATE;
                 else
-                    rb->splash(HZ, "Joined line is too long");""")
+                    rb->splash(HZ, rb->str(LANG_ROCK_EDITOR_JOIN_TOO_LONG));""")
     source = between(source, "#ifdef HAVE_LCD_COLOR\n\n#define hex2dec",
                      "/* this is the plugin entry point */", "")
     source = replace(source, "    int fd;\n\n    bool exit", "    bool exit")
@@ -120,12 +120,12 @@ def text_editor(source):
     char path[MAX_PATH];
     if (!parameter)
     {
-        MENUITEM_STRINGLIST(menu, "Text Editor", NULL,
-                            "Open Text File", "New File", "Quit");
+        MENUITEM_STRINGLIST(menu, ID2P(LANG_APP_TEXT_EDITOR), NULL,
+                            ID2P(LANG_ROCK_OPEN_TEXT), ID2P(LANG_ROCK_NEW_TEXT), ID2P(LANG_MENU_QUIT));
         int selected = rb->do_menu(&menu, NULL, NULL, false);
         if (selected == 0)
         {
-            if (rb->pick_file(path, sizeof(path), "/", "Choose text to edit",
+            if (rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_PICK_TEXT_EDITOR),
                               ".txt.md", 0, false) <= 0)
                 return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
             parameter = path;
@@ -139,7 +139,7 @@ def text_editor(source):
         if (rb->strlcpy(filename, parameter, sizeof(filename)) >= sizeof(filename)
             || !load_document(filename))
         {
-            rb->splash(HZ * 2, "Invalid text or document exceeds editor limits");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_EDITOR_DOC_INVALID));
             return PLUGIN_ERROR;
         }
         newfile = false;
@@ -162,7 +162,7 @@ def text_editor(source):
                     if (do_action(action, temp_line, cur_sel))
                         changed = true;
                     else
-                        rb->splash(HZ, "Document exceeds plugin memory");
+                        rb->splash(HZ, rb->str(LANG_ROCK_EDITOR_DOC_MEMORY));
                 }
 """)
     source = between(source, "            case ACTION_STD_CONTEXT:",
@@ -219,7 +219,7 @@ def speedread(source):
     case PLA_CANCEL:
         return QUIT;""")
     source = replace(source, 'rb->splash(0, "Loaded bookmark.");',
-                     'rb->splash(HZ, "Loaded bookmark.");')
+                     'rb->splash(HZ, rb->str(LANG_ROCK_SPEEDREAD_BOOKMARK_LOADED));')
     source = replace(source, """    if(response == YESNO_NO)
         return false;
     else
@@ -244,7 +244,7 @@ def speedread(source):
         }""", """        if (config_menu())
         {
             if (!rb->plugin_usb_taken() && !save_bookmark(fname, *wpm))
-                rb->splash(HZ, "Reading position not saved");
+                rb->splash(HZ, rb->str(LANG_ROCK_SPEEDREAD_POSITION_ERROR));
             return FINISH;
         }""")
     source = replace(source, """            rb->lseek(fd, offs, SEEK_CUR);
@@ -266,7 +266,7 @@ def speedread(source):
     char selected[MAX_PATH];
     if (!fname)
     {
-        if (rb->pick_file(selected, sizeof(selected), "/", "Choose text to read",
+        if (rb->pick_file(selected, sizeof(selected), "/", rb->str(LANG_ROCK_PICK_TEXT_READ),
                           ".txt.md", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         fname = selected;
@@ -278,7 +278,7 @@ def speedread(source):
     {
         if (fd >= 0)
             rb->close(fd);
-        rb->splash(HZ, "Unable to open document");
+        rb->splash(HZ, rb->str(LANG_ROCK_OPEN_DOC_ERROR));
         return PLUGIN_ERROR;
     }
 
@@ -335,7 +335,7 @@ def otp(source):
                        UINT32_MAX : UINT64_MAX, &number)
         || (accounts[next_slot].is_totp && !number))
     {
-        rb->splash(HZ, "Invalid period or counter");
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_PERIOD_COUNTER));
         return;
     }
     if (accounts[next_slot].is_totp)
@@ -352,14 +352,14 @@ def otp(source):
 
     rb->splashf(HZ * 2, "Success.");""", """    accounts[next_slot++].digits = number;
     if (save_accts())
-        rb->splash(HZ, "Account saved");""")
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_SAVED));""")
     source = replace(source, '#include "lib/pluginlib_actions.h"\n', "")
     source = between(source, "static void show_code(int acct)",
                      "static bool danger_confirm", adapter("otp-ui.inc"))
     source = between(source, "static void edit_accts(void)", "#if CONFIG_RTC",
                      """static void edit_accts(void)
 {
-    choose_account("Edit Account", edit_menu);
+    choose_account(rb->str(LANG_ROCK_OTP_EDIT), edit_menu);
 }
 
 """)
@@ -373,7 +373,7 @@ def otp(source):
     source = replace(source, """                save_accts();
                 rb->splashf(HZ, "Deleted.");""",
                      """                if (save_accts())
-                    rb->splash(HZ, "Deleted");""")
+                    rb->splash(HZ, rb->str(LANG_DELETED));""")
     source = between(source, "        case 2: // HOTP counter OR TOTP period",
                      "        case 4: // secret", """        case 2:
         {
@@ -390,7 +390,7 @@ def otp(source):
                                UINT32_MAX : UINT64_MAX, &number)
                 || (account->is_totp && !number))
             {
-                rb->splash(HZ, "Invalid period or counter");
+                rb->splash(HZ, rb->str(LANG_ROCK_OTP_PERIOD_COUNTER));
                 break;
             }
             if (account->is_totp)
@@ -408,7 +408,7 @@ def otp(source):
             uintmax_t number;
             if (!parse_unsigned(data_buf, 9, &number) || !number)
             {
-                rb->splash(HZ, "Invalid digit count");
+                rb->splash(HZ, rb->str(LANG_ROCK_OTP_BAD_DIGITS));
                 break;
             }
             accounts[acct].digits = number;
@@ -437,7 +437,7 @@ def otp(source):
     source = replace(source, """                save_accts();
                 rb->splash(HZ, "It is done, my master.");""",
                      """                if (save_accts())
-                    rb->splash(HZ, "Accounts deleted");""")
+                    rb->splash(HZ, rb->str(LANG_ROCK_OTP_DELETED_ALL));""")
     source = replace(source, """            time_offs = get_time_offs();
             break;""", """        {
             int offset = get_time_offs();
@@ -486,7 +486,7 @@ enum plugin_status plugin_start(const void* parameter)""")
     int loaded = read_accts();
     if (loaded < 0)
     {
-        rb->splash(HZ * 2, "Invalid OTP account data");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_OTP_DATA_INVALID));
         return PLUGIN_ERROR;
     }
     if (!loaded)""")

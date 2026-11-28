@@ -342,9 +342,9 @@ static const char * id3_get_or_speak_info(int selected_item, void* data,
                 else
                 {
                     if (playlist_allow_dirplay(NULL))
-                        strmemccpy(buffer, "(Folder)", buffer_len);
+                        strmemccpy(buffer, str(LANG_PLAYLIST_IS_FOLDER), buffer_len);
                     else if (playlist_dynamic_only())
-                        strmemccpy(buffer, "(Dynamic)", buffer_len);
+                        strmemccpy(buffer, str(LANG_PLAYLIST_IS_DYNAMIC), buffer_len);
                     else
                         playlist_name(NULL, buffer, buffer_len);
                 }
@@ -356,7 +356,7 @@ static const char * id3_get_or_speak_info(int selected_item, void* data,
                     talk_number(info->playlist_amount, true);
 
                     if (pl_modified)
-                        talk_name("Modified", true);
+                        talk_id(LANG_PLAYLIST_MODIFIED, true);
                     if (buffer) /* playlist name */
                         talk_name(buffer, true);
                 }

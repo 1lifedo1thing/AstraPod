@@ -43,6 +43,7 @@
 #include "system/library_files.h"
 #include "system.h"
 #include "kernel.h"
+#include "lang.h"
 #include "file.h"
 #include "dir.h"
 #include "fs_attr.h"
@@ -94,10 +95,10 @@ bool file_index_is_busy(void)
 const char *file_index_state(void)
 {
     if (fi_busy)
-        return "Scanning";
+        return str(LANG_BG_STATE_SCANNING);
     if (fi_wants_scan)
-        return "Waiting";
-    return "Idle";
+        return str(LANG_BG_STATE_WAITING);
+    return str(LANG_BG_STATE_IDLE);
 }
 
 /* The writers keep their line counts past the close, so these are the last

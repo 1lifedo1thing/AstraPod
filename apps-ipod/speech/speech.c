@@ -55,7 +55,7 @@
 #define VSTRINGS_HEADER  10
 #define ID1_COUNT TALK_FINAL_ID
 #define ID2_COUNT (TALK_FINAL_ID_VOICEONLY - VOICEONLY_DELIMITER - 1)
-#define NO_STRING 0xffff
+#define NO_STRING UINT32_MAX
 
 /** Loading **/
 
@@ -115,7 +115,7 @@ static int id_slot(int32_t id)
 static void load_strings(const char *lang)
 {
     char path[MAX_PATH];
-    size_t index = (ID1_COUNT + ID2_COUNT) * sizeof(uint16_t);
+    size_t index = (ID1_COUNT + ID2_COUNT) * sizeof(uint32_t);
     size_t size;
     snprintf(path, sizeof(path), LANG_DIR "/%s.vstrings", lang);
     strmemccpy(strings_lang, lang, sizeof(strings_lang));
@@ -127,7 +127,7 @@ static void load_strings(const char *lang)
     uint8_t *base = core_get_data(strings_handle);
     memmove(base + index, base, size);
     uint8_t *file = base + index;
-    uint16_t *offsets = (uint16_t *)base;
+    uint32_t *offsets = (uint32_t *)base;
     memset(offsets, 0xff, index);
     if (size < VSTRINGS_HEADER || size >= NO_STRING
         || file[0] != VSTRINGS_COOKIE || file[1] != VSTRINGS_VERSION
@@ -218,8 +218,8 @@ bool speech_voice_string(int32_t id, char *buf, int size)
         return false;
     /* the strings' allocation: an offset into the file for each id, those
      * of the first table then the voice-only ones, followed by the file */
-    const uint16_t *offsets = core_get_data(strings_handle);
-    uint16_t offset = offsets[slot];
+    const uint32_t *offsets = core_get_data(strings_handle);
+    uint32_t offset = offsets[slot];
     if (offset == NO_STRING)
         return false;
     const char *s = (const char *)(offsets + ID1_COUNT + ID2_COUNT) + offset;

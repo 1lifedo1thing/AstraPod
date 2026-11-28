@@ -205,7 +205,7 @@ static enum cue_result cue_scan_file(const char *playlist)
             return CUE_FAILED;
         rb->splash_progress(cue.input.position / 1024,
                             cue.input.size / 1024 + 1,
-                            "Exporting CUE\n%d tracks", cue.tracks);
+                            rb->str(LANG_ROCK_EXPORT_CUE_COUNT), cue.tracks);
     }
 }
 
@@ -225,7 +225,7 @@ static enum cue_result cue_scan_current(void)
                                                        info.index))
             return CUE_FAILED;
         index = (index + 1) % total;
-        rb->splash_progress(i + 1, total, "Exporting CUE");
+        rb->splash_progress(i + 1, total, rb->str(LANG_ROCK_EXPORT_CUE_PROGRESS));
     }
     return cue.tracks == total ? CUE_SUCCESS : CUE_FAILED;
 }
@@ -253,7 +253,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (!cue.tracks)
     {
         cue_discard(NULL);
-        rb->splash(HZ * 2, "No playlist tracks");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_NO_PLAYLIST_TRACKS));
         return PLUGIN_OK;
     }
 
@@ -275,8 +275,8 @@ enum plugin_status plugin_start(const void *parameter)
 finish:
     cue_discard(NULL);
     if (result == CUE_SUCCESS)
-        rb->splashf(HZ * 2, "Saved %d tracks\n%s", cue.tracks, cue.destination);
+        rb->splashf(HZ * 2, rb->str(LANG_ROCK_CUE_SAVED), cue.tracks, cue.destination);
     else if (result == CUE_FAILED)
-        rb->splash(HZ * 2, "CUE export failed");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_CUE_ERROR));
     return result == CUE_USB ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 }

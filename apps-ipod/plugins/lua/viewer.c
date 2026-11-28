@@ -418,7 +418,7 @@ enum plugin_status plugin_start(const void *parameter)
         }
     if (!entry)
     {
-        rb->splashf(HZ, "%s", "Choose a bundled Lua script.");
+        rb->splashf(HZ, "%s", rb->str(LANG_ROCK_LUA_PICK_SCRIPT));
         return PLUGIN_ERROR;
     }
 
@@ -450,7 +450,8 @@ enum plugin_status plugin_start(const void *parameter)
         if (lua_pcall(active, 1, 0, 0) != 0)
         {
             const char *reason = lua_tostring(active, -1);
-            rb->view_text("Lua error", reason ? reason : "Lua stopped.");
+            rb->view_text(rb->str(LANG_ROCK_LUA_ERROR), reason ? reason :
+                          (const char *)rb->str(LANG_ROCK_LUA_STOPPED));
             return PLUGIN_ERROR;
         }
         lua_check_exit();

@@ -81,13 +81,13 @@ enum plugin_status plugin_start(const void *parameter)
     char selected[MAX_PATH];
     if (!path)
     {
-        if (rb->pick_file(selected, sizeof(selected), "/", "Select text to sort",
+        if (rb->pick_file(selected, sizeof(selected), "/", rb->str(LANG_ROCK_SELECT_SORT_TEXT),
                           ".txt.md", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         path = selected;
     }
 
-    const char *lines[] = { "Sort the lines in this file?", path };
+    const char *lines[] = { rb->str(LANG_ROCK_SORT_CONFIRM), path };
     const struct text_message message = { lines, ARRAYLEN(lines) };
     enum yesno_res answer = rb->gui_syncyesno_run(&message, NULL, NULL);
     if (answer != YESNO_YES)
@@ -102,13 +102,13 @@ enum plugin_status plugin_start(const void *parameter)
     if (!buffer || !size || !read_buffer(path, buffer, size, &eol, &final_eol,
                                          &bom))
     {
-        rb->splash(HZ * 2, "Unreadable text or file exceeds plugin memory");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SORT_READ_ERROR));
         return PLUGIN_ERROR;
     }
 
     if (num_entries < 2 || rb->action_userabort(TIMEOUT_NOBLOCK))
         return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
-    rb->splash(0, "Sorting...");
+    rb->splash(0, rb->str(LANG_ROCK_SORTING));
     sort_buffer();
 
     if (rb->action_userabort(TIMEOUT_NOBLOCK))
@@ -117,10 +117,10 @@ enum plugin_status plugin_start(const void *parameter)
     {
         if (rb->plugin_usb_taken())
             return PLUGIN_USB_CONNECTED;
-        rb->splash(HZ * 2, "Sort not saved");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SORT_SAVE_ERROR));
         return PLUGIN_ERROR;
     }
 
-    rb->splash(HZ, "Sorted");
+    rb->splash(HZ, rb->str(LANG_ROCK_SORTED));
     return PLUGIN_OK;
 }

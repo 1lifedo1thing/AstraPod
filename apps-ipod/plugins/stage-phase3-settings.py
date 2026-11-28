@@ -51,7 +51,7 @@ def eq_optimizer(source):
                      "        if (cancelled)\n"
                      "            return;")
     source = replace(source, '    rb->splash_progress(done, total, "Optimising EQ...");',
-                     '    rb->splash_progress(done, total, "Optimising EQ... Menu to cancel");')
+                     '    rb->splash_progress(done, total, "%s", rb->str(LANG_ROCK_EQ_PROGRESS));')
     source = replace(source, """    rb->button_clear_queue();
     rb->button_get(true);
     rb->button_clear_queue();""", """    rb->button_clear_queue();
@@ -67,16 +67,16 @@ def eq_optimizer(source):
     source = source[:start] + source[stop:]
     source = replace(source, """    apply_settings(set, fit_precut(f, saved_precut));
     rb->splashf(HZ, "Applied %d-band EQ", n);""", """    if (rb->mixer_get_frequency() != response_rate)
-        rb->splash(HZ * 2, "Output rate changed. Reopen EQ Optimizer");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_EQ_RATE_CHANGED));
     else if (rb->apply_eq(set, fit_precut(f, saved_precut)))
-        rb->splashf(HZ, "Applied %d-band EQ", n);
+        rb->splashf(HZ, rb->str(LANG_ROCK_EQ_APPLIED), n);
     else
-        rb->splash(HZ * 2, "Could not apply the fit");""")
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_EQ_APPLY_FAILED));""")
     source = replace(source, """            apply_settings(saved_eq, saved_precut);
             rb->splash(HZ, "Original EQ restored");""", """            if (rb->apply_eq(saved_eq, saved_precut))
-                rb->splash(HZ, "Original EQ restored");
+                rb->splash(HZ, rb->str(LANG_ROCK_EQ_RESTORED));
             else
-                rb->splash(HZ * 2, "Could not restore EQ");""")
+                rb->splash(HZ * 2, rb->str(LANG_ROCK_EQ_RESTORE_FAILED));""")
     source = replace(source, "        case 3:\n            return true;",
                      "        case 3:\n        case MENU_ATTACHED_USB:\n"
                      "            return true;")
@@ -89,14 +89,14 @@ def eq_optimizer(source):
     response_rate = rb->mixer_get_frequency();
     if (response_rate < 44100)
     {
-        rb->splash(HZ * 2, "EQ Optimizer needs a 44.1 kHz or higher output rate");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_EQ_RATE_TOO_LOW));
         return PLUGIN_OK;
     }
     rb->memcpy(saved_eq''')
     source = replace(source, '    rb->splashf(HZ, "Done in %ld.%02lds", dt / HZ, (dt % HZ) * 100 / HZ);',
                      '    if (cancelled)\n'
                      '        return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;\n'
-                     '    rb->splashf(HZ, "Done in %ld.%02lds", dt / HZ, (dt % HZ) * 100 / HZ);')
+                     '    rb->splashf(HZ, rb->str(LANG_ROCK_EQ_FINISHED), dt / HZ, (dt % HZ) * 100 / HZ);')
     source = replace(source, "                    return PLUGIN_OK;\n                break;\n            case PLA_CANCEL:",
                      "                    return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;\n"
                      "                break;\n            case PLA_CANCEL:")
@@ -147,19 +147,19 @@ static int read_file(const char *path, char *buf, size_t capacity)
     end = source.index("    dirty = false;", start)
     source = source[:start] + '''    if (!write_draft(ser_buf, len))
     {
-        rb->splash(HZ * 2, "Could not save the menu draft");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));
         return false;
     }
 ''' + source[end:]
     source = replace(source, """    /* the Database reloads its menus the next time it's opened */
     rb->tagtree_request_reload();
-    rb->splash(HZ, "Database Updated");""", '''    rb->splash(HZ, "Saved tagnavi_edit.config draft");''')
+    rb->splash(HZ, "Database Updated");""", '''    rb->splash(HZ, rb->str(LANG_ROCK_TAGNAV_DRAFT_SAVED));''')
     source = replace(source, '''        "Link an existing menu", "Reload menus item", LSTR(LANG_TAGNAVI_EDIT_MENUS),''',
-                     '''        "Link an existing menu",''')
+                     '''        LSTR(LANG_ROCK_TAGNAV_LINK_MENU),''')
     start = source.index('        case 4:\n        case 5:\n            if ((e = k == 4')
     end = source.index('        default:', start)
     source = source[:start] + source[end:]
-    source = replace(source, '"Restore stock menus"', '"Start from current menus"')
+    source = replace(source, '"Restore stock menus"', '"%s", LSTR(LANG_ROCK_TAGNAV_FROM_CURRENT)')
     source = replace(source, 'static bool more_options(void)\n{', '''static const char *active_menu_file(void)
 {
     return rb->file_exists(ACTIVE_FILE) ? ACTIVE_FILE : STOCK_FILE;
@@ -172,7 +172,7 @@ static bool more_options(void)
                      'const char *path = rb->file_exists(USER_FILE) ? USER_FILE : active_menu_file();')
     start = source.index('                if (confirm("Go back to the stock Database menus?')
     end = source.index('                break;', start)
-    source = source[:start] + '''                if (confirm("Use current Database menus as the new draft?"))
+    source = source[:start] + '''                if (confirm(rb->str(LANG_ROCK_TAGNAV_FROM_CURRENT_ASK)))
                 {
                     if (load(active_menu_file()))
                         dirty = true;
@@ -219,7 +219,7 @@ def random_folder(source, path):
     source = replace(source, """    scan->dirty = false;
     rb->gui_synclist_init""", """    if (scan->dirs->count <= 0)
     {
-        rb->splash(HZ, "No folders in the list");
+        rb->splash(HZ, rb->str(LANG_ROCK_FOLDER_LIST_EMPTY));
         return -1;
     }
     scan->dirty = false;
@@ -241,7 +241,7 @@ def random_folder(source, path):
                      "if (in_folder(scan->dirs->dir[i], scan->path))")
     source = replace(source, """                        save_dirs(scan);
                         /* fallthrough */""", """                        if (save_dirs(scan) < 0 && !rb->plugin_usb_taken())
-                            rb->splash(HZ, "Folder list not saved");
+                            rb->splash(HZ, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));
                         /* fallthrough */""")
     source = replace(source, """                    default:
                         set_title(&lists, false, -1);
@@ -261,7 +261,7 @@ def random_folder(source, path):
     start = source.index("static int export(", source.index("static int edit("))
     stop = source.index("static enum plugin_status main_menu(", start)
     source = source[:start] + source[stop:]
-    source = replace(source, '"Play Shuffled",', '"Save Shuffled Playlist",')
+    source = replace(source, '"Play Shuffled",', 'ID2P(LANG_ROCK_FOLDER_SAVE_SHUFFLED),')
     start = source.index("            case GO_TO_PREVIOUS_MUSIC:")
     stop = source.index("            case 1: /* Scan Folders */", start)
     source = source[:start] + '''            case MENU_ATTACHED_USB:
@@ -276,19 +276,24 @@ def random_folder(source, path):
             {
                 int result = save_shuffled(&scan);
                 if (!rb->plugin_usb_taken())
-                    rb->splash(2 * HZ, result > 0 ? "Saved " RFA_PLAYLIST
-                                                  : "Playlist not saved");
+                {
+                    if (result > 0)
+                        rb->splashf(2 * HZ, rb->str(LANG_ROCK_FOLDER_PLAYLIST_SAVED),
+                                    RFA_PLAYLIST);
+                    else
+                        rb->splash(2 * HZ, rb->str(LANG_ROCK_FOLDER_PLAYLIST_FAILED));
+                }
                 break;
             }
 ''' + source[stop:]
     source = replace(source, "                export(&scan);", '''                if (export(&scan) > 0)
-                    rb->splash(HZ, "Folder list exported");
+                    rb->splash(HZ, rb->str(LANG_ROCK_FOLDER_EXPORT_OK));
                 else if (!rb->plugin_usb_taken())
-                    rb->splash(HZ, "Export stopped");''')
+                    rb->splash(HZ, rb->str(LANG_ROCK_FOLDER_EXPORT_STOPPED));''')
     source = replace(source, "                import(&scan);", '''                if (import(&scan) > 0)
-                    rb->splash(HZ, "Folder list imported");
+                    rb->splash(HZ, rb->str(LANG_ROCK_FOLDER_IMPORT_OK));
                 else if (!rb->plugin_usb_taken())
-                    rb->splash(HZ, "Import stopped");''')
+                    rb->splash(HZ, rb->str(LANG_ROCK_FOLDER_IMPORT_STOPPED));''')
     return source
 
 

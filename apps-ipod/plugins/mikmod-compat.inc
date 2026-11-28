@@ -52,15 +52,15 @@ static void print_status(const MODULE *module, bool paused)
 {
     unsigned int elapsed = module->sngtime >> 10;
     rb->lcd_clear_display();
-    rb->lcd_puts(0, 0, "MikMod");
+    rb->lcd_puts(0, 0, rb->str(LANG_APP_MIKMOD));
     rb->lcd_puts(0, 1, module->songname ? module->songname : "");
-    rb->lcd_putsf(0, 3, "%s  %u:%02u", paused ? "Paused" : "Playing",
+    rb->lcd_putsf(0, 3, "%s  %u:%02u", paused ? rb->str(LANG_QUIZ_PAUSED) : rb->str(LANG_ROCK_PLAYING),
                   elapsed / 60, elapsed % 60);
-    rb->lcd_putsf(0, 4, "Position %d / %u", module->sngpos + 1,
+    rb->lcd_putsf(0, 4, rb->str(LANG_ROCK_MOD_POSITION), module->sngpos + 1,
                   module->numpos);
-    rb->lcd_puts(0, 6, "Play: pause or resume");
-    rb->lcd_puts(0, 7, "Left / Right: change position");
-    rb->lcd_puts(0, 8, "Menu: return");
+    rb->lcd_puts(0, 6, rb->str(LANG_ROCK_MOD_PLAY_HINT));
+    rb->lcd_puts(0, 7, rb->str(LANG_ROCK_MOD_SEEK_HINT));
+    rb->lcd_puts(0, 8, rb->str(LANG_ROCK_MOD_MENU_HINT));
     rb->lcd_update();
 }
 
@@ -137,7 +137,7 @@ enum plugin_status plugin_start(const void *parameter)
     const char *path = parameter;
     if (!path)
     {
-        if (rb->pick_file(choice, sizeof(choice), "/", "Choose ProTracker MOD",
+        if (rb->pick_file(choice, sizeof(choice), "/", rb->str(LANG_ROCK_CHOOSE_MOD),
                           ".mod", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         path = choice;
@@ -157,14 +157,14 @@ enum plugin_status plugin_start(const void *parameter)
                   rb->read(fd, memory, size) == size;
     if (rb->close(fd) < 0 || !loaded || !valid_protracker(memory, size))
     {
-        rb->splash(2 * HZ, "Unsupported or incomplete ProTracker MOD");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MOD_UNSUPPORTED));
         return PLUGIN_ERROR;
     }
 
     unsigned int rate = rb->rock_stream_open();
     if (!rate)
     {
-        rb->splash(2 * HZ, "Stop playback before opening MikMod");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MIKMOD_STOP_PLAYBACK));
         return PLUGIN_OK;
     }
 

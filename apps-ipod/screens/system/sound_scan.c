@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "config.h"
+#include "lang.h"
 #include "core_alloc.h"
 #include "kernel.h"
 #include "lcd.h"
@@ -55,6 +56,7 @@
 #include "database/tagcache.h"
 #include "screens/system/sound_scan.h"
 #include "draw/screen_access.h"
+#include "draw/text_wrap.h"
 #include "widgets/splash.h"
 #include "widgets/yesno.h"
 #include "widgets/dialog.h"
@@ -165,39 +167,6 @@ static int           ss_event;     /* System event ss_abort() took, or 0 */
 
 /** Progress **/
 
-/* What the run is asking for, before it starts.
- *
- * Long enough to need scrolling, which is the point: three of these four
- * paragraphs are things a user would be annoyed to discover afterwards, and
- * the fourth is the one that makes the other three acceptable. */
-static const char ss_explain[] =
-    "This measures how every track sounds -- its tempo, loudness, energy "
-    "and key -- and stores the result, so playlists can be built from how "
-    "the music feels rather than from its tags.\n"
-    "\n"
-    "It takes hours. A few thousand tracks is most of a night.\n"
-    "\n"
-    "The player has to stay plugged in, and stops if the charger is "
-    "removed. Nothing else runs while it works: the disk stays awake "
-    "throughout and the processor runs flat out, so the player will be warm "
-    "and will do nothing else until it has finished.\n"
-    "\n"
-    "Stopping costs nothing -- you can update the analysis, which will carry "
-    "on from where it left off.";
-
-static const char ss_depth_explain[] =
-    "Thorough listens to forty seconds of each track. Quick stops as soon as "
-    "it has worked out the tempo, around eleven seconds, and gets through the "
-    "library about three and a half times faster.\n"
-    "\n"
-    "Quick is faster than it is accurate. Working out the tempo is what stops "
-    "it, and that ends the measurement of loudness, tone and key along with "
-    "it -- measured against a full analysis, Quick picked a different closest "
-    "track two times in three.\n"
-    "\n"
-    "Choose Quick if a full analysis on the player is too long to sit "
-    "through. The desktop tool does a whole library thoroughly in minutes.";
-
 /* Asked once the run has been agreed rather than before it: this is a
  * question about how long to spend, which only matters to somebody who has
  * decided to spend it. Remembered, so the answer also settles what a later
@@ -210,10 +179,14 @@ static const char ss_depth_explain[] =
 static void ss_ask_depth(void)
 {
     bool thorough = global_settings.analysis_depth != ANALYSIS_QUICK;
+    char explanation[1200];
+    snprintf(explanation, sizeof(explanation), "%s\n\n%s\n\n%s",
+             str(LANG_SCAN_DEPTH_TIME), str(LANG_SCAN_DEPTH_ACCURACY),
+             str(LANG_SCAN_DEPTH_ADVICE));
 
     global_settings.analysis_depth =
-        dialog_prose_confirm("Analysis depth", ss_depth_explain,
-                             "Thorough", "Quick", thorough)
+        dialog_prose_confirm(str(LANG_ANALYSIS_DEPTH), explanation,
+                             str(LANG_ANALYSIS_THOROUGH), str(LANG_ANALYSIS_QUICK), thorough)
         ? ANALYSIS_THOROUGH : ANALYSIS_QUICK;
 
     settings_save();
@@ -234,7 +207,7 @@ static void ss_draw(struct scan_panel *panel, const char *paused)
     dialog_style_glass(&style);
     bool classic = dialog_is_classic();
     struct viewport vp, content, *last_vp;
-    char line[64];
+    char line[96];
     int fh, bh;
     int y, w, bar;
     fb_data *pixels = NULL;
@@ -295,7 +268,7 @@ static void ss_draw(struct scan_panel *panel, const char *paused)
 
     if (paused != NULL)
     {
-        lcd->putsxy(0, y, "Paused");
+        lcd->putsxy(0, y, str(LANG_QUIZ_PAUSED));
         y += fh;
         lcd->putsxy(0, y, paused);
         y += fh;
@@ -307,7 +280,7 @@ static void ss_draw(struct scan_panel *panel, const char *paused)
     }
     else
     {
-        snprintf(line, sizeof (line), "Analysing %d of %d",
+        snprintf(line, sizeof (line), str(LANG_SCAN_PROGRESS),
                  ss_done + ss_skipped, ss_total);
         lcd->putsxy(0, y, line);
         y += fh;
@@ -325,17 +298,17 @@ static void ss_draw(struct scan_panel *panel, const char *paused)
             long eta = (ss_work / ss_done) * (left > 0 ? left : 0) / HZ;
 
             if (eta >= 3600)
-                snprintf(line, sizeof (line), "About %ldh %ldm left",
+                snprintf(line, sizeof (line), str(LANG_SCAN_ETA_HOURS),
                          eta / 3600, (eta % 3600) / 60);
             else
-                snprintf(line, sizeof (line), "About %ldm left",
+                snprintf(line, sizeof (line), str(LANG_SCAN_ETA_MINUTES),
                          (eta + 59) / 60);
 
             lcd->putsxy(0, y, line);
         }
         else
         {
-            lcd->putsxy(0, y, "Working out how long...");
+            lcd->putsxy(0, y, str(LANG_SCAN_ESTIMATING_TIME));
         }
 
         y += fh;
@@ -360,7 +333,7 @@ static void ss_draw(struct scan_panel *panel, const char *paused)
     /* One button, and it is the only thing this screen does. */
     dialog_draw_button(lcd, &style, content.width / 4,
                        content.height - bh, content.width / 2, bh,
-                       "Stop", true);
+                       str(LANG_SCAN_STOP), true);
 
     lcd->set_viewport(last_vp);
     if (pixels)
@@ -546,12 +519,12 @@ static bool ss_measure(const char *path, uint32_t mtime, uint32_t genre_key,
 static bool ss_wait_for_charger(struct scan_panel *panel)
 {
     if (!charger_inserted() && global_settings.talk_menu)
-        talk_text("Connect the charger to continue", false);
+        talk_id(LANG_SCAN_CONNECT_CHARGER, false);
     while (!charger_inserted())
     {
         int button;
 
-        ss_draw(panel, "Connect the charger to continue");
+        ss_draw(panel, str(LANG_SCAN_CONNECT_CHARGER));
         reset_poweroff_timer();
 
         button = get_action(CONTEXT_STD, HZ / 2);
@@ -597,7 +570,7 @@ static bool ss_gate(bool *fresh)
 
     if (!tagcache_is_usable())
     {
-        splash(HZ * 3, "Needs the database");
+        splash(HZ * 3, str(LANG_SCAN_NEEDS_DATABASE));
         return false;
     }
 
@@ -610,10 +583,10 @@ static bool ss_gate(bool *fresh)
      * two questions when the thing below is already one. */
     if (sound_index_partial(&partial, &update))
     {
-        char q[64];
+        char q[128];
 
         snprintf(q, sizeof (q),
-                 "An analysis is part finished (%d done). Carry on with it?",
+                 str(LANG_SCAN_RESUME_CONFIRM),
                  partial);
 
         if (yesno_pop(q))
@@ -622,7 +595,7 @@ static bool ss_gate(bool *fresh)
             return true;
         }
 
-        if (!yesno_pop("Start again from the beginning?"))
+        if (!yesno_pop(str(LANG_SCAN_RESTART_CONFIRM)))
             return false;
 
         /* Again as the same kind of run: an abandoned update must not turn
@@ -637,8 +610,13 @@ static bool ss_gate(bool *fresh)
         return true;
     }
 
-    if (!dialog_prose_confirm("Analyse library", ss_explain,
-                              "Start", "Not now", true))
+    char explanation[1200];
+    snprintf(explanation, sizeof(explanation), "%s\n\n%s\n\n%s\n\n%s",
+             str(LANG_SCAN_EXPLAIN_FEATURES), str(LANG_SCAN_EXPLAIN_TIME),
+             str(LANG_SCAN_EXPLAIN_CHARGER), str(LANG_SCAN_EXPLAIN_RESUME));
+
+    if (!dialog_prose_confirm(str(LANG_SCAN_ANALYSE_LIBRARY), explanation,
+                              str(LANG_SCAN_START), str(LANG_SCAN_NOT_NOW), true))
     {
         return false;
     }
@@ -651,10 +629,10 @@ static bool ss_gate(bool *fresh)
      * just refused. */
     if (*fresh && ss_have_index())
     {
-        if (yesno_pop("You already have an index. Rebuild it from scratch?"))
+        if (yesno_pop(str(LANG_SCAN_REBUILD_CONFIRM)))
             return true;
 
-        if (!yesno_pop("Update it instead?"))
+        if (!yesno_pop(str(LANG_SCAN_UPDATE_CONFIRM)))
             return false;
 
         *fresh = false;
@@ -671,7 +649,10 @@ static void ss_result_measure(struct dialog *d, struct screen *screen,
     dialog_get_insets(&d->style, &insets);
     screen->getstringsize(data, &width, &height);
     box->width = MIN(screen->lcdwidth, width + insets.left + insets.right);
-    box->height = MIN(screen->lcdheight, height + insets.top + insets.bottom);
+    int content_width = box->width - insets.left - insets.right;
+    int lines = text_wrap_count(data, content_width, screen->getuifont());
+    box->height = MIN(screen->lcdheight,
+                      lines * height + insets.top + insets.bottom);
     box->x = (screen->lcdwidth - box->width) / 2;
     box->y = (screen->lcdheight - box->height) / 2;
 }
@@ -680,10 +661,9 @@ static void ss_result_draw(struct dialog *d, struct screen *screen,
                            struct viewport *content, void *data)
 {
     (void)d;
-    content->flags |= VP_FLAG_ALIGN_CENTER;
     screen->set_viewport(content);
     screen->set_drawmode(DRMODE_FG);
-    screen->putsxy(0, 0, data);
+    text_wrap_draw(screen, data, 0, 0, content->width, 'c');
 }
 
 static int ss_result_action(struct dialog *d, int button, void *data)
@@ -720,7 +700,7 @@ static void ss_run(bool fresh)
 {
     struct tagcache_search tcs;
     char path[MAX_PATH];
-    char msg[64];
+    char msg[96];
     int index_size;
     bool complete;
     int rc;
@@ -772,7 +752,7 @@ static void ss_run(bool fresh)
     if (ss_handle <= 0)
     {
         usb_set_mode(global_settings.usb_mode);
-        splash(HZ * 3, "Not enough memory");
+        splash(HZ * 3, str(LANG_OUT_OF_MEMORY));
         return;
     }
 
@@ -781,7 +761,7 @@ static void ss_run(bool fresh)
     {
         core_free(ss_handle);
         usb_set_mode(global_settings.usb_mode);
-        splash(HZ * 3, "Could not open the index");
+        splash(HZ * 3, str(LANG_SCAN_INDEX_OPEN_FAILED));
         return;
     }
 
@@ -807,7 +787,7 @@ static void ss_run(bool fresh)
         sound_index_close();
         core_free(ss_handle);
         usb_set_mode(global_settings.usb_mode);
-        splash(HZ * 3, "Database busy");
+        splash(HZ * 3, str(LANG_DB_BUSY));
         return;
     }
 
@@ -899,14 +879,14 @@ static void ss_run(bool fresh)
         if (ss_event)
             default_event_handler(ss_event);
         else
-            splashf(HZ * 4, "Stopped. %d of %d done",
+            splashf(HZ * 4, str(LANG_SCAN_STOPPED),
                     ss_done + ss_skipped, ss_total);
         return;
     }
 
     /* Saving and calibrating take a while on a large index, and the box
      * would otherwise sit on the last track's name as if nothing moved. */
-    strlcpy(ss_now, "Saving the results...", sizeof (ss_now));
+    strlcpy(ss_now, str(LANG_SCAN_SAVING), sizeof (ss_now));
     ss_draw(&panel, NULL);
 
     if (sound_index_finish(complete) == SOUND_OK)
@@ -918,7 +898,7 @@ static void ss_run(bool fresh)
         sound_cal_update();
         ss_close_panel(&panel, true);
 
-        snprintf(msg, sizeof (msg), "Done. %d measured, %d unreadable",
+        snprintf(msg, sizeof (msg), str(LANG_SCAN_RESULT),
                  ss_done - ss_failed, ss_failed);
         ss_result(msg);
     }
@@ -926,7 +906,7 @@ static void ss_run(bool fresh)
     {
         sound_index_close();
         ss_close_panel(&panel, true);
-        ss_result("Could not write the index");
+        ss_result(str(LANG_SCAN_INDEX_WRITE_FAILED));
     }
 }
 

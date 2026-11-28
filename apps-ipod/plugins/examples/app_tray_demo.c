@@ -19,7 +19,7 @@ enum plugin_status plugin_start(const void *parameter)
     {
         if (!rb->app_tray_register(NULL, 0))
             goto error;
-        rb->splash(HZ, "Tray demo cleared");
+        rb->splash(HZ, rb->str(LANG_ROCK_TRAY_DEMO_CLEARED));
         return PLUGIN_OK;
     }
 
@@ -31,10 +31,10 @@ enum plugin_status plugin_start(const void *parameter)
         rb->app_tray_register(NULL, 0);
         goto error;
     }
-    rb->splash(HZ, "Tray demo started");
+    rb->splash(HZ, rb->str(LANG_ROCK_TRAY_DEMO_STARTED));
     return PLUGIN_OK;
 
 error:
-    rb->splash(HZ, "Tray demo failed");
+    rb->splash(HZ, rb->str(LANG_ROCK_TRAY_DEMO_FAILED));
     return PLUGIN_ERROR;
 }

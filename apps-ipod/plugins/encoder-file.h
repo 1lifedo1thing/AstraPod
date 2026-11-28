@@ -98,7 +98,8 @@ static enum plugin_status encoder_result(struct encoder_file *file,
     if (rb->plugin_usb_taken())
         return PLUGIN_USB_CONNECTED;
     if (!cancelled)
-        rb->splash(2 * HZ, ok ? success : "File unchanged: operation failed");
+        rb->splash(2 * HZ, ok ? success :
+                   (const char *)rb->str(LANG_ROCK_ENCODE_ERROR));
     return (ok || cancelled) ? PLUGIN_OK : PLUGIN_ERROR;
 }
 #endif

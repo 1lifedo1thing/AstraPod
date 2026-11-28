@@ -74,7 +74,8 @@ static uint32_t take(struct vm *vm, uint32_t size)
 uint32_t gc_alloc(struct vm *vm, uint32_t type, uint32_t bytes)
 {
     if (bytes > vm->heap_hi - vm->heap_lo) {
-        vm_fail(vm, "out of memory", "", "");
+        vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                     "out of memory", "");
         return 0;
     }
     uint32_t size = (bytes + sizeof(struct hdr) + 7) & ~7u;
@@ -85,7 +86,8 @@ uint32_t gc_alloc(struct vm *vm, uint32_t type, uint32_t bytes)
         gc_collect(vm);
         off = take(vm, size);
         if (!off) {
-            vm_fail(vm, "out of memory", "", "");
+            vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                         "out of memory", "");
             return 0;
         }
     }

@@ -1617,7 +1617,7 @@ bool recording_screen(bool no_source)
                    draw attention */
                 /* Don't use language string unless agreed upon to make this
                    method permanent - could do something in the statusbar */
-                snprintf(buf, sizeof(buf), "Warning: %08lX",
+                snprintf(buf, sizeof(buf), str(LANG_RECORDING_WARNING_HEX),
                          (unsigned long)pcm_rec_get_warnings());
             }
             else

@@ -3,7 +3,7 @@ enum plugin_status plugin_start(const void *parameter)
 {
     (void)parameter;
     MENUITEM_STRINGLIST(menu, ID2P(LANG_ANNOUNCE_STATUS), NULL,
-                        "Announce now", "Track announcement",
+                        ID2P(LANG_ROCK_ANNOUNCE_NOW), ID2P(LANG_ROCK_TRACK_ANNOUNCE),
                         ID2P(LANG_ANNOUNCEMENT_FMT), ID2P(LANG_TIMEOUT),
                         ID2P(LANG_GROUPING), ID2P(LANG_MENU_QUIT));
 
@@ -16,10 +16,10 @@ enum plugin_status plugin_start(const void *parameter)
         {
         case 0:
             if (!rb->rock_announce_status_speak())
-                rb->splash(2 * HZ, "Speech unavailable");
+                rb->splash(2 * HZ, rb->str(LANG_ROCK_SPEECH_UNAVAILABLE));
             break;
         case 1:
-            if (!rb->set_bool("Track announcement", &options.track_change))
+            if (!rb->set_bool(ID2P(LANG_ROCK_TRACK_ANNOUNCE), &options.track_change))
                 rb->rock_announce_status_set(&options);
             break;
         case 2:

@@ -129,8 +129,8 @@ static struct board_rect draw_text(void)
     rb->lcd_fillrect(0, 0, BOARD_X, old_bottom);
     rb->lcd_set_drawmode(DRMODE_SOLID);
     int y = draw_label("%d", "%d", WINNING_TILE, TEXT_Y);
-    y = draw_label("Score: %d", "S: %d", ctx->score, y);
-    text_bottom = draw_label("Best: %d", "B: %d", best_score, y);
+    y = draw_label(rb->str(LANG_ROCK_SCORE), rb->str(LANG_ROCK_SCORE_SHORT), ctx->score, y);
+    text_bottom = draw_label(rb->str(LANG_ROCK_BEST_SCORE), rb->str(LANG_ROCK_BEST_SCORE_SHORT), best_score, y);
     rb->lcd_setfont(WHAT_FONT);
     shown_score = ctx->score;
     shown_best = best_score;

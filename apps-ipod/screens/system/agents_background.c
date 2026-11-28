@@ -11,6 +11,7 @@
 #include "draw/line.h"
 #include "draw/round_rect.h"
 #include "font.h"
+#include "lang.h"
 #include "kernel.h"
 #include "lcd.h"
 #include "metadata/album_palette.h"
@@ -491,8 +492,10 @@ static void paint_banner(struct ui_dirty_rect b, const struct toast *event,
     lcd_fillrect(0, y + MAX(1, radius), 3, TOAST_H - 2 * MAX(1, radius));
 
     char line[90], fitted[104];
-    const char *kind = event->kind == AGENTS_BADGE_WAITING ? "Approval needed" :
-                       event->kind == AGENTS_BADGE_FAILED ? "Failed" : "Done";
+    const char *kind = str(event->kind == AGENTS_BADGE_WAITING
+                           ? LANG_AGENTS_APPROVAL_NEEDED :
+                           event->kind == AGENTS_BADGE_FAILED
+                           ? LANG_AGENTS_STATUS_FAILED : LANG_AGENTS_STATUS_DONE);
     snprintf(line, sizeof line, "%s%s%s", kind,
              event->project_label[0] ? " · " : "", event->project_label);
     vp.font = overlay_font(title_font);

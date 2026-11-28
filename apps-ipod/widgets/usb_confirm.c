@@ -7,6 +7,7 @@
 #include "widgets/usb_confirm.h"
 #include "plugins/rock_pitch.h"
 #include "widgets/dialog.h"
+#include "draw/text_wrap.h"
 #include "ui/scene.h"
 #include "input/action.h"
 #include "settings/settings.h"
@@ -16,15 +17,27 @@
 #include "audio.h"
 #include "backlight.h"
 #include "font.h"
+#include "lang.h"
+#include <stdio.h>
 #ifdef HAVE_USB_PODLINK
 #include "screens/playback/handoff_sheet.h"
 #endif
 
-static const char *const lines[] = {
-    "Computer connected",
-    "SELECT  Connect",
-    "MENU    Charge only",
+static const struct {
+    const char *key;
+    int label;
+} confirm_lines[] = {
+    { NULL, LANG_USB_CONFIRM_TITLE },
+    { "SELECT", LANG_USB_CONFIRM_CONNECT },
+    { "MENU", LANG_USB_MODE_CHARGE },
 };
+
+static void confirm_line(unsigned i, char *line, size_t size)
+{
+    const char *key = confirm_lines[i].key;
+    snprintf(line, size, "%s%s%s", key ? key : "", key ? "  " : "",
+             str(confirm_lines[i].label));
+}
 
 static void confirm_measure(struct dialog *d, struct screen *s,
                             struct viewport *box, void *data)
@@ -33,14 +46,16 @@ static void confirm_measure(struct dialog *d, struct screen *s,
     struct dialog_insets in;
     int width = 0;
     dialog_get_insets(&d->style, &in);
-    for (unsigned i = 0; i < ARRAYLEN(lines); ++i)
+    for (unsigned i = 0; i < ARRAYLEN(confirm_lines); ++i)
     {
+        char line[96];
         int w;
-        s->getstringsize(lines[i], &w, NULL);
+        confirm_line(i, line, sizeof(line));
+        s->getstringsize(line, &w, NULL);
         width = MAX(width, w);
     }
     box->width = MIN(width + in.left + in.right, s->lcdwidth - 2 * d->style.edge_margin);
-    box->height = ARRAYLEN(lines) * s->getcharheight() + in.top + in.bottom;
+    box->height = ARRAYLEN(confirm_lines) * s->getcharheight() + in.top + in.bottom;
     box->x = (s->lcdwidth - box->width) / 2;
     box->y = (s->lcdheight - box->height) / 2;
 }
@@ -53,8 +68,12 @@ static void confirm_draw(struct dialog *d, struct screen *s,
     content->flags |= VP_FLAG_ALIGN_CENTER;
     s->set_viewport(content);
     s->set_drawmode(DRMODE_FG);
-    for (unsigned i = 0; i < ARRAYLEN(lines); ++i)
-        s->putsxy(0, i * s->getcharheight(), lines[i]);
+    for (unsigned i = 0; i < ARRAYLEN(confirm_lines); ++i)
+    {
+        char line[96];
+        confirm_line(i, line, sizeof(line));
+        s->putsxy(0, i * s->getcharheight(), line);
+    }
 }
 
 
@@ -139,7 +158,9 @@ static void confirm_classic_measure(struct dialog *d, struct screen *s,
     int bch = font_get(box->font)->height;
     int rows_h = 2 * DIALOG_POPUP_BUTTON_H + USB_POPUP_ROW_GAP;
     int box_w = MIN(s->lcdwidth - 40, 272);
-    int box_h = 14 + hch + 6 + 2 * bch + 2 + 12 + rows_h + 12;
+    int body_lines = text_wrap_count((const char *)str(LANG_USB_CONFIRM_BODY),
+                                     box_w - 24, box->font);
+    int box_h = 14 + hch + 6 + body_lines * bch + 2 + 12 + rows_h + 12;
     if (box_h > s->lcdheight - 20)
         box_h = s->lcdheight - 20;
 
@@ -159,15 +180,13 @@ static void confirm_classic_draw(struct dialog *d, struct screen *s,
     int lfont = c->label_font >= 0 ? c->label_font : content->font;
     int kfont = content->font;
     int hch = font_get(hfont)->height;
-    int bch = font_get(content->font)->height;
     int old_font = content->font;
     int rows_h = 2 * DIALOG_POPUP_BUTTON_H + USB_POPUP_ROW_GAP;
     int ry = content->height - 12 - rows_h;
     unsigned shadow = LCD_RGBPACK(4, 10, 24);
     unsigned body_fg = LCD_RGBPACK(234, 240, 250);
-    const char *title = "Computer Connected";
-    const char *sub1 = "Connect as a USB disk to transfer files,";
-    const char *sub2 = "or charge while keeping playback.";
+    const char *title = (const char *)str(LANG_USB_CONFIRM_TITLE);
+    const char *body = (const char *)str(LANG_USB_CONFIRM_BODY);
     int tw = 0;
 
     s->set_drawmode(DRMODE_FG);
@@ -177,20 +196,22 @@ static void confirm_classic_draw(struct dialog *d, struct screen *s,
                             title, LCD_RGBPACK(255, 255, 255), shadow, -1);
     s->setfont(old_font);
 
-    s->getstringsize((const unsigned char *)sub1, &tw, NULL);
-    dialog_draw_shadow_text(s, MAX(12, (content->width - tw) / 2),
-                            14 + hch + 6, sub1, body_fg, shadow, -1);
-    s->getstringsize((const unsigned char *)sub2, &tw, NULL);
-    dialog_draw_shadow_text(s, MAX(12, (content->width - tw) / 2),
-                            14 + hch + 6 + bch + 2, sub2, body_fg, shadow, -1);
+    unsigned fg = s->get_foreground();
+    s->set_foreground(shadow);
+    text_wrap_draw(s, body, 12, 14 + hch + 5, content->width - 24, 'c');
+    s->set_foreground(body_fg);
+    text_wrap_draw(s, body, 12, 14 + hch + 6, content->width - 24, 'c');
+    s->set_foreground(fg);
 
     int row_w = content->width - 24;
     dialog_draw_popup_action_row(s, 12, ry, row_w, DIALOG_POPUP_BUTTON_H,
-                                 "MENU", false, "Charge Only",
+                                 "MENU", false,
+                                 (const char *)str(LANG_USB_MODE_CHARGE),
                                  kfont, lfont);
     ry += DIALOG_POPUP_BUTTON_H + USB_POPUP_ROW_GAP;
     dialog_draw_popup_action_row(s, 12, ry, row_w, DIALOG_POPUP_BUTTON_H,
-                                 "SELECT", false, "Connect",
+                                 "SELECT", false,
+                                 (const char *)str(LANG_USB_CONFIRM_CONNECT),
                                  kfont, lfont);
     s->set_drawmode(DRMODE_SOLID);
 }

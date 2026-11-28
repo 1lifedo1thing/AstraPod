@@ -11,6 +11,8 @@
 #include <string.h>
 #include "file.h"
 #include "kernel.h"
+#include "lang.h"
+#include "settings/settings.h"
 #include "system.h"      /* ARRAYLEN */
 #include "widgets/splash.h"
 #include "image_viewer.h"
@@ -103,7 +105,7 @@ enum image_type get_image_type(const char *name, bool quiet)
                 if (!quiet && type != magic_list[i].type)
                 {
                     /* file extension is wrong. */
-                    splash(HZ * 2, "Wrong file extension");
+                    splash(HZ * 2, ID2P(LANG_IV_WRONG_EXTENSION));
                 }
                 type = magic_list[i].type;
                 break;

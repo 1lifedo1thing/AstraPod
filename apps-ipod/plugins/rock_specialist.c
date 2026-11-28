@@ -10,6 +10,8 @@
 #include "files/filetypes.h"
 #include "root_menu.h"
 #include "usb.h"
+#include "lang.h"
+#include "settings/settings.h"
 
 #ifdef HAVE_PITCHCONTROL
 #include "audio/spoken_speed.h"
@@ -330,7 +332,7 @@ int rock_pitch_preview(void)
         int percent = (original_pitch + PITCH_SPEED_PRECISION / 2) /
                       PITCH_SPEED_PRECISION;
         struct simplelist_info list;
-        simplelist_info_init(&list, "Pitch preview",
+        simplelist_info_init(&list, str(LANG_ROCK_PITCH_PREVIEW),
                              PITCH_PREVIEW_MAX - PITCH_PREVIEW_MIN + 1, NULL);
         list.get_name = pitch_value;
         list.action_callback = pitch_action;
@@ -340,7 +342,7 @@ int rock_pitch_preview(void)
         rock_pitch_preview_revoke();
     }
     else
-        splash(HZ * 2, "Play a music track to preview pitch");
+        splash(HZ * 2, ID2P(LANG_ROCK_PITCH_PREVIEW_NEEDS_PLAYBACK));
     rock_modal_end(&scope);
     return rock_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 }

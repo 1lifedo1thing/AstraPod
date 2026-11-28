@@ -62,7 +62,7 @@ static bool save_shortcuts(void)
     if (rb->close(fd) || !saved || rb->rename(SHORTCUTS_TEMP, SHORTCUTS))
     {
         rb->remove(SHORTCUTS_TEMP);
-        rb->splash(HZ, "Could not save plugin shortcuts");
+        rb->splash(HZ, rb->str(LANG_ROCK_SHORTCUT_SAVE_ERROR));
         return false;
     }
     return true;
@@ -80,7 +80,7 @@ static const char *shortcut_name(int row, void *arg, char *buf, size_t size)
 {
     (void)arg;
     if (row == count)
-        return "Add shortcut";
+        return rb->str(LANG_ROCK_SHORTCUT_ADD);
     return short_name(shortcuts[row], buf, size);
 }
 
@@ -111,7 +111,7 @@ static int add_shortcut(void)
 {
     if (count == MAX_SHORTCUTS)
     {
-        rb->splash(HZ, "Shortcut list is full");
+        rb->splash(HZ, rb->str(LANG_ROCK_SHORTCUTS_FULL));
         return PLUGIN_OK;
     }
 
@@ -132,12 +132,12 @@ static int add_shortcut(void)
     }
     if (!picker.count)
     {
-        rb->splash(HZ, "No more bundled plugins");
+        rb->splash(HZ, rb->str(LANG_ROCK_NO_MORE_PLUGINS));
         return PLUGIN_OK;
     }
 
     struct simplelist_info list;
-    rb->simplelist_info_init(&list, "Choose a plugin", picker.count, &picker);
+    rb->simplelist_info_init(&list, rb->str(LANG_ROCK_CHOOSE_PLUGIN), picker.count, &picker);
     list.get_name = picker_name;
     list.action_callback = picker_action;
     if (rb->simplelist_show_list(&list))
@@ -153,7 +153,7 @@ static int add_shortcut(void)
 
 static int remove_shortcut(int row)
 {
-    static const char *lines[] = {"Remove selected shortcut?"};
+    static const char *lines[] = {ID2P(LANG_ROCK_REMOVE_SHORTCUT)};
     static const struct text_message request = {lines, ARRAYLEN(lines)};
     int result = rb->gui_syncyesno_run(&request, NULL, NULL);
     if (result != YESNO_YES)
@@ -180,7 +180,7 @@ enum plugin_status plugin_start(const void *parameter)
 
     static struct gui_synclist list;
     rb->gui_synclist_init(&list, shortcut_name, NULL, false, 1, NULL);
-    rb->gui_synclist_set_title(&list, "Open Plugins", Icon_Plugin);
+    rb->gui_synclist_set_title(&list, rb->str(LANG_APP_OPEN_PLUGINS), Icon_Plugin);
     for (;;)
     {
         rb->gui_synclist_set_nb_items(&list, count + 1);
@@ -201,7 +201,7 @@ enum plugin_status plugin_start(const void *parameter)
                     result = rb->queue_handoff(path, NULL);
                 if (result != PLUGIN_GOTO_PLUGIN)
                 {
-                    rb->splash(HZ, "Plugin unavailable");
+                    rb->splash(HZ, rb->str(LANG_PLUGIN_CANT_OPEN));
                     result = PLUGIN_OK;
                 }
             }

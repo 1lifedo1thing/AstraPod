@@ -60,7 +60,7 @@ static int load_page(const char *route)
         if (default_event_handler(action) == SYS_USB_CONNECTED)
         { page_usb = true; return -1; }
     }
-    if (n < 0) splashf(HZ, "%s did not answer", cider_remote_name());
+    if (n < 0) splashf(HZ, str(LANG_REMOTE_NO_ANSWER), cider_remote_name());
     return n;
 }
 static bool read_info(void)
@@ -174,7 +174,7 @@ static char *mode_name(int item, void *data, char *buf, size_t len)
 static int rating(void)
 {
     if (!read_info()) return page_usb;
-    const char *choices[] = {atoi(fields[9]) ? "Unlove" : "Love", "Add to Library"};
+    const char *choices[] = {atoi(fields[9]) ? str(LANG_REMOTE_UNLOVE) : str(LANG_REMOTE_LOVE), str(LANG_REMOTE_ADD_TO_LIBRARY)};
     struct simplelist_info info;
     simplelist_info_init(&info, str(LANG_MENU_SET_RATING), atoi(fields[10]) ? 1 : 2, NULL);
     info.get_name = NULL;
@@ -294,19 +294,19 @@ static const char *store_name(int item, void *data, char *buf, size_t len)
     (void)data;
     struct cider_store_stats stats;
     cider_store_stats(&stats);
-    static const char *const states[] = {"Checking inventory", "Incomplete", "Complete", "Cannot complete: art/capacity"};
+    const char *const states[] = {str(LANG_REMOTE_CACHE_CHECKING), str(LANG_REMOTE_CACHE_INCOMPLETE), str(LANG_REMOTE_CACHE_COMPLETE), str(LANG_REMOTE_CACHE_CAPACITY)};
     switch (item)
     {
-        case 0: return stats.build_on ? "Stop full cache build" : "Build full cover cache";
+        case 0: return stats.build_on ? str(LANG_REMOTE_CACHE_STOP) : str(LANG_REMOTE_CACHE_BUILD);
         case 1: snprintf(buf, len, "%s %lu/%lu", states[MIN(stats.build_state, 3)], (unsigned long)stats.build_done, (unsigned long)stats.build_total); break;
-        case 2: snprintf(buf, len, "Loaded %lu, entries %lu", (unsigned long)stats.loaded, (unsigned long)stats.entries); break;
-        case 3: snprintf(buf, len, "Bloom hits %lu / false %lu", (unsigned long)stats.bloom_hits, (unsigned long)stats.false_positives); break;
-        case 4: snprintf(buf, len, "Sector reads %lu", (unsigned long)stats.sectors); break;
-        case 5: snprintf(buf, len, "Hits %lu / misses %lu", (unsigned long)stats.hits, (unsigned long)stats.misses); break;
-        case 6: snprintf(buf, len, "Writes %lu / idle deferrals %lu", (unsigned long)stats.writes, (unsigned long)stats.deferrals); break;
-        case 7: snprintf(buf, len, "Loads %lu / last error %d", (unsigned long)stats.loads, stats.last_error); break;
-        case 8: snprintf(buf, len, "Read us %lu / max %lu", (unsigned long)stats.read_us, (unsigned long)stats.max_read_us); break;
-        default: snprintf(buf, len, "Read-ahead %u M covers at 61/s", cider_read_ahead_count(61, 9)); break;
+        case 2: snprintf(buf, len, str(LANG_REMOTE_CACHE_ENTRIES), (unsigned long)stats.loaded, (unsigned long)stats.entries); break;
+        case 3: snprintf(buf, len, str(LANG_REMOTE_CACHE_BLOOM), (unsigned long)stats.bloom_hits, (unsigned long)stats.false_positives); break;
+        case 4: snprintf(buf, len, str(LANG_REMOTE_CACHE_SECTORS), (unsigned long)stats.sectors); break;
+        case 5: snprintf(buf, len, str(LANG_REMOTE_CACHE_HITS), (unsigned long)stats.hits, (unsigned long)stats.misses); break;
+        case 6: snprintf(buf, len, str(LANG_REMOTE_CACHE_WRITES), (unsigned long)stats.writes, (unsigned long)stats.deferrals); break;
+        case 7: snprintf(buf, len, str(LANG_REMOTE_CACHE_LOADS), (unsigned long)stats.loads, stats.last_error); break;
+        case 8: snprintf(buf, len, str(LANG_REMOTE_CACHE_READ_TIME), (unsigned long)stats.read_us, (unsigned long)stats.max_read_us); break;
+        default: snprintf(buf, len, str(LANG_REMOTE_CACHE_READAHEAD), cider_read_ahead_count(61, 9)); break;
     }
     return buf;
 }
@@ -320,7 +320,7 @@ static int store_action(int action, struct gui_synclist *list)
 bool cider_store_debug_show(void)
 {
     struct simplelist_info info;
-    simplelist_info_init(&info, "Cider cover store", 10, NULL);
+    simplelist_info_init(&info, str(LANG_REMOTE_CACHE_TITLE), 10, NULL);
     info.get_name = store_name; info.action_callback = store_action; info.timeout = HZ / 5;
     return simplelist_show_list(&info);
 }

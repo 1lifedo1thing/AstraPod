@@ -337,7 +337,7 @@ static int info_action_callback(int action, struct gui_synclist *lists)
         simplelist_addline(str(LANG_BATTERY_TIME),
         battery_level(), battery_time() / 60, battery_time() % 60);
     else
-        simplelist_setline("Battery n/a"); /* translating worth it? */
+        simplelist_setline(str(LANG_BATTERY_UNAVAILABLE));
 
 /* INFO_BUFFER */
     long kib = audio_buffer_size() >> 10; /* to KiB */
@@ -485,7 +485,7 @@ MENUITEM_FUNCTION(bg_task_info, MENU_FUNC_CHECK_RETVAL,
                   bg_task_info_item, NULL, Icon_NOICON);
 
 #ifdef HAVE_USB_PODLINK
-MENUITEM_RETURNVALUE(agents_item, "Agents", GO_TO_AGENTS, NULL, Icon_NOICON);
+MENUITEM_RETURNVALUE(agents_item, ID2P(LANG_AGENTS), GO_TO_AGENTS, NULL, Icon_NOICON);
 #endif
 
 MAKE_MENU(info_menu, ID2P(LANG_SYSTEM), 0, Icon_System_menu,

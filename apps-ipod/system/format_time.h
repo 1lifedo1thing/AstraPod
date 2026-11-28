@@ -13,8 +13,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* units used with format_time_auto, and by widgets/option_select.c */
+/* Stable unit names for the Settings protocol. */
 extern const unsigned char * const unit_strings_core[];
+const char *ui_unit_string(int unit);
 
 /* format_time_auto */
 enum e_fmt_time_auto_idx

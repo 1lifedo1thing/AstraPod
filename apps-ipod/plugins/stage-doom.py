@@ -239,10 +239,10 @@ def rockdoom(source):
     source = replace(source, '      rb->splash(HZ*2, "Missing Base WAD!");',
                      """      rb->lcd_clear_display();
       rb->lcd_setfont(FONT_UI);
-      rb->lcd_puts(0, 0, "Missing Doom WAD files");
-      rb->lcd_puts(0, 2, "Copy rockdoom.wad and a");
-      rb->lcd_puts(0, 3, "base WAD to /.rockbox/doom/");
-      rb->lcd_puts(0, 5, "Menu: return");
+      rb->lcd_puts(0, 0, rb->str(LANG_ROCK_DOOM_MISSING_WAD));
+      rb->lcd_puts(0, 2, rb->str(LANG_ROCK_DOOM_COPY_WAD));
+      rb->lcd_puts(0, 3, ROCKBOX_DIR "/doom/");
+      rb->lcd_puts(0, 5, rb->str(LANG_ROCK_MOD_MENU_HINT));
       rb->lcd_update();
       while (true)
       {

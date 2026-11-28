@@ -111,7 +111,7 @@ enum plugin_status plugin_start(const void *parameter)
     }
     else
     {
-        int picked = rb->pick_file(path, sizeof(path), "/", "Choose an MPEG video",
+        int picked = rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_CHOOSE_MPEG),
                                    ".mpg,.mpeg,.m2v,.mpv", 0, false);
         if (picked <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
@@ -139,6 +139,6 @@ enum plugin_status plugin_start(const void *parameter)
             PLUGIN_USB_CONNECTED : PLUGIN_OK;
     if (result < STREAM_OK)
         rb->splash(HZ * 2, result == STREAM_UNSUPPORTED ?
-                   "Unsupported MPEG video" : "Could not open MPEG video");
+                   rb->str(LANG_ROCK_MPEG_UNSUPPORTED) : rb->str(LANG_ROCK_MPEG_OPEN_ERROR));
     return result < STREAM_OK ? PLUGIN_ERROR : PLUGIN_OK;
 }

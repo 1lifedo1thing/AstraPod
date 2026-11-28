@@ -74,8 +74,8 @@ output_path.write_text(header + r'''#include "plugin.h"
 #define BACKG_COLOR LCD_BLACK
 #define GRAPH_COLOR LCD_RGBPACK(128, 255, 0)
 #define CURSOR_COLOR LCD_RGBPACK(255, 0, 0)
-#define HEADER_HEIGHT 24
-#define GRAPH_HEIGHT (LCD_HEIGHT - HEADER_HEIGHT)
+static int header_height;
+#define GRAPH_HEIGHT (LCD_HEIGHT - header_height)
 #define MIN_SPEED 1
 #define MAX_SPEED 100
 #define CFGFILE_VERSION 1
@@ -136,7 +136,7 @@ static long osc_delay_error;
 
 static void update_plot_rect(int x, int y, int width, int height)
 {
-    rb->lcd_update_rect(x, y + HEADER_HEIGHT,
+    rb->lcd_update_rect(x, y + header_height,
                         MIN(width, LCD_WIDTH - x),
                         MIN(height, GRAPH_HEIGHT - y));
 }
@@ -144,7 +144,7 @@ static void update_plot_rect(int x, int y, int width, int height)
 /* Scroll only the graph. The title lives in the rows above it. */
 static void scroll_plot(int count, bool vertical)
 {
-    fb_data *pixels = plot.buffer->get_address_fn(0, HEADER_HEIGHT);
+    fb_data *pixels = plot.buffer->get_address_fn(0, header_height);
     size_t stride = plot.buffer->stride;
     if (vertical)
         rb->memmove(pixels, pixels + count * stride,
@@ -233,25 +233,28 @@ static void reset_plot(void)
     rb->lcd_set_backdrop(NULL);
     rb->lcd_set_background(BACKG_COLOR);
     rb->lcd_set_foreground(LCD_WHITE);
-    rb->lcd_setfont(FONT_SYSFIXED);
+    rb->lcd_setfont(FONT_UI);
     rb->lcd_set_drawmode(DRMODE_SOLID);
     rb->lcd_clear_display();
 #ifdef ROCK_OSCILLOSCOPE_WAVEFORM
-    rb->lcd_putsxyf(4, 3, "Oscilloscope - %s",
-                   osc.mode == GRAPH_WAVEFORM ? "Waveform" : "Peaks");
+    rb->lcd_putsxyf(4, 3, rb->str(LANG_ROCK_OSC_TITLE),
+                   osc.mode == GRAPH_WAVEFORM ? rb->str(LANG_ROCK_OSC_WAVEFORM) : rb->str(LANG_ROCK_OSC_PEAKS));
 #else
-    rb->lcd_putsxy(4, 3, "Oscilloscope - Peak only");
+    rb->lcd_putsxy(4, 3, rb->str(LANG_ROCK_OSC_PEAK_ONLY));
 #endif
-    const char *state = "Playing";
+    const char *state = (const char *)rb->str(LANG_ROCK_PLAYING);
     if (!(playback & AUDIO_STATUS_PLAY))
-        state = "Stopped";
+        state = (const char *)rb->str(LANG_ROCK_OSC_STOPPED);
     else if (playback & AUDIO_STATUS_PAUSE)
-        state = "Paused";
-    rb->lcd_putsxyf(4, 13, "%s   Select: Options   Menu: Exit", state);
+        state = (const char *)rb->str(LANG_QUIZ_PAUSED);
+    int font_height = rb->font_get(FONT_UI)->height;
+    rb->lcd_putsxy(4, 3 + font_height, state);
+    rb->lcd_putsxy(4, 3 + 2 * font_height, rb->str(LANG_ROCK_OSC_KEYS));
+    header_height = 6 + 3 * font_height;
     rb->lcd_update();
 
     plot = **rb->screens[SCREEN_MAIN]->current_viewport;
-    plot.y = HEADER_HEIGHT;
+    plot.y = header_height;
     plot.height = GRAPH_HEIGHT;
     plot.fg_pattern = GRAPH_COLOR;
     rb->lcd_set_viewport(&plot);
@@ -260,29 +263,29 @@ static void reset_plot(void)
 static bool show_options(void)
 {
 #ifdef ROCK_OSCILLOSCOPE_WAVEFORM
-    MENUITEM_STRINGLIST(menu, "Oscilloscope", NULL,
-                        "Draw mode", "Advance", "Orientation", "Speed",
-                        "Volume", "Graph mode", "Quit");
-    MENUITEM_STRINGLIST(wave_menu, "Oscilloscope", NULL,
-                        "Draw mode", "Time span", "Orientation", "Volume",
-                        "Graph mode", "Quit");
+    MENUITEM_STRINGLIST(menu, ID2P(LANG_APP_OSCILLOSCOPE), NULL,
+                        ID2P(LANG_ROCK_OSC_DRAW_MODE), ID2P(LANG_ROCK_OSC_ADVANCE), ID2P(LANG_ROCK_OSC_ORIENTATION), ID2P(LANG_SPEED),
+                        ID2P(LANG_VOLUME), ID2P(LANG_ROCK_OSC_GRAPH_MODE), ID2P(LANG_MENU_QUIT));
+    MENUITEM_STRINGLIST(wave_menu, ID2P(LANG_APP_OSCILLOSCOPE), NULL,
+                        ID2P(LANG_ROCK_OSC_DRAW_MODE), ID2P(LANG_ROCK_OSC_TIME_SPAN), ID2P(LANG_ROCK_OSC_ORIENTATION), ID2P(LANG_VOLUME),
+                        ID2P(LANG_ROCK_OSC_GRAPH_MODE), ID2P(LANG_MENU_QUIT));
     static const struct opt_items modes[] = {
-        {"Peaks", -1}, {"Waveform", -1}
+        {ID2P(LANG_ROCK_OSC_PEAKS), -1}, {ID2P(LANG_ROCK_OSC_WAVEFORM), -1}
     };
     static const int wave_actions[] = {0, 7, 2, 4, 5, 6};
 #else
-    MENUITEM_STRINGLIST(menu, "Oscilloscope - Peak only", NULL,
-                        "Draw mode", "Advance", "Orientation", "Speed",
-                        "Volume", "Quit");
+    MENUITEM_STRINGLIST(menu, ID2P(LANG_ROCK_OSC_PEAK_ONLY), NULL,
+                        ID2P(LANG_ROCK_OSC_DRAW_MODE), ID2P(LANG_ROCK_OSC_ADVANCE), ID2P(LANG_ROCK_OSC_ORIENTATION), ID2P(LANG_SPEED),
+                        ID2P(LANG_VOLUME), ID2P(LANG_MENU_QUIT));
 #endif
     static const struct opt_items draws[] = {
-        {"Filled", -1}, {"Line", -1}, {"Pixel", -1}
+        {ID2P(LANG_ROCK_OSC_FILLED), -1}, {ID2P(LANG_ROCK_OSC_LINE), -1}, {ID2P(LANG_ROCK_OSC_PIXEL), -1}
     };
     static const struct opt_items advances[] = {
-        {"Scroll", -1}, {"Wrap", -1}
+        {ID2P(LANG_DIALOG_SCROLL_HINT), -1}, {ID2P(LANG_ROCK_OSC_WRAP), -1}
     };
     static const struct opt_items orientations[] = {
-        {"Horizontal", -1}, {"Vertical", -1}
+        {ID2P(LANG_ROCK_OSC_HORIZONTAL), -1}, {ID2P(LANG_ROCK_OSC_VERTICAL), -1}
     };
     int selected = 0;
 
@@ -303,33 +306,33 @@ static bool show_options(void)
         switch (action)
         {
         case 0:
-            rb->set_option("Draw mode", &osc.draw, RB_INT, draws,
+            rb->set_option(ID2P(LANG_ROCK_OSC_DRAW_MODE), &osc.draw, RB_INT, draws,
                            ARRAYLEN(draws), NULL);
             break;
         case 1:
-            rb->set_option("Advance", &osc.advance, RB_INT, advances,
+            rb->set_option(ID2P(LANG_ROCK_OSC_ADVANCE), &osc.advance, RB_INT, advances,
                            ARRAYLEN(advances), NULL);
             break;
         case 2:
-            rb->set_option("Orientation", &osc.orientation, RB_INT, orientations,
+            rb->set_option(ID2P(LANG_ROCK_OSC_ORIENTATION), &osc.orientation, RB_INT, orientations,
                            ARRAYLEN(orientations), NULL);
             break;
         case 3:
-            rb->set_int("Speed", "", UNIT_INT, &osc.speed, NULL,
+            rb->set_int(ID2P(LANG_SPEED), "", UNIT_INT, &osc.speed, NULL,
                         1, MIN_SPEED, MAX_SPEED, NULL);
             break;
         case 4:
             rb->option_screen(rb->find_setting(&rb->global_status->volume),
-                              NULL, false, "Volume");
+                              NULL, false, ID2P(LANG_VOLUME));
             break;
 #ifdef ROCK_OSCILLOSCOPE_WAVEFORM
         case 5:
-            rb->set_option("Graph mode", &osc.mode, RB_INT, modes,
+            rb->set_option(ID2P(LANG_ROCK_OSC_GRAPH_MODE), &osc.mode, RB_INT, modes,
                            ARRAYLEN(modes), NULL);
             selected = osc.mode == GRAPH_WAVEFORM ? 4 : 5;
             break;
         case 7:
-            rb->set_int("Time span", "ms", UNIT_MS, &osc.window_ms, NULL,
+            rb->set_int(ID2P(LANG_ROCK_OSC_TIME_SPAN), "ms", UNIT_MS, &osc.window_ms, NULL,
                         1, WINDOW_MIN_MS, WINDOW_MAX_MS, NULL);
             break;
         case 6:

@@ -345,7 +345,7 @@ static void save_changes(void)
         rb->strcpy(extension, ".lrc");
         if (rb->file_exists(destination))
         {
-            rb->splash(HZ * 2, "LRC file already exists");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_LRC_EXISTS));
             return;
         }
     }
@@ -392,7 +392,7 @@ static void save_changes(void)
         reset_current_data();
     }
     else if (!rb->plugin_usb_taken())
-        rb->splash(HZ * 2, "Could not save changes");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));
     close_lrc_write(NULL);
 }
 

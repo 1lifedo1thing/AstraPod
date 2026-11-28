@@ -38,6 +38,7 @@
 #include "dir.h"            /* mkdir */
 #include "timefuncs.h"        /* get_time */
 #include "lang.h"
+#include "logf.h"
 #include "settings/settings.h"
 #include "settings/settings_list.h"  /* F_T_MASK, F_RGB */
 #include "system/app_buffer.h"
@@ -1253,15 +1254,33 @@ static int drain(struct vm *vm, bool *menu_pressed)
 
 /* ---- arcade_play() ------------------------------------------------------- */
 
-static void show_error(struct vm *vm)
+static void show_error(struct vm *vm, int fallback)
 {
-    const char *file, *fn;
+    const char *file;
     int line;
-    const char *msg = arcade_error(vm, &file, &line, &fn);
+    const char *msg = arcade_error(vm, &file, &line, NULL);
+    int phrase = fallback;
+
+    switch (arcade_error_category(vm))
+    {
+        case ARCADE_ERROR_DAMAGED: phrase = LANG_ARCADE_GAME_DAMAGED; break;
+        case ARCADE_ERROR_VERSION: phrase = LANG_ARCADE_NEWER_FIRMWARE; break;
+        case ARCADE_ERROR_MEMORY:  phrase = LANG_OUT_OF_MEMORY; break;
+        case ARCADE_ERROR_STALLED: phrase = LANG_ARCADE_UNRESPONSIVE; break;
+        default: break;
+    }
+
     if (file)
-        splashf(HZ * 6, "%s:%d: %s", file, line, msg);
+    {
+        logf("arcade: %s:%d: %s", file, line, msg);
+        splashf(HZ * 6, "%s:%d: %s", file, line, str(phrase));
+    }
     else
-        splashf(HZ * 6, "%s", msg);
+    {
+        logf("arcade: %s", msg);
+        splash(HZ * 6, ID2P(phrase));
+    }
+    (void)msg;
 }
 
 /* One cart from load to leaving; RESTART asks for it again. */
@@ -1270,7 +1289,7 @@ static int run(const char *path, void *mem, size_t size)
     struct viewport vp;
     int fd = open(path, O_RDONLY);
     if (fd < 0) {
-        splashf(HZ * 3, "%s", path);
+        splashf(HZ * 3, str(LANG_IV_CANT_OPEN), path);
         return QUIT;
     }
     struct vm *vm = arcade_load(mem, (uint32_t)size, file_read, &fd, &host,
@@ -1279,7 +1298,7 @@ static int run(const char *path, void *mem, size_t size)
     if (!vm)
         return QUIT;
     if (arcade_error(vm, NULL, NULL, NULL)) {
-        show_error(vm);
+        show_error(vm, LANG_FRUIT_GAMES_LAUNCH_ERROR);
         return QUIT;
     }
     /* suspended last time: carry on, or start afresh; an arena a failed
@@ -1457,7 +1476,7 @@ static int run(const char *path, void *mem, size_t size)
     give_screen();
     sound_vm = NULL;
     if (status == FAILED) {
-        show_error(vm);
+        show_error(vm, LANG_ARCADE_RUNTIME_ERROR);
         status = QUIT;
     }
     save_write(vm);

@@ -18,11 +18,13 @@
 #include "files/file_index.h"
 #include "font.h"
 #include "kernel.h"
+#include "lang.h"
 #include "lcd.h"
 #include "led.h"
 #include "metadata/art_cache.h"
 #include "power.h"
 #include "powermgmt.h"
+#include "rbunicode.h"
 #include "screens/fruit_menu.h"
 #include "settings/settings.h"
 #include "sound.h"
@@ -382,15 +384,19 @@ const char *native_chrome_title(const char *title)
     return strcmp(title, "Rockbox") == 0 ? "AstraPod" : title;
 }
 
-/* The clock is generated as ASCII in left-to-right order. Keep the full
- * PBF1 advance, including kerning, until after centering the pen. */
+/* Keep the full PBF1 advance, including kerning, until centering the pen. */
 static int clock_advance(const char *text, int font)
 {
     struct font_run run = {0};
     font_lock(font, true);
     struct font *pf = font_get(font);
-    for (; *text; ++text)
-        font_run_next(pf, &run, (unsigned char)*text, NULL);
+    const unsigned char *p = (const unsigned char *)text;
+    while (*p)
+    {
+        ucschar_t c;
+        p = utf8decode(p, &c);
+        font_run_next(pf, &run, c, NULL);
+    }
     font_lock(font, false);
     return run.pen;
 }
@@ -533,10 +539,13 @@ static void draw_clock(struct viewport *damage, const char *text, int font,
     {
         struct font_run run = { .pen = origin - vp.x * 64 };
         lcd_set_viewport(&vp);
-        for (; *text; ++text)
+        const unsigned char *p = (const unsigned char *)text;
+        while (*p)
         {
             struct font_glyph glyph;
-            font_run_next(pf, &run, (unsigned char)*text, &glyph);
+            ucschar_t c;
+            p = utf8decode(p, &c);
+            font_run_next(pf, &run, c, &glyph);
             if (glyph.bits && glyph.width && glyph.height)
                 lcd_font_glyph(&glyph, 0, glyph.x, clip.y - vp.y + glyph.y);
         }
@@ -829,14 +838,15 @@ void native_chrome_draw(const struct native_chrome *chrome, const char *left,
     damage.fg_pattern = foreground;
 
     const struct native_chrome_state *state = &chrome->state;
-    char clock[16];
+    char clock[32];
     if (state->hour < 0)
         strcpy(clock, ":");
     else if (state->clock_24h)
         snprintf(clock, sizeof(clock), "%02d:%02d", state->hour, state->minute);
     else
         snprintf(clock, sizeof(clock), "%d:%02d %s", (state->hour + 11) % 12 + 1,
-                 state->minute, state->hour < 12 ? "AM" : "PM");
+                 state->minute, str(state->hour < 12 ?
+                    LANG_EXTRAS_ALARMS_AM : LANG_EXTRAS_ALARMS_PM));
 
     char percent[8] = "";
     int percent_width = 0;

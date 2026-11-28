@@ -835,15 +835,9 @@ static void free_line(struct pane_lines *lines)
     unsigned long long kib = (unsigned long long)free;
     bool gib = kib >= 1024ull * 1024;
     unsigned long long unit = gib ? 1024ull * 1024 : 1024;
-    /* "Free:" without its colon, after the amount. */
-    char label[32];
-    strlcpy(label, str(LANG_DISK_FREE_INFO), sizeof(label));
-    size_t n = strlen(label);
-    if (n && label[n - 1] == ':')
-        label[n - 1] = '\0';
     char text[64];
-    snprintf(text, sizeof(text), "%u.%u %s %s", (unsigned)(kib / unit),
-             (unsigned)(kib * 10 / unit % 10), gib ? "GB" : "MB", label);
+    snprintf(text, sizeof(text), str(gib ? LANG_PANE_FREE_GB : LANG_PANE_FREE_MB),
+             (unsigned)(kib / unit), (unsigned)(kib * 10 / unit % 10));
     pane_line(lines, text, fonts.title, 213);
 }
 

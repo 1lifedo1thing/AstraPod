@@ -124,8 +124,7 @@ static enum search_state scan_playlist(off_t size)
             return result;
 
         unsigned int percent = size ? (uint64_t)bytes * 100 / size : 100;
-        rb->splash_progress(percent, 100, "Searching playlist - Menu to cancel\n"
-                            "%u matches", search.matches);
+        rb->splash_progress(percent, 100, rb->str(LANG_ROCK_PLAYLIST_SEARCH_PROGRESS), search.matches);
         ssize_t n = rb->read(search.input, block, sizeof(block));
         if (n < 0 || n > size - bytes)
             return SEARCH_FAILED;
@@ -164,8 +163,7 @@ enum plugin_status plugin_start(const void *parameter)
     const char *filename = parameter;
     if (!filename)
     {
-        rb->splash(3 * HZ, "In Files, hold Select on an M3U or M3U8 "
-                           "and choose Search in Playlist.");
+        rb->splash(3 * HZ, rb->str(LANG_ROCK_PLAYLIST_SEARCH_HOWTO));
         return PLUGIN_OK;
     }
 
@@ -234,14 +232,14 @@ enum plugin_status plugin_start(const void *parameter)
 finish:
     discard_search(NULL);
     if (result == SEARCH_FAILED)
-        rb->splash(3 * HZ, "Search could not read or save the playlist");
+        rb->splash(3 * HZ, rb->str(LANG_ROCK_PLAYLIST_SEARCH_ERROR));
     else if (result == SEARCH_DONE)
     {
         if (search.matches)
-            rb->splashf(3 * HZ, "%u matches saved to\n%s", search.matches,
+            rb->splashf(3 * HZ, rb->str(LANG_ROCK_PLAYLIST_SEARCH_SAVED), search.matches,
                         rb->strrchr(search.result, '/') + 1);
         else
-            rb->splash(2 * HZ, "No matching tracks");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_NO_TRACK_MATCHES));
     }
     return result == SEARCH_USB ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 }

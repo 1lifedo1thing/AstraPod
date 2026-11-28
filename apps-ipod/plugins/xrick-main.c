@@ -11,10 +11,10 @@ static enum plugin_status missing_data(void)
     rb->lcd_set_foreground(LCD_WHITE);
     rb->lcd_clear_display();
     rb->lcd_setfont(FONT_UI);
-    rb->lcd_puts(0, 0, "Missing XRick data");
-    rb->lcd_puts(0, 2, "Copy xrick-data.zip contents");
-    rb->lcd_puts(0, 3, "to /.rockbox/xrick/");
-    rb->lcd_puts(0, 5, "Menu: return");
+    rb->lcd_puts(0, 0, rb->str(LANG_ROCK_XRICK_MISSING_DATA));
+    rb->lcd_puts(0, 2, rb->str(LANG_ROCK_XRICK_COPY_DATA));
+    rb->lcd_puts(0, 3, ROCKBOX_DIR "/xrick/");
+    rb->lcd_puts(0, 5, rb->str(LANG_ROCK_MOD_MENU_HINT));
     rb->lcd_update();
     while (true)
     {

@@ -205,7 +205,7 @@ static const char *item_label(const struct menu_item_ex *menu, int type,
         const struct settings_list *v = find_setting(menu->variable);
         if (v)
             return str(v->lang_id);
-        else return "Not Done yet!";
+        return str(LANG_UNAVAILABLE);
     }
     return P2STR(menu->callback_and_desc->desc);
 }

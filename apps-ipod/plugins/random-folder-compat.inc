@@ -286,7 +286,7 @@ static bool walk_root(struct rfa_scan *scan, const char *root)
                 break;
             frames[++depth] = (struct rfa_frame){0, length + n};
             rb->splash_progress(scan->dirs->count, scan->capacity,
-                                "Scanning folders: %d", scan->dirs->count);
+                                rb->str(LANG_ROCK_FOLDER_SCAN_COUNT), scan->dirs->count);
         }
     }
     if (dir)
@@ -311,7 +311,7 @@ static void generate(struct rfa_scan *scan)
         ok = save_dirs(scan) >= 0;
     scan->dirs = NULL;
     if (!rb->plugin_usb_taken())
-        rb->splash(HZ, ok ? "Folder list saved" : "Scan stopped");
+        rb->splash(HZ, ok ? rb->str(LANG_ROCK_FOLDER_LIST_SAVED) : rb->str(LANG_ROCK_SCAN_STOPPED));
 }
 
 static int export(struct rfa_scan *scan)

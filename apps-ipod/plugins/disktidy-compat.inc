@@ -44,7 +44,7 @@ static enum plugin_status display_run_stats(void)
 {
     if (!load_run_stats())
     {
-        rb->splash(HZ * 2, "Unable to load last run stats");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_TIDY_STATS_LOAD_ERROR));
         return PLUGIN_OK;
     }
 
@@ -62,12 +62,11 @@ static enum plugin_status display_run_stats(void)
 #endif
     char summary[192];
     rb->snprintf(summary, sizeof(summary),
-                 "%s%d files removed\n%d directories removed\n"
-                 "%llu bytes removed\n%d seconds",
+                 rb->str(LANG_ROCK_TIDY_SUMMARY),
                  date, run_stats.files_removed, run_stats.dirs_removed,
                  (unsigned long long)run_stats.removed_size,
                  run_stats.run_duration);
-    return rb->view_text("Last Run Stats", summary);
+    return rb->view_text(rb->str(LANG_ROCK_TIDY_LAST_STATS), summary);
 }
 
 /* Directory scan. */
@@ -114,7 +113,7 @@ static enum plugin_status tidy_clean(char *path)
 
         if (!TIME_BEFORE(*rb->current_tick, next_tick))
         {
-            rb->splash_progress(0, 1, "Cleaning - Menu to cancel\n%s", path);
+            rb->splash_progress(0, 1, rb->str(LANG_ROCK_TIDY_CLEANING), path);
             next_tick = *rb->current_tick + HZ / 8;
         }
 

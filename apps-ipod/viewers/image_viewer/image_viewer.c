@@ -389,7 +389,7 @@ static int change_filename(int direct)
 
     if (entries == 0)
     {
-        splash(HZ * 2, "No supported files");
+        splash(HZ * 2, ID2P(LANG_IV_NO_SUPPORTED_FILES));
         return PLUGIN_ERROR;
     }
 
@@ -1010,7 +1010,7 @@ static int load_and_show(char *filename, struct image_info *info,
         if (imgdec == NULL)
         {
             logf("image viewer: no decoder for type %d", image_type);
-            splash(HZ * 2, "Unsupported file");
+            splash(HZ * 2, ID2P(LANG_VIEWER_UNSUPPORTED_FILE));
             return PLUGIN_ERROR;
         }
     }
@@ -1043,7 +1043,7 @@ static int load_and_show(char *filename, struct image_info *info,
     {
         if (iv_app_buf)
             return PLUGIN_OUTOFMEM;     /* image_viewer() retries in the heap */
-        splash(HZ * 2, "Image too large");
+        splash(HZ * 2, ID2P(LANG_IV_TOO_LARGE));
         file_pt[curfile] = NULL;
         return change_filename(direction);
     }
@@ -1053,7 +1053,7 @@ static int load_and_show(char *filename, struct image_info *info,
         return change_filename(direction);
     }
     else if (status == PLUGIN_ABORT) {
-        splash(HZ, "Cancelled");
+        splash(HZ, ID2P(LANG_CANCEL));
         return PLUGIN_OK;
     }
 
@@ -1078,7 +1078,7 @@ static int load_and_show(char *filename, struct image_info *info,
         {
             if (iv_app_buf)
                 return PLUGIN_OUTOFMEM;
-            splash(HZ * 2, "Image too large");
+            splash(HZ * 2, ID2P(LANG_IV_TOO_LARGE));
             file_pt[curfile] = NULL;
             return change_filename(direction);
         }
@@ -1128,7 +1128,7 @@ static int load_and_show(char *filename, struct image_info *info,
              * is kept; stopping the first decode leaves the viewer. */
             if (!shown || !iv_fit_width || ds == DS_FIT)
             {
-                splash(HZ, "Cancelled");
+                splash(HZ, ID2P(LANG_CANCEL));
                 return PLUGIN_OK;
             }
             ds = DS_FIT;
@@ -1456,7 +1456,7 @@ int image_viewer(const char *file)
     {
         if (!find_album_art(&offset, &filesize, &status))
         {
-            splash(HZ * 2, "Could not open the file");
+            splash(HZ * 2, ID2P(LANG_VIEWER_CANT_OPEN_FILE));
             return GO_TO_PREVIOUS;
         }
         is_album_art = true;
@@ -1467,7 +1467,7 @@ int image_viewer(const char *file)
         strlcpy(np_file, file, sizeof(np_file));
         if ((status = get_image_type(np_file, false)) == IMAGE_UNKNOWN)
         {
-            splash(HZ * 2, "Unsupported file");
+            splash(HZ * 2, ID2P(LANG_VIEWER_UNSUPPORTED_FILE));
             return GO_TO_PREVIOUS;
         }
     }
@@ -1479,7 +1479,7 @@ int image_viewer(const char *file)
     if (!iv_take_buffer(true))
     {
         ui_scene_cancel(&scene);
-        splash(HZ * 2, "Out of memory");
+        splash(HZ * 2, ID2P(LANG_OUT_OF_MEMORY));
         return GO_TO_PREVIOUS;
     }
 
@@ -1503,7 +1503,7 @@ int image_viewer(const char *file)
         remove_event(SYS_EVENT_USB_INSERTED, iv_usb_inserted);
         browser_unlock_cache(browser_get_context());
         ui_scene_cancel(&scene);
-        splash(HZ * 2, "No supported files");
+        splash(HZ * 2, ID2P(LANG_IV_NO_SUPPORTED_FILES));
         return GO_TO_PREVIOUS;
     }
 
@@ -1527,7 +1527,7 @@ int image_viewer(const char *file)
             iv_release_buffer();
             if (!iv_take_buffer(false))
             {
-                splash(HZ * 2, "Out of memory");
+                splash(HZ * 2, ID2P(LANG_OUT_OF_MEMORY));
                 condition = PLUGIN_ERROR;
                 break;
             }
@@ -1549,7 +1549,7 @@ int image_viewer(const char *file)
             iv_usb_dropped = false;
             if (!iv_take_buffer(true))
             {
-                splash(HZ * 2, "Out of memory");
+                splash(HZ * 2, ID2P(LANG_OUT_OF_MEMORY));
                 condition = PLUGIN_ERROR;
                 break;
             }

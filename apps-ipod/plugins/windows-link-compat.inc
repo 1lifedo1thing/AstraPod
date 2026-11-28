@@ -161,14 +161,14 @@ enum plugin_status plugin_start(const void *parameter)
     bool directory = false;
     if (!filename)
     {
-        rb->splash(HZ * 2, "Open a .lnk file from Files");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_LNK_SELECT));
         return PLUGIN_OK;
     }
 
     int fd = rb->open(filename, O_RDONLY);
     if (fd < 0)
     {
-        rb->splash(HZ * 2, "Cannot open shortcut");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_LNK_OPEN_ERROR));
         return PLUGIN_OK;
     }
     bool valid = extract_link_destination(fd, relative, sizeof(relative),
@@ -176,12 +176,12 @@ enum plugin_status plugin_start(const void *parameter)
     if (rb->close(fd) < 0 || !valid ||
         !resolve_link(filename, relative, target, sizeof(target)))
     {
-        rb->splash(HZ * 2, "Shortcut needs a path inside this volume");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_LNK_VOLUME));
         return PLUGIN_OK;
     }
     if (!rb->reveal_file(target, directory))
     {
-        rb->splashf(HZ * 2, "Target unavailable: %s", target);
+        rb->splashf(HZ * 2, rb->str(LANG_ROCK_LNK_TARGET), target);
         return PLUGIN_OK;
     }
     return PLUGIN_GOTO_FILEBROWSER;

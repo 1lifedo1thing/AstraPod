@@ -26,14 +26,18 @@ static const int targets[] = {
 };
 
 static const struct opt_items action_names[] = {
-    { "Default", -1 }, { "Previous track", -1 }, { "Next track", -1 },
-    { "Play / Pause", -1 }, { "Volume up", -1 }, { "Volume down", -1 },
+    { STR(LANG_SORT_USE_DEFAULT) },
+    { STR(LANG_ROCK_KEY_PREV_TRACK) },
+    { STR(LANG_ROCK_KEY_NEXT_TRACK) },
+    { STR(LANG_ROCK_KEY_PLAY_PAUSE) },
+    { STR(LANG_ROCK_KEY_VOL_UP) },
+    { STR(LANG_ROCK_KEY_VOL_DOWN) },
 };
 
 static const char *const key_names[TRANSPORT_KEYS] = {
-    "iPod Left", "iPod Right",
+    ID2P(LANG_ROCK_KEY_IPOD_LEFT), ID2P(LANG_ROCK_KEY_IPOD_RIGHT),
 #ifdef BUTTON_RC_LEFT
-    "Remote Left", "Remote Right",
+    ID2P(LANG_ROCK_KEY_REMOTE_LEFT), ID2P(LANG_ROCK_KEY_REMOTE_RIGHT),
 #endif
 };
 
@@ -161,16 +165,20 @@ enum plugin_status plugin_start(const void *parameter)
     int choices[TRANSPORT_KEYS] = {0};
     if (!load(choices))
     {
-        rb->view_text("Key Remap", "This .kmf file uses external mappings. "
-                     "Back it up and remove it before editing.");
+        rb->view_text(rb->str(LANG_APP_KEYREMAP),
+                      rb->str(LANG_ROCK_KEYMAP_EXTERNAL));
         return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_ERROR;
     }
 
-    MENUITEM_STRINGLIST(menu, "Key Remap", NULL, "iPod Left", "iPod Right",
+    MENUITEM_STRINGLIST(menu, ID2P(LANG_APP_KEYREMAP), NULL,
+                        ID2P(LANG_ROCK_KEY_IPOD_LEFT),
+                        ID2P(LANG_ROCK_KEY_IPOD_RIGHT),
 #ifdef BUTTON_RC_LEFT
-                        "Remote Left", "Remote Right",
+                        ID2P(LANG_ROCK_KEY_REMOTE_LEFT),
+                        ID2P(LANG_ROCK_KEY_REMOTE_RIGHT),
 #endif
-                        "Restore defaults", "Save for next boot", "Quit");
+                        ID2P(LANG_RESET_ALL),
+                        ID2P(LANG_ROCK_KEY_SAVE_ON_BOOT), ID2P(LANG_MENU_QUIT));
     int selected = 0;
     while (true)
     {
@@ -189,10 +197,10 @@ enum plugin_status plugin_start(const void *parameter)
             rb->memset(choices, 0, sizeof(choices));
         else if (save(choices))
         {
-            rb->splash(2 * HZ, "Saved. Restart to apply.");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_KEYMAP_SAVED));
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         }
         else
-            rb->splash(2 * HZ, "Unable to save key map");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_KEYMAP_SAVE_ERROR));
     }
 }

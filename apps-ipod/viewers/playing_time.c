@@ -547,7 +547,7 @@ bool playing_time_screen(void)
 
     if (!audio_status())
     {
-        splash(HZ * 2, "Nothing playing");
+        splash(HZ * 2, ID2P(LANG_NOTHING_PLAYING));
         return false;
     }
 

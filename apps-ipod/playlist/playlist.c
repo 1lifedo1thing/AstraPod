@@ -2342,7 +2342,7 @@ int playlist_create(const char *dir, const char *file)
         else
         {
             /* should not happen -- happens if plugin takes audio buffer */
-            splashf(HZ * 2, "%s(): OOM", __func__);
+            splashf(HZ * 2, str(LANG_PLAYLIST_MEMORY_ERROR), __func__);
             status = -1;
         }
     }
@@ -3747,7 +3747,7 @@ int playlist_resume(void)
     handle = alloc_tempbuf(&buflen);
     if (handle < 0)
     {
-        splashf(HZ * 2, "%s(): OOM", __func__);
+        splashf(HZ * 2, str(LANG_PLAYLIST_MEMORY_ERROR), __func__);
         goto out_nolock;
     }
 
@@ -4101,7 +4101,8 @@ int playlist_resume(void)
 
         if (result < 0 || current_command == PLAYLIST_COMMAND_ERROR)
         {
-            splashf(HZ * 2, "Err: %d, %s", result, str(LANG_PLAYLIST_CONTROL_INVALID));
+            splashf(HZ * 2, str(LANG_PLAYLIST_READ_ERROR), result,
+                    str(LANG_PLAYLIST_CONTROL_INVALID));
             goto out;
         }
 
@@ -4127,7 +4128,8 @@ int playlist_resume(void)
                     break;
 
                 /* no newline at end of control file */
-                splashf(HZ * 2, "Err: EOF, %s", str(LANG_PLAYLIST_CONTROL_INVALID));
+                splashf(HZ * 2, str(LANG_PLAYLIST_UNEXPECTED_EOF),
+                        str(LANG_PLAYLIST_CONTROL_INVALID));
                 result = -15;
                 goto out;
             }

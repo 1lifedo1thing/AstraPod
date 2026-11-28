@@ -74,7 +74,7 @@ static bool pack_wave(struct encoder_file *file, WavpackContext *context,
             rb->write(file->output, encoded, length) != (ssize_t)length)
             return false;
         done += count;
-        rb->splash_progress(done, frames, "Encoding WavPack\nMenu cancels");
+        rb->splash_progress(done, frames, rb->str(LANG_ROCK_ENCODING_WAVPACK));
     }
     return true;
 }
@@ -85,7 +85,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (!path)
     {
         rb->splash(2 * HZ,
-                   "Hold Select on a WAV file and choose Encode WavPack");
+                   rb->str(LANG_ROCK_WAVPACK_HOWTO));
         return PLUGIN_OK;
     }
 
@@ -101,11 +101,11 @@ enum plugin_status plugin_start(const void *parameter)
         !canonical_wave(header, rb->ffilesize(file.input)))
     {
         encoder_discard(&file);
-        rb->splash(2 * HZ, "Requires a standard 16-bit PCM WAV");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_WAVPACK_WAV_REQUIRED));
         return PLUGIN_ERROR;
     }
     if (rb->file_exists(destination) &&
-        !encoder_confirm("Replace WavPack file?"))
+        !encoder_confirm(rb->str(LANG_ROCK_REPLACE_WAVPACK)))
         return encoder_result(&file, false, true, NULL);
 
     size_t capacity;
@@ -143,5 +143,5 @@ enum plugin_status plugin_start(const void *parameter)
     }
     if (ok)
         ok = encoder_commit(&file, destination);
-    return encoder_result(&file, ok, cancelled, "WavPack saved");
+    return encoder_result(&file, ok, cancelled, rb->str(LANG_ROCK_WAVPACK_SAVED));
 }

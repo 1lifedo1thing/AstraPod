@@ -10,7 +10,7 @@ static void choose_account(const char *title, void (*activate)(int))
 {
     if (!next_slot)
     {
-        rb->splash(HZ, "No accounts configured");
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_NO_ACCOUNTS));
         return;
     }
 
@@ -49,7 +49,7 @@ static void show_code(int selected)
     {
         if (account->hotp_counter == UINT64_MAX)
         {
-            rb->splash(HZ, "HOTP counter exhausted");
+            rb->splash(HZ, rb->str(LANG_ROCK_OTP_HOTP_LIMIT));
             return;
         }
         int code = HOTP(account->secret, account->sec_len,
@@ -64,20 +64,23 @@ static void show_code(int selected)
         time_t now = get_utc();
         if (now < 0)
         {
-            rb->splash(HZ, "Set the player clock");
+            rb->splash(HZ, rb->str(LANG_ROCK_OTP_SET_CLOCK));
             return;
         }
         unsigned long left = account->totp_period
                              - (uint64_t)now % account->totp_period;
         int code = TOTP(account->secret, account->sec_len,
                         account->totp_period, account->digits);
-        rb->snprintf(text, sizeof(text), "%0*d\n%lu seconds left",
-                     account->digits, code, left);
+        int len = rb->snprintf(text, sizeof(text), "%0*d\n",
+                               account->digits, code);
+        if (len >= 0 && (size_t)len < sizeof(text))
+            rb->snprintf(text + len, sizeof(text) - (size_t)len,
+                         rb->str(LANG_ROCK_OTP_SECONDS), left);
     }
 #else
     else
     {
-        rb->splash(HZ, "TOTP requires a real-time clock");
+        rb->splash(HZ, rb->str(LANG_ROCK_OTP_RTC_REQUIRED));
         return;
     }
 #endif
@@ -86,5 +89,5 @@ static void show_code(int selected)
 
 static void gen_codes(void)
 {
-    choose_account("Generate Code", show_code);
+    choose_account(rb->str(LANG_ROCK_OTP_GENERATE), show_code);
 }

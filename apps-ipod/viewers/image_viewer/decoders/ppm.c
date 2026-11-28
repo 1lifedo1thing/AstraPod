@@ -12,6 +12,7 @@
 #include <string.h>
 #include "system.h"
 #include "lcd.h"
+#include "lang.h"
 #include "file.h"
 #include "kernel.h"
 #include "logf.h"
@@ -67,7 +68,7 @@ static int load_image(char *filename, struct image_info *info,
     if (fd < 0)
     {
         logf("ppm: open failed, %d", fd);
-        splashf(HZ * 3, "Could not open %s", filename);
+        splashf(HZ * 3, str(LANG_IV_CANT_OPEN), filename);
         return PLUGIN_ERROR;
     }
 

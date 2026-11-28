@@ -188,7 +188,7 @@ static void create_track_index(int index)
     if (!fits)
     {
         clear_track_index();
-        rb->splash(HZ, "Album track list exceeds PictureFlow memory");
+        rb->splash(HZ, rb->str(LANG_ROCK_PF_TRACK_LIMIT));
         return;
     }
 

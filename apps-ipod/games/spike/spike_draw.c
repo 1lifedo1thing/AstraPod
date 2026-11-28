@@ -23,6 +23,7 @@
 #include <string.h>
 #include "config.h"
 #include "lcd.h"
+#include "lang.h"
 #include "draw/viewport.h"
 #include "font.h"
 #include "metadata/album_palette.h"
@@ -1788,9 +1789,9 @@ static void spk_draw_hud(const struct spk_frame *f)
          * waited, confidence, windows analysed -- is on the menu, which is
          * where a number a player cannot act on belongs. */
         spk_font_centred(f->font, SPK_HUD_H + 30,
-                         "Waiting for the", false);
+                         str(LANG_SPIKE_WAITING_FOR_THE), false);
         spk_font_centred(f->font, SPK_HUD_H + 56,
-                         "beat", f->phase < SPK_PHASE / 2);
+                         str(LANG_SPIKE_WAITING_BEAT), f->phase < SPK_PHASE / 2);
         lcd_setfont(FONT_SYSFIXED);
     }
 }
@@ -2038,7 +2039,7 @@ void spk_paint_summary(struct spk_summary *s, int phase, int move)
     y = SPK_SUM_EDGE;
 
     spk_sum_left(SPK_SUM_EDGE, y, th, s->font,
-                 s->record ? "BEST RUN" : "RUN OVER");
+                 s->record ? str(LANG_SPIKE_BEST_RUN) : str(LANG_SPIKE_RUN_OVER));
     y += th + SPK_SUM_GAP;
 
     /* The crown leads the score and is part of the same line, so a run that
@@ -2063,12 +2064,12 @@ void spk_paint_summary(struct spk_summary *s, int phase, int move)
     /* What it came to. Minutes are the player's measure of a run and beats
      * are the game's, and neither answers for the other -- a slow track is
      * fewer beats for the same evening. */
-    snprintf(line, sizeof (line), "%ldM%02ld  %ld BEATS", s->run.secs / 60,
+    snprintf(line, sizeof (line), str(LANG_SPIKE_SUMMARY_BEATS), s->run.secs / 60,
              s->run.secs % 60, s->run.beats);
     spk_sum_left(SPK_SUM_EDGE, y, th, s->font, line);
     y += th;
 
-    snprintf(line, sizeof (line), "%d TRACKS  %d BPM", s->run.tracks,
+    snprintf(line, sizeof (line), str(LANG_SPIKE_SUMMARY_TRACKS), s->run.tracks,
              (s->run.bpm10 + 5) / 10);
     spk_sum_left(SPK_SUM_EDGE, y, th, s->font, line);
     y += th;
@@ -2077,7 +2078,7 @@ void spk_paint_summary(struct spk_summary *s, int phase, int move)
      * the crown, and the record has nothing above it. */
     if (!s->crowned && s->best > 0)
     {
-        snprintf(line, sizeof (line), "BEST %ld", s->best);
+        snprintf(line, sizeof (line), str(LANG_SPIKE_SUMMARY_BEST), s->best);
         spk_sum_left(SPK_SUM_EDGE, y, th, s->font, line);
         y += th;
     }

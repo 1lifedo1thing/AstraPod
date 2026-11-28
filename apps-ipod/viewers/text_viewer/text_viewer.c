@@ -42,6 +42,7 @@
 #include "core_alloc.h"
 #include "settings/settings.h"
 #include "lang.h"
+#include "logf.h"
 #include "widgets/splash.h"
 #include "widgets/dialog_prose.h"     /* dialog_prose_show */
 #include "reading_stats.h"
@@ -2436,7 +2437,17 @@ static bool tv_open(const char *file)
     {
         /* ts_open() takes the fd on success only, so close it ourselves. */
         io.close(io.ctx);
-        splashf(HZ * 2, "%s", ts_strerror(rc));
+        logf("text viewer: %s", ts_strerror(rc));
+        int message = LANG_VIEWER_CANT_OPEN_FILE;
+        switch (rc)
+        {
+            case BS_ERR_IO:     message = LANG_TEXT_VIEWER_IO_ERROR; break;
+            case BS_ERR_NOMEM:  message = LANG_OUT_OF_MEMORY; break;
+            case BS_ERR_FORMAT: message = LANG_TEXT_VIEWER_MALFORMED; break;
+            case BS_ERR_UNSUP:  message = LANG_VIEWER_UNSUPPORTED_FILE; break;
+            case TS_ERR_LOCKED: message = LANG_TEXT_VIEWER_DRM; break;
+        }
+        splash(HZ * 2, ID2P(message));
         return false;
     }
 

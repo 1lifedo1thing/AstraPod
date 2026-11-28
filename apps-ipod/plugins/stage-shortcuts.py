@@ -89,7 +89,7 @@ elif source.name == "shortcuts_append.c":
     if (!path)
     {
         int status = rb->pick_file(selected, sizeof(selected), "/",
-                                  "Select shortcut target", NULL, 0, false);
+                                  rb->str(LANG_ROCK_SHORTCUT_PICK_TARGET), NULL, 0, false);
         if (status <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         path = selected;
@@ -101,7 +101,7 @@ elif source.name == "shortcuts_append.c":
     char *parameter = (char *)path;
 ''' + text[end:]
     text = replace(text, "    return PLUGIN_OK;\n}",
-                   "    rb->splash(HZ, \"Shortcut added\");\n    return PLUGIN_OK;\n}")
+                   "    rb->splash(HZ, rb->str(LANG_ROCK_SHORTCUT_ADDED));\n    return PLUGIN_OK;\n}")
 elif source.name == "shortcuts_view.c":
     text = replace(text, "static size_t root_len;\n", "")
     text = replace(text, "bool ends_with(char *str, char *suffix);\n", "")
@@ -113,7 +113,7 @@ elif source.name == "shortcuts_view.c":
 {
     if (!rb->dir_exists(path) && !rb->file_exists(path))
     {
-        rb->splash(HZ, "Shortcut target is unavailable");
+        rb->splash(HZ, rb->str(LANG_ROCK_SHORTCUT_UNAVAILABLE));
         return PLUGIN_OK;
     }
     size_t length = rb->strlen(path);
@@ -130,7 +130,7 @@ elif source.name == "shortcuts_view.c":
     if (!void_parameter && !rb->file_exists(SHORTCUTS_FILENAME))
     {
         int status = rb->pick_file(path, sizeof(path), "/",
-                                  "Select a shortcut list", ".link", 0, false);
+                                  rb->str(LANG_ROCK_SHORTCUT_PICK_LIST), ".link", 0, false);
         if (status <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         void_parameter = path;
@@ -141,7 +141,7 @@ elif source.name == "shortcuts_view.c":
             remove_entry(&sc_file, *selected_item);
             dump_sc_file(&sc_file, link_filename);""",
                    """            {
-                const char *lines[] = { "Remove this shortcut?",
+                const char *lines[] = { rb->str(LANG_ROCK_REMOVE_SHORTCUT),
                                         sc_file.entries[*selected_item].disp };
                 const struct text_message prompt = {lines, ARRAYLEN(lines)};
                 if (rb->gui_syncyesno_run(&prompt, NULL, NULL) != YESNO_YES)

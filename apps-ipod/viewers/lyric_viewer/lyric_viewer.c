@@ -25,6 +25,7 @@
 #include "audio.h"
 #include "audio/playback.h"
 #include "metadata.h"
+#include "lang.h"
 #include "settings/settings.h"
 #include "draw/screen_access.h"
 #include "draw/viewport.h"
@@ -1491,7 +1492,7 @@ static void lv_band(void)
 
 static const char *lv_status(void)
 {
-    return lv.track[0] ? "No lyrics" : "Nothing playing";
+    return str(lv.track[0] ? LANG_LYRICS_NONE : LANG_NOTHING_PLAYING);
 }
 static LV_PIXELS_ARM void lv_restore(int top, int bottom)
 {

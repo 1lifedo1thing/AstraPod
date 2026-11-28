@@ -1,5 +1,6 @@
 /* Bounded Cider state, LRU and chunk assembly; no UI, disk or allocation. */
 #include "cider_model.h"
+#include "lang.h"
 #include "podlink.h"
 #include <string.h>
 #include <stdlib.h>
@@ -58,10 +59,10 @@ bool cider_live_parse(const void *data, unsigned int length, uint32_t generation
 
 const char *cider_list_notice(bool connected, bool available, int total, bool stale)
 {
-    if (!connected) return "%s not connected";
-    if (!available) return "%s unavailable";
-    if (total < 0) return "Loading...";
-    if (!total && stale) return "%s list unavailable";
+    if (!connected) return str(LANG_REMOTE_DISCONNECTED);
+    if (!available) return str(LANG_REMOTE_UNAVAILABLE);
+    if (total < 0) return str(LANG_WAIT);
+    if (!total && stale) return str(LANG_REMOTE_LIST_UNAVAILABLE);
     if (!total) return "";
     return NULL;
 }

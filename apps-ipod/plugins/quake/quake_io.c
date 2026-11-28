@@ -167,7 +167,7 @@ int quake_scan_line(struct quake_file *file, const char *fmt, void *out,
     while ((c = quake_fgetc(file)) != EOF && c != '\n')
     {
         if (used + 1 == limit)
-            Sys_Error("Invalid Quake save line");
+            Sys_Error((char *)rb->str(LANG_ROCK_LOAD_GAME_ERROR));
         line[used++] = c;
     }
     if (!used && c == EOF)
@@ -280,7 +280,7 @@ int Sys_FileOpenWrite(char *path)
 {
     struct quake_file *file = fopen(path, "wb");
     if (!file)
-        Sys_Error("Couldn't open %s", path);
+        Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_OPEN_ERROR), path);
     return file - files + 1;
 }
 
@@ -292,7 +292,7 @@ void Sys_FileClose(int handle)
 void Sys_FileSeek(int handle, int position)
 {
     if (fseek(sys_file(handle), position, SEEK_SET))
-        Sys_Error("Quake file seek failed");
+        Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_IO_ERROR));
 }
 
 int Sys_FileRead(int handle, void *dst, int count)

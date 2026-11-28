@@ -62,7 +62,7 @@ const struct image_decoder *load_decoder(struct loader_info *loader_info)
     };
     if (!rb->image_decoder_open(decoder_names[loader_info->type], &request))
     {
-        rb->splash(HZ, "Image decoder unavailable");
+        rb->splash(HZ, rb->str(LANG_ROCK_IMAGE_DECODER));
         return NULL;
     }
     return request.decoder;
@@ -161,7 +161,7 @@ static void get_pic_list(void)
     cut("    bool is_album_art = false;", "    /* should be ok to just load settings", """\
     if (!parameter)
     {
-        if (rb->pick_file(np_file, sizeof(np_file), "/", "Choose image",
+        if (rb->pick_file(np_file, sizeof(np_file), "/", rb->str(LANG_ROCK_CHOOSE_IMAGE),
                           ".bmp,.jpg,.jpeg,.jpe,.png,.ppm,.gif", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
     }
@@ -173,7 +173,7 @@ static void get_pic_list(void)
     status = get_image_type(np_file, false);
     if (status == IMAGE_UNKNOWN)
     {
-        rb->splash(HZ, "Unsupported image");
+        rb->splash(HZ, rb->str(LANG_VIEWER_UNSUPPORTED_FILE));
         return PLUGIN_ERROR;
     }
     buf = rb->plugin_get_buffer(&buf_size);

@@ -35,7 +35,7 @@ static bool offer_audio_utility(const char *extension, const char *module)
     MENUITEM_FUNCTION(action_name##_item, MENU_FUNC_CHECK_RETVAL, label,      \
                       action_name, action_name##_callback, Icon_NOICON)
 
-AUDIO_UTILITY(encode_mp3, "mp3_encoder", ".wav", "Encode MP3");
-AUDIO_UTILITY(encode_wavpack, "wav2wv", ".wav", "Encode WavPack");
-AUDIO_UTILITY(repair_vbr, "vbrfix", ".mp3", "Repair VBR seek table");
+AUDIO_UTILITY(encode_mp3, "mp3_encoder", ".wav", ID2P(LANG_ROCK_ENCODE_MP3));
+AUDIO_UTILITY(encode_wavpack, "wav2wv", ".wav", ID2P(LANG_ROCK_ENCODE_WAVPACK));
+AUDIO_UTILITY(repair_vbr, "vbrfix", ".mp3", ID2P(LANG_ROCK_REPAIR_VBR));
 #undef AUDIO_UTILITY

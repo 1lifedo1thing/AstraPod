@@ -113,6 +113,6 @@ double fabs(double x);
 #define memchr rb->memchr
 #define mkdir rb->mkdir
 #define unlink quake_unlink
-#define assert(test) ((test) ? (void)0 : Sys_Error("Quake engine assertion failed"))
+#define assert(test) ((test) ? (void)0 : Sys_Error((char *)rb->str(LANG_PLUGIN_ERROR)))
 #define M_PI 3.14159265358979323846
 #endif

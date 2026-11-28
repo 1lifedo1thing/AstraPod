@@ -409,7 +409,7 @@ struct vm
     int save_dirty;
 
     /* The first error; once set, the cart has stopped */
-    int err;
+    enum arcade_error_kind err;
     uint32_t err_fn, err_pc;
     int err_where;              /* err_fn and err_pc are meaningful */
     char msg[112];
@@ -504,6 +504,8 @@ static inline uint32_t utf8_whole(const char *s, uint32_t n)
 
 /* vm.c */
 int vm_fail(struct vm *vm, const char *a, const char *b, const char *c);
+int vm_fail_kind(struct vm *vm, enum arcade_error_kind kind,
+                 const char *a, const char *b);
 int vm_call(struct vm *vm, struct value fn, int argc, struct value *out);
 
 /* v kept from the collector until vm_unroot(), for a native between

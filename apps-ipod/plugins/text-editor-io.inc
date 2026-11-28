@@ -8,7 +8,7 @@ static int edit_text(char *line, int size)
 {
     if (rb->utf8length((const unsigned char *)line) >= EDIT_LINE_MAX)
     {
-        rb->splash(HZ, "Line exceeds keyboard capacity");
+        rb->splash(HZ, rb->str(LANG_ROCK_EDITOR_LINE_LIMIT));
         return -1;
     }
     return rb->kbd_input_raw(line, size);
@@ -72,12 +72,12 @@ static bool save_changes(int overwrite)
         size_t length = rb->strlen(target);
         if (length < 2 || target[0] != '/' || target[length - 1] == '/')
         {
-            rb->splash(HZ * 2, "Enter an absolute file path");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_ABSOLUTE_PATH));
             return false;
         }
         if (rb->file_exists(target))
         {
-            const char *lines[] = { "Replace the existing file?", target };
+            const char *lines[] = { rb->str(LANG_ROCK_REPLACE_FILE), target };
             const struct text_message message = { lines, ARRAYLEN(lines) };
             if (rb->gui_syncyesno_run(&message, NULL, NULL) != YESNO_YES)
                 return false;
@@ -108,6 +108,6 @@ static bool save_changes(int overwrite)
         newfile = false;
     }
     else if (!rb->plugin_usb_taken())
-        rb->splash(HZ * 2, "Changes not saved");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));
     return ok;
 }

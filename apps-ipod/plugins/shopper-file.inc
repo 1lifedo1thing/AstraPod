@@ -30,6 +30,6 @@ static bool save_changes(void)
             rb->remove(temp);
     }
     if (!ok)
-        rb->splash(HZ * 2, "Changes not saved");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_CHANGES_NOT_SAVED));
     return ok;
 }

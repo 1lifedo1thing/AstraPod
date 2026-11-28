@@ -20,6 +20,7 @@
 #include "core_alloc.h"
 #include "button.h"
 #include "font.h"
+#include "lang.h"
 #include "rbunicode.h"
 #include "diacritic.h"
 #include "podlink.h"
@@ -514,11 +515,11 @@ static const char *status_word(char status)
 {
     switch (status)
     {
-        case 'w': return "working";
-        case 'f': return "failed";
-        case 'b': return "asking";
-        case 'd': return "done";
-        case 'i': return "idle";
+        case 'w': return str(LANG_AGENTS_WORKING);
+        case 'f': return str(LANG_AGENTS_FAILED);
+        case 'b': return str(LANG_AGENTS_ASKING);
+        case 'd': return str(LANG_AGENTS_DONE);
+        case 'i': return str(LANG_AGENTS_IDLE);
         default:  return "";
     }
 }
@@ -530,7 +531,7 @@ static char space_state(const struct hr_workspace *w, char *buf, size_t size)
     if ((w->tab1 == 'f' || w->other == 'f') &&
         w->tab1 != 'b' && w->other != 'b')
     {
-        snprintf(buf, size, "err");
+        strlcpy(buf, str(LANG_AGENTS_ERR), size);
         return 'f';
     }
     static const char order[] = "bwdi";
@@ -541,8 +542,12 @@ static char space_state(const struct hr_workspace *w, char *buf, size_t size)
         {
             if (is_t3(w->id))
             {
-                if (i < 2) snprintf(buf, size, "%u %s", count[i], i ? "run" : "ask");
-                else snprintf(buf, size, "%s", i == 2 ? "done" : "");
+                if (i < 2)
+                    snprintf(buf, size, "%u %s", count[i],
+                             str(i ? LANG_AGENTS_RUN : LANG_AGENTS_ASK));
+                else
+                    strlcpy(buf, i == 2 ? (const char *)str(LANG_AGENTS_DONE)
+                                        : "", size);
             }
             else
                 snprintf(buf, size, "%u %s", count[i], status_word(order[i]));
@@ -899,26 +904,28 @@ static const char *trouble(char *buf, size_t size)
     switch (podlink_state())
     {
         case PODLINK_WAIT_USB:
-            return link_seen ? "Computer disconnected" : "Connect USB to computer";
+            return str(link_seen ? LANG_AGENTS_DISCONNECTED
+                                 : LANG_AGENTS_CONNECT_USB);
         case PODLINK_OPENING:
-            return link_seen ? "Computer disconnected" : "Computer not connected";
+            return str(link_seen ? LANG_AGENTS_DISCONNECTED
+                                 : LANG_AGENTS_NOT_CONNECTED);
         case PODLINK_CONNECTED: break;
-        default: return "Computer disconnected";
+        default: return str(LANG_AGENTS_DISCONNECTED);
     }
     if (!model.hello || model.mode == HR_MODE_UNKNOWN)
-        return "Waiting for computer…";
+        return str(LANG_AGENTS_WAIT_COMPUTER);
     if (t3_unavailable())
-        return "T3 Code not running";
+        return str(LANG_AGENTS_T3_NOT_RUNNING);
     if (link_stale())
     {
-        snprintf(buf, size, "No update for %ld s",
+        snprintf(buf, size, str(LANG_AGENTS_NO_UPDATE),
                  (current_tick - last_message) / HZ);
         return buf;
     }
     if (t3_mode() && !model.workspaces_seen)
-        return "Connecting to T3…";
+        return str(LANG_AGENTS_CONNECTING_T3);
     if (model.tick_seen && !model.herdr_ok && model.mode == HR_MODE_HERDR)
-        return "Computer service not running";
+        return str(LANG_AGENTS_SERVICE_STOPPED);
     return NULL;
 }
 
@@ -926,24 +933,25 @@ static const char *trouble_hint(void)
 {
     switch (podlink_state())
     {
-        case PODLINK_WAIT_USB: return "Plug into your computer to use T3 remote";
-        case PODLINK_OPENING: return "Open the AstraPod app on your computer";
+        case PODLINK_WAIT_USB: return str(LANG_AGENTS_PLUG_HINT);
+        case PODLINK_OPENING: return str(LANG_AGENTS_OPEN_APP);
         default: break;
     }
     if (!model.hello)
-        return "Check the AstraPod app on your computer";
+        return str(LANG_AGENTS_CHECK_APP);
     if (t3_unavailable())
-        return "Open T3 Code on your computer";
+        return str(LANG_AGENTS_OPEN_T3);
     if (model.tick_seen && !model.herdr_ok && !t3_mode())
-        return "Check the AstraPod app on your computer";
+        return str(LANG_AGENTS_CHECK_APP);
     return NULL;
 }
 
 static bool mutating_ready(void)
 {
     const char *error = podlink_state() != PODLINK_CONNECTED || !model.hello ?
-        "Computer not connected" : link_stale() ? "Computer not responding" :
-        t3_unavailable() ? "T3 Code not running" : NULL;
+        str(LANG_AGENTS_NOT_CONNECTED) :
+        link_stale() ? str(LANG_AGENTS_NO_RESPONSE) :
+        t3_unavailable() ? str(LANG_AGENTS_T3_NOT_RUNNING) : NULL;
     if (error)
     {
         talk_result(error, true);
@@ -1005,18 +1013,19 @@ static void list_chrome(struct gui_synclist *list)
             !model.nagents && !model.nquestions)
         {
             bool all = !strcmp(space_tab, "all");
-            list->empty_title = all ? "No threads" : "No active threads";
-            list->empty_hint = all ? "Start a thread in T3 Code" :
-                               agents_fruit_nav() ? NULL : "Press RIGHT for All";
+            list->empty_title = str(all ? LANG_AGENTS_NO_THREADS
+                                        : LANG_AGENTS_NO_ACTIVE);
+            list->empty_hint = all ? str(LANG_AGENTS_START_THREAD) :
+                               agents_fruit_nav() ? NULL : str(LANG_AGENTS_PRESS_ALL);
         }
         if (t3_unavailable())
-            list->footer = agents_fruit_nav() ? "SELECT Retry · MENU Exit" :
-                           "SELECT Retry · LEFT Usage · MENU Exit";
+            list->footer = agents_fruit_nav() ? str(LANG_AGENTS_RETRY_EXIT) :
+                           str(LANG_AGENTS_RETRY_USAGE_EXIT);
         else
-            list->footer = agents_fruit_nav() ? "Hold SEL / PLAY Voice" :
+            list->footer = agents_fruit_nav() ? str(LANG_AGENTS_HOLD_VOICE) :
                            !strcmp(space_tab, "all") ?
-                           "‹ Usage · › Active · Hold PLAY Voice" :
-                           "‹ Usage · › All · Hold PLAY Voice";
+                           str(LANG_AGENTS_FILTER_ACTIVE) :
+                           str(LANG_AGENTS_FILTER_ALL);
     }
     else if (view == VIEW_SPACES)
     {
@@ -1029,28 +1038,30 @@ static void list_chrome(struct gui_synclist *list)
                 list->empty_hint = trouble_hint();
             else if (model.hello && !link_stale())
             {
-                list->empty_title = t3_mode() ? "No T3 projects" : "No projects";
+                list->empty_title = str(t3_mode() ? LANG_AGENTS_NO_T3_PROJECTS
+                                                  : LANG_AGENTS_NO_PROJECTS);
                 if (t3_mode())
-                    list->empty_hint = "Open a project in T3 Code";
+                    list->empty_hint = str(LANG_AGENTS_OPEN_PROJECT);
             }
         }
         if (t3_unavailable())
-            list->footer = agents_fruit_nav() ? "SELECT Retry · MENU Exit" :
-                           "SELECT Retry · LEFT Usage · MENU Exit";
+            list->footer = agents_fruit_nav() ? str(LANG_AGENTS_RETRY_EXIT) :
+                           str(LANG_AGENTS_RETRY_USAGE_EXIT);
         else
-            list->footer = agents_fruit_nav() ? "◀ Usage · Hold SEL / PLAY Voice" :
-                           "◀ Usage · Hold PLAY Voice";
+            list->footer = agents_fruit_nav() ? str(LANG_AGENTS_USAGE_HOLD_VOICE) :
+                           str(LANG_AGENTS_USAGE_PLAY_VOICE);
     }
     else if (view == VIEW_AGENTS && is_t3(space_id) && model.agents_valid &&
              !model.nagents && !model.nquestions)
     {
         bool all = !strcmp(space_tab, "all");
-        list->empty_title = all ? "No threads" : "No active threads";
+        list->empty_title = str(all ? LANG_AGENTS_NO_THREADS
+                                    : LANG_AGENTS_NO_ACTIVE);
         if (!all)
-            list->empty_hint = "Press RIGHT for All";
+            list->empty_hint = str(LANG_AGENTS_PRESS_ALL);
     }
     else if (view == VIEW_QUESTION)
-        list->footer = "SEL Choose · Wheel Scroll · MENU Later";
+        list->footer = str(LANG_AGENTS_CHOOSE_SCROLL_LATER);
 }
 
 static bool preset_action(const struct hr_action *action)
@@ -1217,24 +1228,27 @@ static const char *row_text(int item, char *buf, size_t size)
             q = &model.questions[0];
             if (model.nquestions == 1)
                 return q->nlines ? q->lines[q->nlines - 1] : q->agent;
-            snprintf(buf, size, "%d questions waiting", model.nquestions);
+            snprintf(buf, size, str(LANG_AGENTS_QUESTIONS_WAITING),
+                     model.nquestions);
             return buf;
         case ROW_SPACE:
             return model.ws[r->index].label;
         case ROW_FILTER:
-            return !strcmp(space_tab, "all") ? "Active   [All]" : "[Active]   All";
+            snprintf(buf, size, !strcmp(space_tab, "all") ? "%s   [%s]" :
+                     "[%s]   %s", str(LANG_AGENTS_ACTIVE), str(LANG_AGENTS_ALL));
+            return buf;
         case ROW_USAGE:
-            return "Usage";
+            return str(LANG_AGENTS_USAGE);
         case ROW_DISMISS:
-            return "Dismiss";
+            return str(LANG_AGENTS_DISMISS);
         case ROW_ANSWER_PENDING:
-            return "Answer pending request…";
+            return str(LANG_AGENTS_ANSWER_PENDING);
         case ROW_VOICE:
-            return "Desktop voice";
+            return str(LANG_AGENTS_DESKTOP_VOICE);
         case ROW_OPEN_COMPUTER:
-            return "Open on computer";
+            return str(LANG_AGENTS_OPEN_COMPUTER);
         case ROW_RETRY:
-            return "Retry";
+            return str(LANG_AGENTS_RETRY);
         case ROW_T3_HEADER:
             return "T3";
         case ROW_AGENT:
@@ -1264,22 +1278,25 @@ static const char *row_text(int item, char *buf, size_t size)
             return buf;
         }
         case ROW_SUBMIT:
-            return "Submit";
+            return str(LANG_AGENTS_SUBMIT);
         case ROW_ACTION:
             return model.actions[r->index].label;
         default:
             if (view == VIEW_SPACES && t3_flat())
-                return !model.agents_valid || strcmp(model.agents_ws, space_id) ?
-                       "Loading threads…" :
-                       !strcmp(space_tab, "all") ? "No threads" : "No active threads";
+                return str(!model.agents_valid || strcmp(model.agents_ws, space_id)
+                           ? LANG_AGENTS_LOADING_THREADS :
+                           !strcmp(space_tab, "all") ? LANG_AGENTS_NO_THREADS
+                                                     : LANG_AGENTS_NO_ACTIVE);
             if (view == VIEW_SPACES)
-                return t3_mode() ? "No T3 projects" : "No projects";
+                return str(t3_mode() ? LANG_AGENTS_NO_T3_PROJECTS
+                                     : LANG_AGENTS_NO_PROJECTS);
             if (view == VIEW_ACTIONS)
-                return "No actions";
+                return str(LANG_AGENTS_NO_ACTIONS);
             if (is_t3(space_id))
-                return !strcmp(space_tab, "all") ? "No threads" : "No active threads";
-            return model.hello ? "No agents in this tab"
-                               : "Waiting for data…";
+                return str(!strcmp(space_tab, "all") ? LANG_AGENTS_NO_THREADS
+                                                     : LANG_AGENTS_NO_ACTIVE);
+            return model.hello ? str(LANG_AGENTS_NO_AGENTS_TAB)
+                               : str(LANG_AGENTS_WAIT_DATA);
     }
 }
 
@@ -1336,18 +1353,19 @@ static const char *row_value(int item, void *data, char *buf, size_t size)
             icon = agent_state(&model.agents[r->index]);
             const char *word = status_word(icon);
             if (is_t3(r->id))
-                word = icon == 'b' ? "ask" : icon == 'w' ? "run" :
-                       icon == 'f' ? "err" : word;
+                word = icon == 'b' ? (const char *)str(LANG_AGENTS_ASK) :
+                       icon == 'w' ? (const char *)str(LANG_AGENTS_RUN) :
+                       icon == 'f' ? (const char *)str(LANG_AGENTS_ERR) : word;
             snprintf(right, sizeof right, "%s", word);
             break;
         case ROW_FILTER:
-            snprintf(right, sizeof right, "Switch");
+            strlcpy(right, str(LANG_AGENTS_SWITCH), sizeof right);
             break;
         case ROW_USAGE:
-            snprintf(right, sizeof right, "7d stats ›");
+            strlcpy(right, str(LANG_AGENTS_SEVEN_DAYS), sizeof right);
             break;
         case ROW_DISMISS:
-            snprintf(right, sizeof right, "skip on T3");
+            strlcpy(right, str(LANG_AGENTS_SKIP_T3), sizeof right);
             break;
         case ROW_TEXT:
         case ROW_T3_HEADER:
@@ -1378,7 +1396,7 @@ static const char *row_value(int item, void *data, char *buf, size_t size)
             for (int i = 0; q && i < q->noptions; i++)
                 n += !strncmp(q->options[i].label, "[x] ", 4);
             if (n)
-                snprintf(right, sizeof right, "%d chosen", n);
+                snprintf(right, sizeof right, str(LANG_N_SELECTED), n);
             break;
         }
         default:
@@ -1403,8 +1421,8 @@ static const char *row_description(int item, void *data, char *buf,
     {
         const struct hr_question *q = &model.questions[0];
         if (model.nquestions > 1)
-            return "Select to answer the first";
-        snprintf(buf, size, "%s asks", q->agent);
+            return str(LANG_AGENTS_ANSWER_FIRST);
+        snprintf(buf, size, str(LANG_AGENTS_ASKS), q->agent);
         return buf;
     }
     if (rows[item].kind != ROW_AGENT)
@@ -1446,15 +1464,19 @@ static const char *view_title(void)
 {
     static char title[64];
     if (pending_req[0])
-        return "Answering…";
+        return str(LANG_AGENTS_ANSWERING);
     if (view == VIEW_AGENTS)
     {
         if (is_t3(space_id))
         {
             const struct hr_workspace *w = find_space(space_id);
-            snprintf(title, sizeof title, "%s%s", w ? w->label : "Threads",
-                     agents_fruit_nav() ? "" :
-                     !strcmp(space_tab, "all") ? " · ‹ All" : " · Active ›");
+            const char *name = w ? w->label :
+                               (const char *)str(LANG_AGENTS_THREADS);
+            if (agents_fruit_nav())
+                return name;
+            bool all = !strcmp(space_tab, "all");
+            snprintf(title, sizeof title, all ? "%s · ‹ %s" : "%s · %s ›",
+                     name, str(all ? LANG_AGENTS_ALL : LANG_AGENTS_ACTIVE));
             return title;
         }
         /* The tab, with an arrow for each neighbour; the workspace alone
@@ -1469,7 +1491,8 @@ static const char *view_title(void)
                      i < model.ntabs - 1 ? " ›" : "");
         }
         else
-            snprintf(title, sizeof title, "%s", w ? w->label : "Agents");
+            snprintf(title, sizeof title, "%s",
+                     w ? w->label : (const char *)str(LANG_AGENTS));
         return title;
     }
     if (view == VIEW_DETAIL || view == VIEW_ACTIONS || view == VIEW_CONFIRM)
@@ -1485,12 +1508,14 @@ static const char *view_title(void)
         const struct hr_question *q = current_question();
         const struct hr_workspace *w = q ? find_space(q->workspace) : NULL;
         snprintf(title, sizeof title, "%s%s", q && is_t3(q->id) ? "T3 · " : "",
-                 w ? w->label : q ? q->agent : "Question");
+                 w ? w->label : q ? q->agent :
+                 (const char *)str(LANG_AGENTS_QUESTION));
         return title;
     }
     if (view == VIEW_USAGE)
-        return "Usage";
-    return t3_flat() ? "T3 Threads" : t3_mode() ? "T3 Projects" : "Agents";
+        return str(LANG_AGENTS_USAGE);
+    return str(t3_flat() ? LANG_AGENTS_T3_THREADS :
+               t3_mode() ? LANG_AGENTS_T3_PROJECTS : LANG_AGENTS);
 }
 
 /* Semantic colours used by Usage and activity indicators. */
@@ -1541,13 +1566,15 @@ static const char *fmt_reset(char *buf, size_t size, int secs)
         return "—";
     secs -= (current_tick - usage_at) / HZ;
     if (secs < 60)
-        return "<1m";
+        return str(LANG_AGENTS_BELOW_MINUTE);
     if (secs >= 86400)
-        snprintf(buf, size, "%dd%dh", secs / 86400, secs % 86400 / 3600);
+        snprintf(buf, size, str(LANG_AGENTS_DAYS_HOURS),
+                 secs / 86400, secs % 86400 / 3600);
     else if (secs >= 3600)
-        snprintf(buf, size, "%dh%dm", secs / 3600, secs % 3600 / 60);
+        snprintf(buf, size, str(LANG_AGENTS_HOURS_MINUTES),
+                 secs / 3600, secs % 3600 / 60);
     else
-        snprintf(buf, size, "%dm", secs / 60);
+        snprintf(buf, size, str(LANG_AGENTS_MINUTES), secs / 60);
     return buf;
 }
 
@@ -1704,8 +1731,10 @@ static int draw_service(struct screen *d, struct viewport *vp,
     text_at(d, x, y, dim ? ink->muted : ink->text, names[i]);
     int name_w = text_w(d, names[i]);
     if (grey)
-        snprintf(right, sizeof right, "%s", s->note[0] ? s->note :
-                 s->state == 'e' ? "Cannot read" : "Not used");
+        strlcpy(right, s->note[0] ? s->note :
+                (const char *)str(s->state == 'e' ? LANG_AGENTS_CANNOT_READ
+                                                 : LANG_AGENTS_NOT_USED),
+                sizeof right);
     else
         snprintf(right, sizeof right, "%s · %s",
                  fmt_tokens(t, sizeof t, s->tokens),
@@ -1722,15 +1751,15 @@ static int draw_service(struct screen *d, struct viewport *vp,
     y += 2;
     /* A service with no 5h limit has one bar, the week's, the row wide */
     if (s->h5_pct < 0 && s->h5_reset < 0)
-        y = draw_limit(d, vp, ink, x, y, w, "Week", s->wk_pct, s->wk_reset,
-                       USE_WEEK, dim);
+        y = draw_limit(d, vp, ink, x, y, w, str(LANG_AGENTS_WEEK),
+                       s->wk_pct, s->wk_reset, USE_WEEK, dim);
     else
     {
         int half = (w - 16) / 2;
-        draw_limit(d, vp, ink, x, y, half, "5h", s->h5_pct, s->h5_reset,
-                   5 * 3600, dim);
-        y = draw_limit(d, vp, ink, x + w - half, y, half, "Week", s->wk_pct,
-                       s->wk_reset, USE_WEEK, dim);
+        draw_limit(d, vp, ink, x, y, half, str(LANG_AGENTS_FIVE_HOURS),
+                   s->h5_pct, s->h5_reset, 5 * 3600, dim);
+        y = draw_limit(d, vp, ink, x + w - half, y, half, str(LANG_AGENTS_WEEK),
+                       s->wk_pct, s->wk_reset, USE_WEEK, dim);
     }
     return y;
 }
@@ -1748,7 +1777,8 @@ static void draw_usage(struct gui_synclist *list)
     const char *t_trouble = trouble(buf, sizeof buf);
     if (!u->have)
     {
-        const char *msg = t_trouble ? t_trouble : "Waiting for usage…";
+        const char *msg = t_trouble ? t_trouble :
+                          (const char *)str(LANG_AGENTS_WAIT_USAGE);
         vp->font = agents_small_font;
         text_at(d, (vp->width - text_w(d, msg)) / 2,
                 (vp->height - font_get(agents_small_font)->height) / 2,
@@ -1778,13 +1808,14 @@ static void draw_usage(struct gui_synclist *list)
         d->set_foreground(ui_theme_rgb565(UI_COLOR_SEPARATOR));
         d->hline(USE_MARGIN, vp->width - USE_MARGIN - 1, y - gap / 2);
         vp->font = name_font;
-        text_at(d, USE_MARGIN, y, stale ? ink.muted : ink.text, "Total");
-        int total_w = text_w(d, "Total");
+        const char *total = str(LANG_AGENTS_TOTAL);
+        text_at(d, USE_MARGIN, y, stale ? ink.muted : ink.text, total);
+        int total_w = text_w(d, total);
         int ry = y + font_get(name_font)->ascent -
                  font_get(agents_small_font)->ascent;
         vp->font = agents_small_font;
         if (stale)
-            text_at(d, USE_MARGIN + total_w + 8, ry, ink.warn, "stale");
+            text_at(d, USE_MARGIN + total_w + 8, ry, ink.warn, str(LANG_AGENTS_STALE));
         snprintf(buf, sizeof buf, "%s · %s", fmt_tokens(t, sizeof t, u->tokens),
                  fmt_usd(c, sizeof c, u->usd_milli));
         text_at(d, vp->width - USE_MARGIN - text_w(d, buf), ry,
@@ -1814,13 +1845,15 @@ static int detail_age(void)
 static const char *fmt_age(char *buf, size_t size, int secs)
 {
     if (secs < 60)
-        return "<1m";
+        return str(LANG_AGENTS_BELOW_MINUTE);
     if (secs < 3600)
-        snprintf(buf, size, "%dm", secs / 60);
+        snprintf(buf, size, str(LANG_AGENTS_MINUTES), secs / 60);
     else if (secs < 86400)
-        snprintf(buf, size, "%dh%02dm", secs / 3600, secs % 3600 / 60);
+        snprintf(buf, size, str(LANG_AGENTS_HOURS_MINUTES_AGE),
+                 secs / 3600, secs % 3600 / 60);
     else
-        snprintf(buf, size, "%dd%dh", secs / 86400, secs % 86400 / 3600);
+        snprintf(buf, size, str(LANG_AGENTS_DAYS_HOURS),
+                 secs / 86400, secs % 86400 / 3600);
     return buf;
 }
 
@@ -2020,15 +2053,15 @@ static void t3_layout(struct detail_layout *body, int width)
     for (int i = HR_DETAIL_STEPS - 1; i >= 0; i--)
     {
         const char *step = body->steps[i], *text = step;
-        const char *speaker = !strncmp(step, "You: ", 5) ? "You" :
-                              !strncmp(step, "Assistant: ", 11) ? "Assistant" : NULL;
-        if (speaker)
-            text += strlen(speaker) + 2;
+        bool you = !strncmp(step, "You: ", 5);
+        bool assistant = !strncmp(step, "Assistant: ", 11);
+        text += you ? 5 : assistant ? 11 : 0;
         size_t n = MIN(strlen(text), (size_t)40);
-        if (!*text || (speaker && speaker[0] == 'A' && !strncmp(body->wire, text, n)))
+        if (!*text || (assistant && !strncmp(body->wire, text, n)))
             continue;
-        if (speaker)
-            t3_wrap(body, speaker, T3_SPEAKER, width);
+        if (you || assistant)
+            t3_wrap(body, str(you ? LANG_AGENTS_YOU : LANG_AGENTS_ASSISTANT),
+                    T3_SPEAKER, width);
         t3_wrap(body, text, T3_MESSAGE, width);
     }
 }
@@ -2095,7 +2128,7 @@ static void draw_t3_body(struct screen *d, struct viewport *vp, int top,
     }
     if (detail_new)
     {
-        const char *note = "↑ New";
+        const char *note = str(LANG_AGENTS_NEW);
         pane.font = agents_small_font;
         int w = text_w(d, note) + 12, h = font_get(agents_small_font)->height + 4;
         d->set_foreground(ui_theme_rgb565(UI_COLOR_MODAL_BG));
@@ -2110,8 +2143,8 @@ static void detail_keybar(struct screen *d, struct viewport *vp)
 {
     int y = vp->height - KEYBAR;
     const char *key = agents_fruit_nav() ?
-        "Wheel Scroll · SEL Actions · Hold SEL Voice" :
-        "SEL Actions · ‹ › Page · Hold PLAY Voice";
+        str(LANG_AGENTS_DETAIL_WHEEL) :
+        str(LANG_AGENTS_DETAIL_PAGE);
     unsigned tint = ui_theme_rgb565(UI_COLOR_LIST_TINT);
     d->set_foreground(tint);
     d->fillrect(0, y, vp->width, KEYBAR);
@@ -2139,30 +2172,47 @@ static int draw_t3_header(struct screen *d, struct viewport *vp,
     int font = vp->font, y = 6;
 
     const char *title = have && det->task[0] ? det->task :
-                        detail_agent.name[0] ? detail_agent.name : "Thread";
+                        detail_agent.name[0] ? detail_agent.name :
+                        (const char *)str(LANG_AGENTS_THREAD);
     vp->font = agents_title_font;
     text_at(d, T3_MARGIN, y, ink->text,
             fit_in(buf, sizeof buf, title, width, agents_title_font));
     y += font_get(agents_title_font)->height + 3;
 
-    /* "Running · gpt-5.5", as the daemon words it, else the state alone */
-    static const char *const words[] = { "Running", "Waiting", "Failed",
-                                         "Completed", "Idle" };
-    const char *letters = "wbfdi", *at = strchr(letters, state);
-    const char *word = state && at ? words[at - letters] : "";
+    /* The wire prefixes remain English; the model suffix is host content. */
+    static const struct {
+        char state;
+        const char *wire;
+        int id;
+    } statuses[] = {
+        { 'w', "Running", LANG_AGENTS_RUNNING },
+        { 'b', "Waiting", LANG_AGENTS_WAITING },
+        { 'f', "Failed", LANG_AGENTS_STATUS_FAILED },
+        { 'd', "Completed", LANG_AGENTS_COMPLETED },
+        { 'i', "Idle", LANG_AGENTS_STATUS_IDLE },
+    };
+    const char *word = "";
     const char *rest = "";
     char now[HR_DETAIL_TEXT];
-    if (have && det->now[0])
+    const bool have_word = have && det->now[0];
+    if (have_word)
     {
         hr_copy(now, det->now, sizeof now);
         char *dot = strstr(now, " · ");
         if (dot)
         {
+            rest = det->now + (dot - now);
             *dot = '\0';
-            rest = dot;
         }
         word = now;
     }
+    for (unsigned i = 0; i < ARRAYLEN(statuses); i++)
+        if (have_word ? !strcmp(word, statuses[i].wire)
+                      : state == statuses[i].state)
+        {
+            word = str(statuses[i].id);
+            break;
+        }
     vp->font = agents_small_font;
     int h = font_get(agents_small_font)->height;
     unsigned colour = state == 'b' || state == 'f' ? ink->warn : ink->text;
@@ -2212,15 +2262,17 @@ static void draw_t3_detail(struct screen *d, struct viewport *vp,
     detail_keybar(d, vp);
     if (t_trouble)
         y = draw_t3_band(d, vp, y, color_blend(bg, ink->warn, 48), ink->text,
-                         !model.hello ? "Computer disconnected" : t_trouble);
+                         !model.hello ? (const char *)str(LANG_AGENTS_DISCONNECTED)
+                                      : t_trouble);
     else if (hr_model_question_for(&model, detail_pane) || (have && det->input[0]))
         y = draw_t3_band(d, vp, y, color_blend(bg, ink->warn, 64), ink->text,
-                         agents_fruit_nav() ? "Needs your answer · SEL for Actions" :
-                         "Needs your answer · Hold SEL to answer");
+                         agents_fruit_nav() ? str(LANG_AGENTS_ANSWER_ACTIONS) :
+                         str(LANG_AGENTS_HOLD_ANSWER));
     if (!have || (!det->say[0] && !det->step[0][0] && !det->step[1][0] &&
                   !det->step[2][0] && !detail_layout.used))
     {
-        const char *msg = have ? "Nothing in the thread yet" : "Loading the thread…";
+        const char *msg = str(have ? LANG_AGENTS_THREAD_EMPTY
+                                   : LANG_AGENTS_THREAD_LOADING);
         int font = vp->font;
         vp->font = agents_small_font;
         text_at(d, (vp->width - text_w(d, msg)) / 2,
@@ -2296,7 +2348,8 @@ static void draw_detail(struct gui_synclist *list)
     {
         task_text[0] = '\0';
         const char *msg = t_trouble ? t_trouble :
-                          have ? "Nothing in the pane" : "Waiting for the pane…";
+                          (const char *)str(have ? LANG_AGENTS_PANE_EMPTY
+                                                 : LANG_AGENTS_PANE_WAIT);
         text_at(d, (vp->width - text_w(d, msg)) / 2,
                 y + (vp->height - y - USE_LINE) / 2, ink.muted, msg);
         d->set_viewport(previous);
@@ -2331,9 +2384,11 @@ static void draw_detail(struct gui_synclist *list)
     {
         unsigned colour = ink.text;
         const char *now = det->now;
-        if (!strcmp(now, "done") || !strcmp(now, "idle"))
+        bool done = !strcmp(now, "done");
+        if (done || !strcmp(now, "idle"))
         {
-            snprintf(line, sizeof line, "%s%s%s", now,
+            snprintf(line, sizeof line, "%s%s%s",
+                     str(done ? LANG_AGENTS_DONE : LANG_AGENTS_IDLE),
                      secs >= 0 ? " · " : "",
                      secs >= 0 ? fmt_age(age, sizeof age, secs) : "");
             now = line;
@@ -2400,15 +2455,21 @@ static void modal_label(struct screen *d, int x, int y, int width,
     text_at(d, x, y, colour, fit(line, sizeof line, text, width));
 }
 
-static void modal_footer(struct screen *d, const struct viewport *vp,
+static void modal_footer(struct screen *d, struct viewport *vp,
                          const char *text)
 {
     int y = vp->height - KEYBAR;
     unsigned bg = ui_theme_rgb565(UI_COLOR_MODAL_BG);
     d->set_foreground(ui_theme_rgb565(UI_COLOR_MODAL_BORDER));
     d->hline(1, vp->width - 2, y);
-    modal_label(d, Q_MARGIN, y + 2, vp->width - 2 * Q_MARGIN,
-                color_fit_contrast(ui_theme_rgb565(UI_COLOR_MUTED), bg, 450), text);
+    int font = vp->font;
+    vp->font = agents_small_font;
+    char line[160];
+    text_at(d, Q_MARGIN, y + (KEYBAR - font_get(vp->font)->height) / 2,
+            color_fit_contrast(ui_theme_rgb565(UI_COLOR_MUTED), bg, 450),
+            fit_in(line, sizeof line, text, vp->width - 2 * Q_MARGIN,
+                   vp->font));
+    vp->font = font;
 }
 
 static void modal_button(struct screen *d, int x, int y, int w, int h,
@@ -2441,7 +2502,7 @@ static void draw_actions_body(struct screen *d, struct viewport *vp, int sel)
     unsigned muted = color_fit_contrast(ui_theme_rgb565(UI_COLOR_MUTED), bg, 450);
     unsigned edge = ui_theme_rgb565(UI_COLOR_MODAL_BORDER);
     int h = font_get(vp->font)->height;
-    text_at(d, Q_MARGIN, 4, fg, "Actions");
+    text_at(d, Q_MARGIN, 4, fg, str(LANG_AGENTS_ACTIONS));
     char state[48], age[16];
     snprintf(state, sizeof state, "%s%s%s", status_word(agent_state(&detail_agent)),
              detail_age() >= 0 ? " · " : "",
@@ -2477,7 +2538,7 @@ static void draw_actions_body(struct screen *d, struct viewport *vp, int sel)
         bool confirm = action && confirm_action_required(&model.actions[r->index]);
         if (preset)
         {
-            snprintf(buf, sizeof buf, "↳ %s", label);
+            snprintf(buf, sizeof buf, "› %s", label);
             label = buf;
             if (!i || rows[i - 1].kind != ROW_ACTION ||
                 !preset_action(&model.actions[rows[i - 1].index]))
@@ -2493,11 +2554,13 @@ static void draw_actions_body(struct screen *d, struct viewport *vp, int sel)
             draw_mic(d, x, y + 3, ink);
             x += 16;
         }
-        modal_label(d, x, ty, vp->width - x - Q_MARGIN - (confirm ? 62 : 0),
+        const char *tag = str(LANG_AGENTS_CONFIRM_TAG);
+        int tag_w = confirm ? text_w(d, tag) : 0;
+        modal_label(d, x, ty, vp->width - x - Q_MARGIN - (tag_w ? tag_w + 8 : 0),
                     ink, label);
         if (confirm)
-            text_at(d, vp->width - Q_MARGIN - text_w(d, "confirm"), ty,
-                    selected && agents_fruit_nav() ? ink : muted, "confirm");
+            text_at(d, vp->width - Q_MARGIN - tag_w, ty,
+                    selected && agents_fruit_nav() ? ink : muted, tag);
     }
     if (nrows > shown)
     {
@@ -2548,12 +2611,14 @@ static void draw_overlay_body(struct screen *d, struct viewport *vp, int sel)
         vp->font = body_font;
         modal_label(d, Q_MARGIN, 36, width, muted, subtitle);
         int bw = (width - 8) / 2;
-        modal_button(d, Q_MARGIN, 63, bw, 35, "Cancel", accent, !confirm_selected);
+        modal_button(d, Q_MARGIN, 63, bw, 35, str(LANG_DIAG_CANCEL),
+                     accent, !confirm_selected);
         modal_button(d, Q_MARGIN + bw + 8, 63, bw, 35,
-                     !strcmp(confirm_action.id, "interrupt") ?
-                     "Interrupt" : "Confirm", danger, confirm_selected);
-        modal_footer(d, vp, fruit ? "Wheel Select · SEL Confirm · MENU Cancel" :
-                                   "◀/▶ Select · SEL Confirm · MENU Cancel");
+                     str(!strcmp(confirm_action.id, "interrupt")
+                         ? LANG_AGENTS_INTERRUPT : LANG_AGENTS_CONFIRM),
+                     danger, confirm_selected);
+        modal_footer(d, vp, fruit ? str(LANG_AGENTS_CONFIRM_WHEEL) :
+                                   str(LANG_AGENTS_CONFIRM_ARROWS));
         return;
     }
 
@@ -2572,7 +2637,7 @@ static void draw_overlay_body(struct screen *d, struct viewport *vp, int sel)
                        det->input + hr_utf8_offset(det->input, det->cursor), fg, muted);
             d->set_viewport(vp);
         }
-        modal_footer(d, vp, "SELECT Send · MENU Cancel");
+        modal_footer(d, vp, str(LANG_AGENTS_SEND_CANCEL));
         return;
     }
 
@@ -2629,16 +2694,21 @@ static void draw_overlay_body(struct screen *d, struct viewport *vp, int sel)
     if (quick_choice(q, false) && quick_choice(q, true))
     {
         int bw = (width - 8) / 2;
-        modal_button(d, Q_MARGIN, by, bw, 36, fruit ? "Allow" : "◀ Allow",
+        char allow[48], deny[48];
+        snprintf(allow, sizeof allow, "%s%s", fruit ? "" : "‹ ",
+                 str(LANG_AGENTS_ALLOW));
+        snprintf(deny, sizeof deny, "%s%s", str(LANG_AGENTS_DENY),
+                 fruit ? "" : " ›");
+        modal_button(d, Q_MARGIN, by, bw, 36, allow,
                      color_fit_contrast(DOT_GREEN, bg, 450), fruit && alert_choice == 0);
-        modal_button(d, Q_MARGIN + bw + 8, by, bw, 36, fruit ? "Deny" : "Deny ▶",
+        modal_button(d, Q_MARGIN + bw + 8, by, bw, 36, deny,
                      danger, fruit && alert_choice == 1);
     }
     if (fruit)
-        modal_button(d, Q_MARGIN, by + 41, width, 25, "All options… ›",
+        modal_button(d, Q_MARGIN, by + 41, width, 25, str(LANG_AGENTS_ALL_OPTIONS),
                      accent, alert_choice == 2);
-    modal_footer(d, vp, fruit ? "Wheel Select · SEL Choose · MENU Later" :
-                               "SELECT All options · MENU Later");
+    modal_footer(d, vp, fruit ? str(LANG_AGENTS_ALERT_WHEEL) :
+                               str(LANG_AGENTS_ALERT_ALL));
 }
 
 static void draw_question_overlay(struct gui_synclist *list, int motion)
@@ -2784,35 +2854,36 @@ static void draw_talk(struct gui_synclist *list)
     struct screen *d = &screens[SCREEN_MAIN];
     struct viewport band = *list->parent[SCREEN_MAIN];
     struct viewport *vp = &band;
-    vp->font = agents_body_font;
+    vp->font = agents_small_font;
     char secs[12] = "";
     const char *text = talk_note;
     unsigned bg = ui_theme_rgb565(UI_COLOR_MODAL_BG);
     unsigned muted = color_fit_contrast(ui_theme_rgb565(UI_COLOR_MUTED), bg, 450);
     unsigned colour = ui_theme_rgb565(UI_COLOR_MODAL_FG), mic = muted;
     unsigned err = color_fit_contrast(DOT_CORAL, bg, 450);
-    char listening[32];
+    char listening[64];
     /* Not held, a recording is shown only while V says one runs */
     bool recording = talk_held ? !talk_failed && model.voice != 'i' :
                      !talk_req[0] && (!talk_note[0] ||
                                       TIME_AFTER(current_tick, talk_until));
     if (recording)
     {
-        text = "Talking…";
+        text = str(LANG_AGENTS_TALKING);
         mic = err;
-        snprintf(secs, sizeof secs, "%lds", (current_tick - talk_since) / HZ);
+        snprintf(secs, sizeof secs, str(LANG_AGENTS_SECONDS),
+                 (current_tick - talk_since) / HZ);
         if (talk_toggle)
         {
-            snprintf(listening, sizeof listening, "Listening… %s", secs);
+            snprintf(listening, sizeof listening, str(LANG_AGENTS_LISTENING), secs);
             text = listening;
             secs[0] = '\0';
         }
     }
     else if (talk_held && !talk_failed)
-        text = "Stopped on the computer";
+        text = str(LANG_AGENTS_STOPPED_COMPUTER);
     else if (!talk_held && talk_req[0] && !(talk_t3 && talk_failed))
     {
-        text = "Sending…";
+        text = str(LANG_AGENTS_SENDING);
         colour = muted;
     }
     else if (talk_failed)
@@ -2832,11 +2903,13 @@ static void draw_talk(struct gui_synclist *list)
         d->fillrect(0, y + 1, 3, TALK_BAND - 1);
     }
     draw_mic(d, 8, y + (TALK_BAND - 17) / 2, mic);
-    const char *controls = recording && talk_toggle ? "SEL Send · MENU Cancel" : secs;
+    const char *controls = recording && talk_toggle ?
+                           (const char *)str(LANG_AGENTS_SEND_CANCEL) : secs;
     int sw = controls[0] ? text_w(d, controls) : 0;
     char fitted[86];
     text_at(d, 28, y + (TALK_BAND - h) / 2, colour,
-            fit(fitted, sizeof fitted, text, vp->width - 28 - sw - 16));
+            fit_in(fitted, sizeof fitted, text, vp->width - 28 - sw - 16,
+                   vp->font));
     if (controls[0])
         text_at(d, vp->width - 8 - sw, y + (TALK_BAND - h) / 2, muted, controls);
     d->set_drawmode(DRMODE_SOLID);
@@ -2999,7 +3072,7 @@ static void send_key(const char *key)
         return;
     if (podlink_state() != PODLINK_CONNECTED || !model.hello)
     {
-        talk_result("No link to the computer", true);
+        talk_result(str(LANG_AGENTS_NO_LINK), true);
         return;
     }
     hr_keys_add(&key_runs, key);
@@ -3126,7 +3199,8 @@ static bool take_talk_result(void)
             talk_held = talk_toggle = talk_select = false;
             agents_shortcut_talking(false);
             talk_result(!strcmp(model.result_text, "Voice cannot reach T3") ?
-                        "Voice unavailable" : model.result_text, true);
+                        (const char *)str(LANG_AGENTS_VOICE_UNAVAILABLE) :
+                        model.result_text, true);
         }
         return true;
     }
@@ -3290,7 +3364,7 @@ static void open_question(struct gui_synclist *list,
     snprintf(question_tab, sizeof question_tab, "%s",
              q->tab[0] ? q->tab : q->workspace);
     snprintf(question_line, sizeof question_line, "%s",
-             q->nlines ? q->lines[0] : "Question");
+             q->nlines ? q->lines[0] : (const char *)str(LANG_AGENTS_QUESTION));
     if (view == VIEW_SPACES || view == VIEW_AGENTS)
         focus_want[0] = '\0';
     if (!strncmp(q->id, "t3q", 3) && !(quick_choice(q, false) && quick_choice(q, true)))
@@ -3578,7 +3652,7 @@ static void run_action(struct gui_synclist *list, int choice, bool confirmed)
                        strcmp(a->label, confirm_action.label)))
     {
         close_actions(list);
-        talk_result("Request expired", true);
+        talk_result(str(LANG_AGENTS_REQUEST_EXPIRED), true);
         return;
     }
     if (confirm_action_required(a) && !confirmed)
@@ -3788,7 +3862,7 @@ static bool poll_link(void)
         reset_focus();
         /* The computer stops recording when the link goes */
         if (talk_held || talk_req[0])
-            talk_result("Computer disconnected", true);
+            talk_result(str(LANG_AGENTS_DISCONNECTED), true);
         talk_held = talk_toggle = talk_select = false;
         agents_background_disconnected();
         agents_shortcut_talking(false);
@@ -3910,7 +3984,7 @@ static void take_result(struct gui_synclist *list)
     {
         pending_req[0] = '\0';
         pending_answer = question_closing = false;
-        talk_result("No reply from computer", true);
+        talk_result(str(LANG_AGENTS_NO_REPLY), true);
         show_same(list);
     }
     if (!model.result_new)
@@ -3980,7 +4054,7 @@ static void advance_question(struct gui_synclist *list)
         bool handled_elsewhere = !question_resolving && model.hello;
         leave_question(list);
         if (handled_elsewhere)
-            talk_result("Handled on computer", false);
+            talk_result(str(LANG_AGENTS_HANDLED_COMPUTER), false);
     }
 }
 
@@ -4288,7 +4362,7 @@ static int agents_run(void)
     if (!podlink_open_agents(background_link))
     {
         agents_foreground = false;
-        splash(HZ * 3, "Unplug USB, then open Agents");
+        splash(HZ * 3, str(LANG_AGENTS_UNPLUG_USB));
         return AGENTS_EXIT_OTHER;
     }
     bool preloaded = cache_valid && !agents_visited && model.hello &&
@@ -4481,7 +4555,7 @@ static int agents_run(void)
                      TIME_AFTER(current_tick, actions_until))
             {
                 model.actions_target[0] = '\0';
-                talk_result("Actions unavailable", true);
+                talk_result(str(LANG_AGENTS_ACTIONS_UNAVAILABLE), true);
             }
         }
         else if ((view == VIEW_ACTIONS || view == VIEW_CONFIRM) &&
@@ -4491,7 +4565,7 @@ static int agents_run(void)
         {
             action_req[0] = '\0';
             talk_discarded = false;
-            talk_result("No reply from computer", true);
+            talk_result(str(LANG_AGENTS_NO_REPLY), true);
         }
         signal_usage_view(view == VIEW_USAGE ? 1 : view == VIEW_DETAIL ? 2 : 0, false);
         /* Status rows count seconds, so they redraw once a second */
@@ -4555,12 +4629,12 @@ static int agents_run(void)
         if (talk_req[0] && TIME_AFTER(current_tick, talk_until))
         {
             talk_req[0] = '\0';
-            talk_result("No reply from computer", true);
+            talk_result(str(LANG_AGENTS_NO_REPLY), true);
         }
         if (focus_req[0] && TIME_AFTER(current_tick, focus_until))
         {
             focus_req[0] = '\0';
-            talk_result("No reply from computer", true);
+            talk_result(str(LANG_AGENTS_NO_REPLY), true);
             if (focus_for_detail)
                 key_runs.nruns = 0;
         }

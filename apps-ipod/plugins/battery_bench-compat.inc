@@ -2,10 +2,10 @@
 enum plugin_status plugin_start(const void *parameter)
 {
     (void)parameter;
-    MENUITEM_STRINGLIST(start, "Battery Benchmark", NULL,
-                        "Start logging", "Quit");
-    MENUITEM_STRINGLIST(stop, "Battery Benchmark", NULL,
-                        "Stop logging", "Quit");
+    MENUITEM_STRINGLIST(start, ID2P(LANG_APP_BATTERY_BENCH), NULL,
+                        ID2P(LANG_ROCK_LOG_START), ID2P(LANG_MENU_QUIT));
+    MENUITEM_STRINGLIST(stop, ID2P(LANG_APP_BATTERY_BENCH), NULL,
+                        ID2P(LANG_ROCK_LOG_STOP), ID2P(LANG_MENU_QUIT));
 
     bool running = rb->rock_battery_bench_running();
     int selection = 0;
@@ -17,7 +17,7 @@ enum plugin_status plugin_start(const void *parameter)
 
     bool ok = running ? rb->rock_battery_bench_stop() :
                         rb->rock_battery_bench_start();
-    rb->splash(HZ, ok ? "Battery log: /battery_bench.txt" :
-                        "Could not write battery log");
+    rb->splash(HZ, ok ? rb->str(LANG_ROCK_BATTERY_LOG) :
+                        rb->str(LANG_ROCK_BATTERY_LOG_ERROR));
     return ok ? PLUGIN_OK : PLUGIN_ERROR;
 }

@@ -220,19 +220,19 @@ static void display_dir_stats_vp(struct dir_stats *stats, struct viewport *vp,
     unsigned long display_size = human_size(stats->byte_count, &lang_size_unit);
     struct viewport *last_vp = display->set_viewport(vp);
     display->clear_viewport();
-    display->putsf(0, 0, "Files: %d (%lu %s)", stats->file_count,
+    display->putsf(0, 0, str(LANG_DIR_STATS_FILES), stats->file_count,
                    display_size, str(lang_size_unit));
-    display->putsf(0, 1, "Audio: %d", stats->audio_file_count);
+    display->putsf(0, 1, str(LANG_DIR_STATS_AUDIO), stats->audio_file_count);
     if (stats->count_all)
     {
-        display->putsf(0, 2, "Playlists: %d", stats->m3u_file_count);
-        display->putsf(0, 3, "Images: %d", stats->img_file_count);
-        display->putsf(0, 4, "Videos: %d", stats->vid_file_count);
-        display->putsf(0, 5, "Directories: %d", stats->dir_count);
-        display->putsf(0, 6, "Max files in Dir: %d", stats->max_files_in_dir);
+        display->putsf(0, 2, str(LANG_DIR_STATS_PLAYLISTS), stats->m3u_file_count);
+        display->putsf(0, 3, str(LANG_DIR_STATS_IMAGES), stats->img_file_count);
+        display->putsf(0, 4, str(LANG_DIR_STATS_VIDEOS), stats->vid_file_count);
+        display->putsf(0, 5, str(LANG_DIR_STATS_DIRS), stats->dir_count);
+        display->putsf(0, 6, str(LANG_DIR_STATS_MAX_FILES), stats->max_files_in_dir);
     }
     else
-        display->putsf(0, 2, "Directories: %d", stats->dir_count);
+        display->putsf(0, 2, str(LANG_DIR_STATS_DIRS), stats->dir_count);
 
     display->update_viewport();
     display->set_viewport(last_vp);
@@ -260,7 +260,7 @@ bool collect_dir_stats(struct dir_stats *stats, bool (*id3_cb)(const char*))
     DIR* dir =  opendir(stats->dirname);
     if (!dir)
     {
-        splashf(HZ * 3, "Could not open %s", stats->dirname);
+        splashf(HZ * 3, str(LANG_DIR_STATS_OPEN_FAILED), stats->dirname);
         return false;
     }
     else if (!stats->dirname[1]) /* root dir */

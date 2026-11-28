@@ -95,7 +95,7 @@ def view_text(source):
     view_text(title_and_text[0], title_and_text[1]);
     return PLUGIN_OK;''', r'''    (void)parameter;
     char path[MAX_PATH];
-    if (rb->pick_file(path, sizeof(path), "/", "Select a text file",
+    if (rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_PICK_TEXT_FILE),
                       ".txt", 0, false) <= 0)
         return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 
@@ -104,7 +104,7 @@ def view_text(source):
     int fd = rb->open(path, O_RDONLY);
     if (fd < 0)
     {
-        rb->splash(2 * HZ, "Cannot open text file");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_OPEN_DOC_ERROR));
         return PLUGIN_ERROR;
     }
     off_t length = rb->ffilesize(fd);
@@ -113,13 +113,13 @@ def view_text(source):
                    rb->read(fd, text, length) == length;
     if (rb->close(fd) < 0 || !read_ok)
     {
-        rb->splash(2 * HZ, "Unreadable text or file exceeds 32 KiB");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_TEXT_LIMIT_32K));
         return PLUGIN_ERROR;
     }
     text[length] = '\0';
     if (rb->strlen(text) != (size_t)length)
     {
-        rb->splash(2 * HZ, "File contains binary data");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_TEXT_BINARY));
         return PLUGIN_ERROR;
     }
     if (length >= 3 && !rb->memcmp(text, "\xef\xbb\xbf", 3))
@@ -192,7 +192,7 @@ def calendar(source):
 {
     if (memos_in_memory >= MAX_MEMOS_IN_A_MONTH)
     {
-        rb->splash(HZ, "Too many events");
+        rb->splash(HZ, rb->str(LANG_ROCK_CALENDAR_TOO_MANY));
         return;
     }''')
     source = replace(source, '    while (!exit)\n    {\n        switch (rb->do_menu',
@@ -270,7 +270,7 @@ def shopper(source):
 
 invalid:
     rb->close(fd);
-    rb->splash(HZ * 2, "Shopping list cannot be read");
+    rb->splash(HZ * 2, rb->str(LANG_ROCK_SHOPPER_READ_ERROR));
     return PLUGIN_ERROR;''')
     source = replace(source, 'static bool toggle(int selected_item)\n{',
                      '''static bool toggle(int selected_item)
@@ -281,7 +281,7 @@ invalid:
     end = source.index('    /* now dump it in the list */', start)
     source = source[:start] + '''    if (!parameter)
     {
-        rb->splash(HZ, "Open a .shopper file in Files");
+        rb->splash(HZ, rb->str(LANG_ROCK_SHOPPER_PICK));
         return PLUGIN_OK;
     }
     if (rb->strlcpy(filename, parameter, sizeof(filename)) >= sizeof(filename) ||
@@ -352,7 +352,7 @@ static bool write_failed;
                              setting->filename_setting->prefix,
                              setting->filename_setting->suffix);''')
     text = replace(text, '''    fd = rb->open(FILENAME, O_CREAT|O_TRUNC|O_WRONLY, 0666);''',
-                   '''    const char *lines[] = {"Write settings reference?", FILENAME};
+                   '''    const char *lines[] = {rb->str(LANG_ROCK_SETTINGS_REF_WRITE_ASK), FILENAME};
     const struct text_message message = { lines, ARRAYLEN(lines) };
     enum yesno_res answer = rb->gui_syncyesno_run(&message, NULL, NULL);
     if (answer != YESNO_YES)
@@ -379,10 +379,10 @@ static bool write_failed;
     if (write_failed)
     {
         rb->remove(TEMP_FILE);
-        rb->splash(HZ, "Could not write settings reference");
+        rb->splash(HZ, rb->str(LANG_ROCK_SETTINGS_REF_WRITE_ERROR));
         return PLUGIN_ERROR;
     }
-    rb->splash(HZ, "Settings reference saved");''')
+    rb->splash(HZ, rb->str(LANG_ROCK_SETTINGS_REF_WRITTEN));''')
     return text
 
 
@@ -409,7 +409,7 @@ def darts(source):
     int fd = rb->open(temp, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0)
     {
-        rb->splash(HZ, "Could not save game");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
         return;
     }
 
@@ -419,7 +419,7 @@ def darts(source):
         rb->rename(temp, RESUME_FILE) < 0)
     {
         rb->remove(temp);
-        rb->splash(HZ, "Could not save game");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
     }""")
     source = replace(source, '        loaded = true;',
                      '''        const unsigned char *turn = (const unsigned char *)&settings.turn;
@@ -524,7 +524,9 @@ def vu_meter(source):
     bool menu_quit = false;''', '''    int selection = 0;
     bool menu_quit = false;''')
     source = replace(source, '''"Minimeters","Decay Speed","Playback Control",
-                        "Quit");''', '''"Minimeters","Decay Speed","Quit");''')
+                        "Quit");''',
+                     '''ID2P(LANG_ROCK_VU_MINIMETERS), ID2P(LANG_ROCK_VU_DECAY),
+                        ID2P(LANG_MENU_QUIT));''')
     source = replace(source, '''    FOR_NB_SCREENS(i)
         rb->viewportmanager_theme_enable(i, true, NULL);
     while (!menu_quit) {''',
@@ -580,23 +582,28 @@ def vu_meter(source):
         x = half_width - (x/2); /* centered */
     }
     rb->lcd_putsxy(x, 0, title);
-}''', '''static void draw_title(int status)
+}''', '''static int draw_title(int status)
 {
-    char title[32];
-    int width;
+    char rate_text[64];
+    const char *title;
+    int width, height;
 
     if (!(status & AUDIO_STATUS_PLAY))
-        rb->snprintf(title, sizeof(title), "Playback stopped");
+        title = rb->str(LANG_ROCK_VU_STOPPED);
     else if (status & AUDIO_STATUS_PAUSE)
-        rb->snprintf(title, sizeof(title), "Playback paused");
+        title = rb->str(LANG_ROCK_VU_PAUSED);
     else
     {
         unsigned rate = rb->mixer_get_frequency();
-        rb->snprintf(title, sizeof(title), "Playback %u.%u kHz",
+        rb->snprintf(rate_text, sizeof(rate_text), rb->str(LANG_ROCK_VU_RATE),
                      rate / 1000, (rate % 1000) / 100);
+        title = rate_text;
     }
-    rb->font_getstringsize(title, &width, NULL, FONT_SYSFIXED);
+    rb->font_getstringsize(title, &width, &height, FONT_UI);
+    rb->lcd_setfont(FONT_UI);
     rb->lcd_putsxy(half_width - width / 2, 0, title);
+    rb->lcd_setfont(FONT_SYSFIXED);
+    return height;
 }''')
     source = replace(source, '''    load_settings();
     rb->lcd_setfont(FONT_SYSFIXED);''', '''    load_settings();
@@ -614,7 +621,7 @@ def vu_meter(source):
 #endif
             rb->mixer_channel_calculate_peaks(PCM_MIXER_CHAN_PLAYBACK,
                                               &peaks);''', '''        int status = rb->audio_status();
-        draw_title(status);
+        int title_height = draw_title(status);
 
         if ((status & (AUDIO_STATUS_PLAY | AUDIO_STATUS_PAUSE)) == AUDIO_STATUS_PLAY)
             rb->mixer_channel_calculate_peaks(PCM_MIXER_CHAN_PLAYBACK, &peaks);
@@ -624,8 +631,38 @@ def vu_meter(source):
             last_left_needle_top_x = last_num_left_leds = last_num_right_leds = 0;
             last_right_needle_top_x = half_width;
         }''')
+    source = replace(source, 'static void draw_analog_meter(uint32_t left_peak, uint32_t right_peak)',
+                     '''static void draw_analog_meter(uint32_t left_peak, uint32_t right_peak,
+                              int title_height)''')
+    source = replace(source, 'draw_analog_meter(peaks.left, peaks.right);',
+                     'draw_analog_meter(peaks.left, peaks.right, title_height);')
+    source = replace(source, '#define NEEDLE_TOP SYSFONT_HEIGHT*3+1\n', '')
+    source = replace(source, '    int nh = LCD_HEIGHT - NEEDLE_TOP;',
+                     '''    int font_height;
+    rb->font_getstringsize("0", NULL, &font_height, FONT_UI);
+    int nh = LCD_HEIGHT - (2 * font_height + SYSFONT_HEIGHT + 3);''')
+    source = replace(source, '''    rb->lcd_putsxy(quarter_width-12, SYSFONT_HEIGHT+4, "Left");
+    rb->lcd_putsxy(half_width+quarter_width-12, SYSFONT_HEIGHT+4, "Right");
+
+    /* Line above/below  the Left/Right text */
+    rb->lcd_hline(0,LCD_WIDTH-1,SYSFONT_HEIGHT+1);
+    rb->lcd_hline(0,LCD_WIDTH-1,SYSFONT_HEIGHT*2+5);''',
+                     '''    const char *left = rb->str(LANG_LEFT);
+    const char *right = rb->str(LANG_RIGHT);
+    int left_width, right_width;
+    rb->font_getstringsize(left, &left_width, NULL, FONT_UI);
+    rb->font_getstringsize(right, &right_width, NULL, FONT_UI);
+    rb->lcd_setfont(FONT_UI);
+    rb->lcd_putsxy(quarter_width - left_width / 2, title_height + 4, left);
+    rb->lcd_putsxy(half_width + quarter_width - right_width / 2,
+                  title_height + 4, right);
+    rb->lcd_setfont(FONT_SYSFIXED);
+    rb->lcd_hline(0, LCD_WIDTH-1, title_height + 1);
+    rb->lcd_hline(0, LCD_WIDTH-1, title_height * 2 + 5);''')
     source = replace(source, '                rb->lcd_puts(0, 2, LABEL_VOLUME ": Volume");',
-                     '                rb->lcd_puts(0, 2, "Playback levels (read only)");')
+                     '''                rb->lcd_setfont(FONT_UI);
+                rb->lcd_putsxy(0, 2 * SYSFONT_HEIGHT, rb->str(LANG_ROCK_VU_READ_ONLY));
+                rb->lcd_setfont(FONT_SYSFIXED);''')
     return replace(source, '''                if(vu_meter_menu())
                     return PLUGIN_OK;
                 break;

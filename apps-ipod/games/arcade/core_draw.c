@@ -118,7 +118,8 @@ static uint32_t le32(const uint8_t *p)
 
 static int damaged(struct vm *vm, const char *what)
 {
-    return vm_fail(vm, "this game file is damaged: ", what, "");
+    return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                        "this game file is damaged: ", what);
 }
 
 /* Palette n's colours and how many, or NULL */

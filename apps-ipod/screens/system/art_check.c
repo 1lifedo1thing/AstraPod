@@ -4,7 +4,7 @@
  * Check a File's Art: pick a file, have the art cache make its art again, and
  * read how it found each picture. The work and the report are the art
  * cache's (art_cache_check()); this picks the file, waits and shows the
- * report. The report is English whatever the language, as the logs are.
+ * report.
  ****************************************************************************/
 
 #include <stdbool.h>

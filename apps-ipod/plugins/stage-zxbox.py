@@ -75,7 +75,7 @@ elif src.name == "spmain.c":
     cut("#define GLOBALCFG", "#define SHOW_OFFS",
         """static bool zxbox_menu(void)
 {
-    MENUITEM_STRINGLIST(menu, "ZXBox", NULL, "Resume", "Quit");
+    MENUITEM_STRINGLIST(menu, ID2P(LANG_APP_ZXBOX), NULL, ID2P(LANG_FRUIT_RESUME), ID2P(LANG_MENU_QUIT));
     int selected = 0;
     rb->rock_stream_pause(true);
     int result = rb->do_menu(&menu, &selected, NULL, false);
@@ -101,7 +101,7 @@ bool start_spectemu(const void *parameter)
     spti_init();
     if (!zx_load_sna(parameter))
     {
-        rb->splash(2 * HZ, "Unsupported or incomplete 48K SNA");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_ZX_BAD_SNA));
         return false;
     }
     init_spect_scr();
@@ -116,7 +116,7 @@ elif src.name == "zxbox.c":
     replace("    if (!parameter)\n        return PLUGIN_ERROR;", """    char path[MAX_PATH];
     if (!parameter)
     {
-        if (rb->pick_file(path, sizeof(path), "/", "Choose 48K SNA snapshot",
+        if (rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_ZX_PICK_SNA),
                           ".sna", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         parameter = path;

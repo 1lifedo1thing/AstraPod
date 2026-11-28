@@ -833,8 +833,9 @@ static void present_photo(const fb_data *pixels, bool paused,
         draw_photo_control(control);
     else if (caption && subtitle_font >= 0)
     {
-        char text[48];
-        snprintf(text, sizeof(text), "%d of %d Photos", position + 1, total);
+        char text[96];
+        snprintf(text, sizeof(text), str(LANG_FRUIT_PHOTO_POSITION),
+                 position + 1, total);
         int width, height;
         font_getstringsize((const unsigned char *)text, &width, &height,
                            subtitle_font);

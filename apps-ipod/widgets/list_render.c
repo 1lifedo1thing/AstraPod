@@ -1140,7 +1140,7 @@ static const char *row_icon(enum themable_icons icon, enum list_row_kind kind,
     if (activity == ACTIVITY_SYSTEMSCREEN)
     {
         if (!strcmp(label, "PodLink")) return "@";
-        if (!strcmp(label, "Agents")) return "^";
+        if (equals_lang(label, LANG_AGENTS)) return "^";
     }
     if (kind == LIST_ROW_COMMAND)
     {

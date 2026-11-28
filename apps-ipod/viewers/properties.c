@@ -141,7 +141,7 @@ static const char * get_props(int selected_item, void* data,
     int i = selected_item * 2;
 
     if (i + 1 >= nb_entries)
-        strlcpy(buffer, "ERROR", buffer_len);
+        strlcpy(buffer, str(LANG_FRUIT_GAMES_ERROR), buffer_len);
     else
         snprintf(buffer, buffer_len, "%s: %s",
                  (char *) p2str(props[i]), (char *) props[i + 1]);
@@ -340,14 +340,14 @@ static bool assemble_track_info(const char *filename, struct dir_stats *stats)
 
     if (mul_id3_count == 0)
     {
-        splash(HZ * 2, "No matching files");
+        splash(HZ * 2, ID2P(LANG_PROPS_NO_MATCHES));
         return false;
     }
     else if (mul_id3_count > 1) /* otherwise, the retrieved id3 can be used as-is */
         finalize_id3(&id3);
 
     if (skipped_count > 0)
-        splashf(HZ * 2, "Skipped %d files", skipped_count);
+        splashf(HZ * 2, str(LANG_PROPS_FILES_SKIPPED), skipped_count);
 
     return true;
 }
@@ -366,7 +366,10 @@ static int show_properties(const char *file)
     int ret = file && determine_props_type(file);
     if (!ret)
     {
-        splashf(0, "Could not find: %s", file ?: "(NULL)");
+        if (file)
+            splashf(0, str(LANG_PROPS_PATH_MISSING), file);
+        else
+            splash(0, ID2P(LANG_FILE_NOT_FOUND));
         action_userabort(TIMEOUT_BLOCK);
         return GO_TO_PREVIOUS;
     }
