@@ -4,6 +4,8 @@ Rockbox optimized for iPod classic.
 
 This guide covers the sixth-generation iPod classic (S5L8702, build target `ipod6g`). Confirm your model and back up your music and `.rockbox` before installing.
 
+**Companion software:** [AstraPod-Desktop](https://github.com/gfhdhytghd/AstraPod-Desktop) is the official desktop app for AstraPod. Use it to manage the player's music, request Disk Mode, hand playback over between the computer and the player, and run HerdRemote for the Agents screen.
+
 ## Features
 
 | Feature | What you can do |
