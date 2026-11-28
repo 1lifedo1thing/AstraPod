@@ -30,5 +30,10 @@
 
 // struct lcd_info_rec* lcd_target_get_info(void);
 
+#ifndef BOOTLOADER
+#include <stdbool.h>
+void lcd_set_recording_idle(bool idle);
+#endif
+
 
 #endif /* __LCD_TARGET_H__ */

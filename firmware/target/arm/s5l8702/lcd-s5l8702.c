@@ -132,6 +132,9 @@ int lcd_type; /* also needed in debug-s5l8702.c */
 static struct mutex lcd_mutex;
 static uint16_t lcd_dblbuf[LCD_HEIGHT][LCD_WIDTH] CACHEALIGN_ATTR;
 static bool lcd_ispowered;
+#ifdef HAVE_LCD_TE_QUEUE
+static bool lcd_recording_idle;
+#endif
 
 /* TODO: there is no info about these specific drivers,
    some useful info on similar HW such as ILI9320, ILI9326, ILI9340 and */
@@ -681,6 +684,23 @@ bool lcd_hwscroll_send_until(uint8_t cmd, const uint8_t *data,
     return true;
 }
 
+/* LCD type 1's idle mode leaves GRAM visible at a lower scan rate.
+ * Normal scan couples a tone near 8.7 kHz into the jack microphone. */
+void lcd_set_recording_idle(bool idle)
+{
+    if (!lcd_te_supported())
+        return;
+
+    mutex_lock(&lcd_mutex);
+    if (idle != lcd_recording_idle)
+    {
+        displaylcd_wait_dma();
+        if (!lcd_ispowered || lcd_hwscroll_send(idle ? 0x39 : 0x38, NULL, 0))
+            lcd_recording_idle = idle;
+    }
+    mutex_unlock(&lcd_mutex);
+}
+
 bool lcd_stock_set(unsigned int mask, struct lcd_stock_readback *readback)
 {
     if (mask > LCD_STOCK_ALL || !lcd_te_acquire_bus())
@@ -776,7 +796,7 @@ void lcd_update_rect(int x, int y, int width, int height)
     {
         uint16_t *stage = lcd_dblbuf[0];
 #ifdef HAVE_LCD_TE_QUEUE
-        bool queue = lock && lcd_te_supported();
+        bool queue = lock && lcd_te_supported() && !lcd_recording_idle;
         if (queue)
             stage = displaylcd_stage();
         else
@@ -1128,6 +1148,10 @@ void lcd_awake(void)
                                  // XXX: Do not change modes while data is being sent
     s5l_lcd_set_command_mode();
     lcd_run_seq(lcd_info->seq_awake);
+#ifdef HAVE_LCD_TE_QUEUE
+    if (lcd_recording_idle)
+        lcd_hwscroll_send(0x39, NULL, 0);
+#endif
     lcd_ispowered = true;       // XXX: we have to put the lcd_ispowered before the lcd_update()
 
 #ifdef HAVE_LCD_TE_QUEUE
