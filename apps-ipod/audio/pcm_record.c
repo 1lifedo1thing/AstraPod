@@ -1744,6 +1744,7 @@ static void on_record_resume(void)
 /* Called by audio thread when recording is initialized */
 void audio_recording_handler(struct queue_event *ev)
 {
+    struct queue_event pending_usb = { .id = Q_NULL };
 #ifdef HAVE_PRIORITY_SCHEDULING
     /* Get current priorities since they get changed */
     int old_prio = thread_get_priority(audio_thread_id);
@@ -1803,11 +1804,17 @@ void audio_recording_handler(struct queue_event *ev)
             LOGFQUEUE("record < SYS_USB_CONNECTED");
             if (record_state != REC_STATE_IDLE)
             {
-                LOGFQUEUE("  still recording");
+                /* The UI must finish the recording first. Preserve the
+                 * handover so the audio thread can acknowledge after close. */
+                pending_usb = *ev;
                 break;
             }
 
             goto recording_done;
+
+        case SYS_USB_DISCONNECTED:
+            pending_usb.id = Q_NULL;
+            break;
         } /* switch */
 
         int timeout;
@@ -1851,6 +1858,8 @@ recording_done:
     thread_set_priority(audio_thread_id, old_prio);
     codec_thread_set_priority(old_cod_prio);
 #endif
+    if (ev->id == Q_AUDIO_CLOSE_RECORDING && pending_usb.id == SYS_USB_CONNECTED)
+        *ev = pending_usb;
 }
 
 

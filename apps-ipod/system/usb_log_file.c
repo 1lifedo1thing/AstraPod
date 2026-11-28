@@ -23,6 +23,90 @@
 #include "settings/settings.h"
 #include "system/debug_log.h"
 #include "usb_log_file.h"
+#include "usb_handoff_trace.h"
+
+#ifdef HAVE_USB_HANDOFF_TRACE
+#include <stdlib.h>
+#include "rbversion.h"
+#include "string-extra.h"
+
+#define HANDOFF_LOG ROCKBOX_DIR "/usb-handoff.log"
+#define HANDOFF_LOG_SLOTS 20
+#define HANDOFF_LOG_SLOT_SIZE 3072
+
+/* Fixed-size text records bound the file without rewriting older handoffs.
+ * The leading hex number gives chronological order after the ring wraps. */
+static bool handoff_log_write(const struct usb_handoff_trace *record)
+{
+    static char line[HANDOFF_LOG_SLOT_SIZE];
+    static const char *const outcomes[] = {
+        [USB_HANDOFF_ABORTED] = "aborted-before-ready",
+        [USB_HANDOFF_RELEASED] = "released",
+        [USB_HANDOFF_EJECTED] = "ejected",
+        [USB_HANDOFF_REBOOTED] = "reset-interrupted",
+    };
+    int fd = open(HANDOFF_LOG, O_RDWR | O_CREAT, 0666);
+    if (fd < 0)
+        return false;
+
+    uint32_t newest = 0;
+    int slot = HANDOFF_LOG_SLOTS - 1;
+    for (int i = 0; i < HANDOFF_LOG_SLOTS; ++i)
+    {
+        char prefix[10];
+        if (lseek(fd, i * HANDOFF_LOG_SLOT_SIZE, SEEK_SET) < 0 ||
+            read(fd, prefix, sizeof prefix - 1) != sizeof prefix - 1)
+            break;
+        prefix[sizeof prefix - 1] = '\0';
+        char *end;
+        uint32_t serial = strtoul(prefix, &end, 16);
+        if (end == prefix + 8 && *end == ' ' &&
+            (newest == 0 || (int32_t)(serial - newest) > 0))
+        {
+            newest = serial;
+            slot = i;
+        }
+    }
+    uint32_t serial = newest + 1;
+    if (!serial)
+        serial = 1;
+    const char *outcome = record->outcome < ARRAYLEN(outcomes) ?
+                          outcomes[record->outcome] : NULL;
+    snprintf(line, sizeof line,
+             "%08lx build=\"%s\" seq=%08lx hz=%d request=%ld ready=%ld end=%ld "
+             "first_scsi=%d at=%ld csw_queued=%d at=%ld outcome=%s expected=%u acks=%u",
+             (unsigned long)serial, RBVERSION, (unsigned long)record->seq, HZ,
+             record->request_tick, record->ready_tick, record->end_tick,
+             record->first_command, record->command_tick, record->first_reply,
+             record->reply_tick, outcome ? outcome : "unknown",
+             record->expected, record->ack_count);
+    for (unsigned int i = 0; i < MIN(record->ack_count, MAX_NUM_QUEUES); ++i)
+    {
+        const struct usb_handoff_ack *ack = &record->acks[i];
+        char field[72];
+        snprintf(field, sizeof field, " ack=\"%.*s\"/%x@%ld",
+                 USB_HANDOFF_NAME_SIZE, ack->name, ack->id, ack->tick);
+        strlcat(line, field, sizeof line);
+    }
+    size_t used = strlen(line);
+    memset(line + used, ' ', sizeof line - 1 - used);
+    line[sizeof line - 1] = '\n';
+    off_t offset = ((slot + 1) % HANDOFF_LOG_SLOTS) * HANDOFF_LOG_SLOT_SIZE;
+    bool written = lseek(fd, offset, SEEK_SET) == offset &&
+                   write(fd, line, sizeof line) == sizeof line;
+    return close(fd) == 0 && written;
+}
+
+static void handoff_log_flush(void)
+{
+    static struct usb_handoff_trace record;
+    uint32_t cursor;
+    while (usb_handoff_trace_peek(&record, &cursor) && handoff_log_write(&record))
+        usb_handoff_trace_saved(cursor);
+}
+#else
+#define handoff_log_flush() do {} while (0)
+#endif
 
 #if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
 #include "ghost_volume_trace.inc"
@@ -887,6 +971,8 @@ static void writer_thread(void)
 {
     struct queue_event ev;
 
+    /* Recover an interrupted handoff if reset preserved DRAM. */
+    handoff_log_flush();
     while (1)
     {
         /* Polled rather than signalled: usb_log() runs in interrupt context
@@ -906,6 +992,7 @@ static void writer_thread(void)
             usb_wait_for_disconnect(&writer_queue);
             writer_parked = false;
             update_attach();
+            handoff_log_flush();
         }
         else if (global_settings.debug_log_usb)
             usb_log_file_write();

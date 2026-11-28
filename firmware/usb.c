@@ -297,6 +297,7 @@ static void usb_dac_note(const char *step)
 }
 #endif
 static int usb_num_acks_to_expect = 0;
+#include "usbstack/usb_handoff_trace.inc"
 static uint32_t usb_broadcast_seqnum = 0x80000000;
 
 #ifndef BOOTLOADER
@@ -1332,6 +1333,7 @@ static void NORETURN_ATTR usb_thread(void)
             if(usb_host_present && exclusive_storage_requested) {
                 usb_slave_mode(true);
                 exclusive_storage_enabled = true;
+                handoff_trace_ready();
 #ifdef USB_ENABLE_STORAGE
                 usb_signal_class_notify(USB_DRIVER_MASS_STORAGE, 0);
 #endif
@@ -1586,6 +1588,8 @@ void usb_start_monitoring(void)
 
 void usb_acknowledge(long id, intptr_t seqnum)
 {
+    if(id == SYS_USB_CONNECTED_ACK)
+        handoff_trace_ack(seqnum);
     queue_post(&usb_queue, id, seqnum);
 }
 #endif /* USB_FULL_INIT */
@@ -1605,6 +1609,7 @@ void usb_init(void)
 #endif
 
 #ifdef USB_FULL_INIT
+    handoff_trace_init();
     usb_enable(false);
 
     queue_init(&usb_queue, true);
@@ -1810,7 +1815,9 @@ void usb_request_exclusive_storage(void)
 
     exclusive_storage_requested = true;
     usb_broadcast_seqnum += 1;
+    handoff_trace_begin(usb_broadcast_seqnum);
     usb_num_acks_to_expect = queue_broadcast(SYS_USB_CONNECTED, usb_broadcast_seqnum) - 1;
+    handoff_trace_asked(usb_num_acks_to_expect);
     DEBUGF("usb: waiting for %d acks...\n", usb_num_acks_to_expect);
 #ifndef BOOTLOADER
     usb_record.acks_expected = usb_num_acks_to_expect;
@@ -1819,6 +1826,7 @@ void usb_request_exclusive_storage(void)
     if(usb_num_acks_to_expect == 0 && usb_host_present) {
         usb_slave_mode(true);
         exclusive_storage_enabled = true;
+        handoff_trace_ready();
 #ifdef USB_ENABLE_STORAGE
         usb_signal_class_notify(USB_DRIVER_MASS_STORAGE, 0);
 #endif
@@ -1838,6 +1846,7 @@ void usb_release_exclusive_storage(void)
         usb_slave_mode(false);
     }
     exclusive_storage_enabled = false;
+    handoff_trace_end();
 
     /* Tell all threads that we are back in business */
     bccount = queue_broadcast(SYS_USB_DISCONNECTED, 0) - 1;

@@ -354,7 +354,7 @@ static void recorder_pause(const struct memo *m, bool pause)
 }
 
 /* Close the memo, and keep it or delete it */
-static void recorder_finish(const struct memo *m, bool keep)
+static void recorder_finish(struct memo *m, bool keep)
 {
     if (!m->capture)
         return;
@@ -364,6 +364,7 @@ static void recorder_finish(const struct memo *m, bool keep)
     sound_settings_apply();
     if (!keep)
         remove(m->path);
+    m->capture = false;
     memos = -1;
 }
 
@@ -429,6 +430,10 @@ static const struct button_mapping recording_map[] = {
     { ACTION_STD_MENU,       BUTTON_MENU|BUTTON_REPEAT, BUTTON_NONE },
     { ACTION_WPS_PLAY,       BUTTON_PLAY|BUTTON_REL,    BUTTON_PLAY },
     { ACTION_NONE,           BUTTON_PLAY|BUTTON_REPEAT, BUTTON_NONE },
+#ifdef BUTTON_RC_MENU
+    { ACTION_STD_CANCEL,     BUTTON_RC_MENU|BUTTON_REL,    BUTTON_RC_MENU },
+    { ACTION_STD_MENU,       BUTTON_RC_MENU|BUTTON_REPEAT, BUTTON_NONE },
+#endif
     LAST_ITEM_IN_LIST
 };
 
@@ -442,6 +447,7 @@ static const struct button_mapping *get_recording_map(int context)
 
 enum outcome { RESUME, SAVE, SAVE_AND_LEAVE, DELETE };
 static enum outcome outcome;
+static struct memo *paused_memo;
 
 static int choose(enum outcome chosen)
 {
@@ -469,6 +475,9 @@ static int paused_callback(int action, const struct menu_item_ex *this_item,
     (void)this_list;
     if (this_item != &paused_menu)
         return action;
+    /* do_menu enters the USB screen before returning to paused(). */
+    if (action == SYS_USB_CONNECTED)
+        recorder_finish(paused_memo, true);
     if (action == ACTION_STD_MENU || action == ACTION_TREE_WPS)
     {
         outcome = RESUME;
@@ -492,7 +501,7 @@ static const struct menu_item_ex paused_menu = {
     { (void *)paused_rows }, { .callback_and_desc = &paused_desc } };
 
 /* The paused menu over the recording; what was chosen, or USB */
-static int paused(const struct memo *m)
+static int paused(struct memo *m)
 {
     recorder_pause(m, true);
     paused_ticks = recorder_ticks(m);
@@ -500,7 +509,9 @@ static int paused(const struct memo *m)
     outcome = RESUME;
     viewportmanager_theme_undo(SCREEN_MAIN, false);
     int selected = 0;
+    paused_memo = m;
     int ret = do_menu(&paused_menu, &selected, NULL, false);
+    paused_memo = NULL;
     viewportmanager_theme_enable(SCREEN_MAIN, false, NULL);
     state = RECORDING;
     if (ret == MENU_ATTACHED_USB)
@@ -550,6 +561,8 @@ static int record(void)
             break;
         int action = get_custom_action(CONTEXT_PLUGIN | CONTEXT_CUSTOM,
                                        HZ / 5, get_recording_map);
+        if (action == SYS_USB_CONNECTED)
+            recorder_finish(&m, true);
         if (action == ACTION_STD_MENU)
         {
             ret = GO_TO_ROOT;
