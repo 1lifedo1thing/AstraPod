@@ -129,6 +129,7 @@ The player as a disk, a keyboard, a sound card or an iAP accessory's host.
 
 | File | What changed | Why |
 | --- | --- | --- |
+| `usb.c`, `usbstack/usb_storage.c`, `usbstack/usb_handoff_trace.inc` (new), `export/usb_handoff_trace.h` (new); `kernel/queue.c`, `kernel/include/queue.h` (iPod 6G) | Each storage handoff records the expected and actual `SYS_USB_CONNECTED` acknowledgements, the name of every registered queue and whether its thread acknowledged, the first SCSI command and the outcome. The last 20 handoffs are written to `/.rockbox/usb-handoff.log` after the disk comes back. Queues keep their name at registration; normal dispatch is unchanged | A host that times out the first INQUIRY leaves no trace of which thread kept the disk. |
 | `usbstack/usb_storage.c` | The ~128K transfer buffer is allocated by `usb_storage_alloc_buffers()` and never freed, so `usb_storage_init_connection()`, run at `SET_CONFIGURATION`, primes the endpoint at once | Upstream allocates it at the storage handover and frees it at unplug, after `audio_init()`, where only shrinking the audio buffer can meet it. |
 | `usbstack/usb_audio.c` | `usb_audio_alloc_buffers()` replaces `usb_audio_request_buf()` / `usb_audio_free_buf()` | The same, for the sound card. |
 | `usb.c`, `export/usb_core.h`, `export/usb.h` | `usb_init()` calls both, before `audio_init()` | **Not in the drivers' `init()`**: that runs after the device is attached, so a stall lands before `SET_ADDRESS`. PP502x cannot use `USB_STATIC_ALLOC` because 128K does not fit in IRAM. |
