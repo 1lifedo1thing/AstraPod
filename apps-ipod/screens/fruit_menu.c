@@ -1103,6 +1103,8 @@ enum list_pane_kind fruit_menu_item_pane(const struct menu_item_ex *menu,
         return LIST_PANE_PLAYING;
     else if (bit == HOME_VIDEOS)
         *art = STOCK_ART_NO_CONTENT_MOVIES_PREVIEW;
+    else if (item == &photos_menu)
+        return stock_photos_home_pane(art);
     else if (bit == HOME_PHOTOS)
         *art = STOCK_ART_NO_CONTENT_PHOTO_PREVIEW;
     else if (bit == HOME_PODCASTS)

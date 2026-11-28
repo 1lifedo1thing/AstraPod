@@ -45,6 +45,7 @@
 #include "kernel.h"
 #include "file.h"
 #include "dir.h"
+#include "fs_attr.h"
 #include "rbpaths.h"
 #include "usb.h"
 #include "core_alloc.h"
@@ -58,6 +59,7 @@
 #include "files/video_index.h"
 #include "metadata/art_cache.h"     /* new covers want a pass */
 #include "metadata/video_art.h"
+#include "files/photo_folders.h"
 #include "file_index.h"
 
 /* By enum flat_kind */
@@ -143,33 +145,42 @@ static bool fi_check_abort(void)
     return false;
 }
 
-/* Cover art rather than a picture someone put here to be looked at.
- *
- * These lists are for images filed deliberately, and a music library holds far
- * more album art than anything else -- unfiltered, the art buries the rest.
- * The names matched are the conventional ones the artwork search itself looks
- * for (see art_folder_file() in metadata/albumart.c): cover.* and
- * folder.*, any extension.
- *
- * It cannot catch everything. Album art is also commonly named after the album
- * or the track, which is indistinguishable from any other filename without
- * asking the database what the album is called -- and this walk deliberately
- * knows nothing about the database. Getting the two conventional names is what
- * makes the difference in practice. */
-static bool fi_is_cover_art(const char *name)
+/* A photo rather than art: the image list holds what All Photos shows, so
+ * the menu panes can read it (photo_folders.c has the rules). A music
+ * library holds far more album art than anything else, and unfiltered the
+ * art buries the rest. */
+static bool fi_is_photo(const char *name, const struct dirinfo *info)
 {
-    static const char * const art_names[] = { "cover", "folder" };
-    const char *dot = strrchr(name, '.');
-    size_t stem = dot ? (size_t)(dot - name) : strlen(name);
-    unsigned i;
+    return !(info->attribute & (ATTR_HIDDEN | ATTR_SYSTEM)) &&
+           (filetype_get_attr(fi_path) & FILE_ATTR_MASK) == FILE_ATTR_IMG &&
+           photo_folders_is_photo(name);
+}
 
-    for (i = 0; i < ARRAYLEN(art_names); i++)
+/* The photos of the directory 'fi_path', read again once its first reading
+ * found photos and no song beside them */
+static void fi_record_photos(void)
+{
+    size_t len = strlen(fi_path);
+    DIR *dir = opendir(fi_path);
+    struct dirent *entry;
+
+    if (!dir)
+        return;
+    while ((entry = readdir(dir)) && !fi_check_abort())
     {
-        if (stem == strlen(art_names[i])
-            && !strncasecmp(name, art_names[i], stem))
-            return true;
+        const char *name = (const char *)entry->d_name;
+        struct dirinfo info = dir_get_info(dir, entry);
+
+        if (name[0] == '.' || (info.attribute & ATTR_DIRECTORY) ||
+            len + 1 + strlen(name) >= sizeof(fi_path))
+            continue;
+        snprintf(fi_path + len, sizeof(fi_path) - len, "%s%s",
+                 len > 1 ? "/" : "", name);
+        if (fi_is_photo(name, &info))
+            fi_record(&fi_lists[FLAT_IMAGES], info.mtime);
+        fi_path[len] = '\0';
     }
-    return false;
+    closedir(dir);
 }
 
 /* Every list full: nothing more can be recorded, so stop walking. */
@@ -181,12 +192,14 @@ static bool fi_lists_full(void)
     return true;
 }
 
-/* Walk 'fi_path' (a directory) and everything under it. */
-static void fi_walk(int depth)
+/* Walk 'fi_path' (a directory) and everything under it, listing its photos
+ * where 'photos' says the folder may hold some. */
+static void fi_walk(int depth, bool photos)
 {
     DIR *dir;
     struct dirent *entry;
     size_t len = strlen(fi_path);
+    bool found_photos = false, found_songs = false;
 
     if (depth > FILE_INDEX_MAX_DEPTH)
         return;
@@ -220,7 +233,10 @@ static void fi_walk(int depth)
         {
             /* /Artwork holds the art cache's pictures, as cover.* does */
             if (depth > 0 || strcasecmp((char *)entry->d_name, "Artwork"))
-                fi_walk(depth + 1);
+                fi_walk(depth + 1, photos &&
+                        !(info.attribute & (ATTR_HIDDEN | ATTR_SYSTEM)) &&
+                        (depth > 0 ||
+                         !photo_folders_skipped_root((char *)entry->d_name)));
         }
         else
         {
@@ -235,11 +251,12 @@ static void fi_walk(int depth)
                     book_index_found(fi_path, info.size, info.mtime);
                     break;
                 case FILE_ATTR_IMG:
-                    if (!fi_is_cover_art((char *)entry->d_name))
-                        fi_record(&fi_lists[FLAT_IMAGES], info.mtime);
+                    found_photos |= photos &&
+                                    fi_is_photo((char *)entry->d_name, &info);
                     break;
                 case FILE_ATTR_AUDIO:
                 case FILE_ATTR_VIDEO:
+                    found_songs |= (attr & FILE_ATTR_MASK) == FILE_ATTR_AUDIO;
                     if (filetype_is_video(fi_path, attr))
                     {
                         fi_record(&fi_lists[FLAT_VIDEOS], info.mtime);
@@ -255,6 +272,8 @@ static void fi_walk(int depth)
     }
 
     closedir(dir);
+    if (found_photos && !found_songs)
+        fi_record_photos();
 }
 
 /* One complete pass. */
@@ -287,7 +306,7 @@ static void fi_run_scan(void)
     book_index_begin();
     video_index_begin();
     strcpy(fi_path, "/");
-    fi_walk(0);
+    fi_walk(0, true);
 
     completed = !fi_abort;
     if (book_index_end(completed))
@@ -354,10 +373,13 @@ void file_index_init(void)
 {
     bg_task_init(&file_index_task);
 
+    /* A list of every image, art too, which pictures.dat replaces */
+    remove(LIB_CACHE_DIR "/images.dat");
+
     /* Nothing to read on a first boot, or after the lists were deleted; no
      * video list or video index, which an older version did not write; or
      * a book index an older version wrote, which only a walk replaces. */
-    if ((!file_exists(LIB_DOCUMENTS_FILE) && !file_exists(LIB_IMAGES_FILE))
+    if (!file_exists(LIB_DOCUMENTS_FILE) || !file_exists(LIB_IMAGES_FILE)
         || !file_exists(LIB_VIDEOS_FILE) || book_index_stale()
         || video_index_stale())
         fi_wants_scan = true;

@@ -54,6 +54,27 @@ size_t photo_folders_scan(struct photo_folders *pf, void *buf, size_t size,
                           const char *directory, bool skip_full_resolution,
                           bool (*checkpoint)(void));
 
+/* The pictures a file index list (files/file_index.c) names, less those the
+ * walk would leave out by name or place, as files of no album. A list knows
+ * no sizes, so each is zero. Returns the bytes kept from the start of buf,
+ * zero when there is no list or buf cannot hold it. */
+size_t photo_folders_read_list(struct photo_folders *pf, void *buf,
+                               size_t size, const char *list);
+
+/* Whether a picture's name makes it a photo rather than album art: art is
+ * cover.*, folder.*, front.*, albumart* and every .bmp. A picture beside a
+ * song is art whatever its name. */
+bool photo_folders_is_photo(const char *name);
+
+/* Whether a folder at the root holds no photos, though it holds pictures */
+bool photo_folders_skipped_root(const char *name);
+
+/* How many photos a file index list names, by the rules above, and with
+ * pick >= 0 the pick-th's path and time. Reads the list a block at a time,
+ * so any thread may ask. */
+int photo_folders_list_pick(const char *list, int pick, char *path,
+                            size_t size, uint32_t *mtime);
+
 /* A file's whole path, false when it does not fit */
 bool photo_folders_path(const struct photo_folders *pf, int file, char *buf,
                         size_t size);

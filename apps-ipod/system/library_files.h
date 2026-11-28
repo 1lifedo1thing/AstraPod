@@ -62,7 +62,8 @@
 #define LIB_REPORT_MOVES_FILE LIB_CACHE_DIR "/report_moves.dat"
 #define LIB_REPORT_SOURCE_FILE LIB_CACHE_DIR "/report_source.dat"
 #define LIB_DOCUMENTS_FILE  LIB_CACHE_DIR "/documents.dat"
-#define LIB_IMAGES_FILE     LIB_CACHE_DIR "/images.dat"
+/* The photos: what All Photos shows of the pictures copied as files */
+#define LIB_IMAGES_FILE     LIB_CACHE_DIR "/pictures.dat"
 #define LIB_VIDEOS_FILE     LIB_CACHE_DIR "/videos.dat"
 #define LIB_BOOK_INDEX_FILE LIB_CACHE_DIR "/books.dat"
 #define LIB_VIDEO_INDEX_FILE LIB_CACHE_DIR "/video_index.dat"

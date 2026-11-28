@@ -6,10 +6,12 @@
  * Every folder that directly holds a picture is an album named after it; two
  * albums of the same name are shown as "Parent/Name". The walk leaves out
  * dot and hidden entries, /iPod_Control (iTunes' own), /Artwork (the art
- * cache's sources), /Photos/Thumbs, and /Photos/Full Resolution beside a
- * Photo Database, whose originals it holds. A folder that also holds a song
- * is a music album and its pictures are its art, so it is no photo album, and
- * cover.* and folder.* are art wherever they are. The root's pictures are in
+ * cache's sources), /html (the manual's), /Photos/Thumbs, and /Photos/Full
+ * Resolution beside a Photo Database, whose originals it holds. A folder that
+ * also holds a song is a music album and its pictures are its art, so it is
+ * no photo album, and photo_folders_is_photo() names the art found anywhere.
+ * The file index (file_index.c) lists pictures by the same rules, and the
+ * menu panes read that list. The root's pictures are in
  * All Photos without an album of their own. Albums and the pictures in each
  * are in natural, case-insensitive name order.
  *
@@ -32,6 +34,8 @@
 #include "fs_attr.h"
 #include "strnatcmp.h"
 #include "files/filetypes.h"
+#include "database/libfile.h"
+#include "system/library_files.h"
 #include "photo_folders.h"
 
 #define WALK_MAX_DEPTH 12
@@ -48,22 +52,29 @@ struct walk {
 
 static char walk_path[MAX_PATH];
 
-static bool is_picture(const char *name)
+bool photo_folders_is_photo(const char *name)
 {
     static const char * const exts[] = {
-        "jpg", "jpe", "jpeg", "png", "bmp", "gif", "webp",
+        "jpg", "jpe", "jpeg", "png", "gif", "webp",
     };
+    static const char * const art[] = { "cover", "folder", "front" };
     const char *dot = strrchr(name, '.');
-    if (!dot || dot == name)
+    if (!dot || dot == name || !strncasecmp(name, "albumart", 8))
         return false;
     size_t stem = dot - name;
-    if ((stem == 5 && !strncasecmp(name, "cover", 5)) ||
-        (stem == 6 && !strncasecmp(name, "folder", 6)))
-        return false;
+    for (unsigned i = 0; i < ARRAYLEN(art); i++)
+        if (stem == strlen(art[i]) && !strncasecmp(name, art[i], stem))
+            return false;
     for (unsigned i = 0; i < ARRAYLEN(exts); i++)
         if (!strcasecmp(dot + 1, exts[i]))
             return true;
     return false;
+}
+
+bool photo_folders_skipped_root(const char *name)
+{
+    return !strcasecmp(name, "iPod_Control") ||
+           !strcasecmp(name, "Artwork") || !strcasecmp(name, "html");
 }
 
 static bool skipped_entry(const char *name, const struct dirinfo *info)
@@ -74,8 +85,7 @@ static bool skipped_entry(const char *name, const struct dirinfo *info)
 static bool skipped_folder(const struct walk *w, const char *name)
 {
     if (!strcmp(walk_path, "/"))
-        return !strcasecmp(name, "iPod_Control") ||
-               !strcasecmp(name, "Artwork");
+        return photo_folders_skipped_root(name);
     if (!strcasecmp(walk_path, "/Photos"))
         return !strcasecmp(name, "Thumbs") ||
                (w->skip_full && !strcasecmp(name, "Full Resolution"));
@@ -134,9 +144,10 @@ static bool read_pictures(struct walk *w, bool *subfolders)
             }
             continue;
         }
-        if (!audio && filetype_get_attr(name) == FILE_ATTR_AUDIO)
+        if (!audio &&
+            (filetype_get_attr(name) & FILE_ATTR_MASK) == FILE_ATTR_AUDIO)
             audio = true;
-        if (audio || !is_picture(name))
+        if (audio || !photo_folders_is_photo(name))
             continue;
         uint32_t at = keep_name(w, name);
         if (at == UINT32_MAX)
@@ -332,6 +343,113 @@ size_t photo_folders_scan(struct photo_folders *pf, void *buf, size_t size,
         pf->folders[k].first = i;
     }
     return (char *)(files + pf->file_count) - (char *)buf;
+}
+
+/* A listed path the walk would not have reached */
+static bool unlisted(const char *path)
+{
+    const char *top = path + 1, *end = strchr(top, '/');
+    char name[16];
+    if (end && (size_t)(end - top) < sizeof(name))
+    {
+        memcpy(name, top, end - top);
+        name[end - top] = '\0';
+        if (photo_folders_skipped_root(name))
+            return true;
+    }
+    return strstr(path, "/.") || !strncasecmp(path, "/Photos/Thumbs/", 15) ||
+           !photo_folders_is_photo(strrchr(path, '/') + 1);
+}
+
+size_t photo_folders_read_list(struct photo_folders *pf, void *buf,
+                               size_t size, const char *list)
+{
+    struct libfile_header h;
+    memset(pf, 0, sizeof(*pf));
+    int fd = libfile_open(list, LIB_PATHS_MAGIC, LIB_PATHS_VERSION, 1, &h,
+                          NULL);
+    if (fd < 0)
+        return 0;
+    /* Each record, "%08lx\t/path", gives at most one file */
+    size_t len = h.count;
+    size_t most = len / 11 + 1;
+    char *text = buf;
+    struct photo_file *files = (struct photo_file *)ALIGN_UP(
+        (uintptr_t)text + len + 1, sizeof(uint32_t));
+    if ((char *)(files + most) > text + size ||
+        read(fd, text, len) != (ssize_t)len)
+    {
+        close(fd);
+        return 0;
+    }
+    close(fd);
+    text[len] = '\0';
+    int n = 0;
+    for (char *rec = text; rec < text + len; rec += strlen(rec) + 1)
+    {
+        char *path = strchr(rec, '\t');
+        if (!path || path[1] != '/' || unlisted(++path))
+            continue;
+        files[n++] = (struct photo_file){
+            .name = path + 1 - text,
+            .mtime = strtoul(rec, NULL, 16),
+            .folder = ROOT_FOLDER,
+            .thumb = -1,
+            .ram = -1,
+        };
+    }
+    pf->names = text;
+    pf->files = files;
+    pf->file_count = n;
+    return (char *)(files + n) - text;
+}
+
+int photo_folders_list_pick(const char *list, int pick, char *path,
+                            size_t size, uint32_t *mtime)
+{
+    struct libfile_header h;
+    int fd = libfile_open(list, LIB_PATHS_MAGIC, LIB_PATHS_VERSION, 1, &h,
+                          NULL);
+    if (fd < 0)
+        return 0;
+    char block[256], rec[MAX_PATH + 16];
+    size_t used = 0;
+    bool whole = true;
+    int count = 0;
+    off_t left = h.count;
+    while (left > 0)
+    {
+        ssize_t got = read(fd, block, MIN((off_t)sizeof(block), left));
+        if (got <= 0)
+            break;
+        left -= got;
+        for (ssize_t i = 0; i < got; i++)
+        {
+            if (block[i])
+            {
+                if (used < sizeof(rec) - 1)
+                    rec[used++] = block[i];
+                else
+                    whole = false;
+                continue;
+            }
+            rec[used] = '\0';
+            char *at = strchr(rec, '\t');
+            if (whole && at && at[1] == '/' && !unlisted(at + 1))
+            {
+                if (count == pick)
+                {
+                    strlcpy(path, at + 1, size);
+                    *mtime = strtoul(rec, NULL, 16);
+                }
+                count++;
+            }
+            used = 0;
+            whole = true;
+        }
+    }
+    close(fd);
+    return count;
 }
 
 bool photo_folders_path(const struct photo_folders *pf, int file, char *buf,

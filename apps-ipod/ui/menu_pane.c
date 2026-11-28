@@ -3,10 +3,10 @@
  *
  * The right half of a menu under style.menu_pane=split, as the stock iPod
  * Classic draws it, from its own bitmaps: a slideshow of the library's
- * album covers or of one kind of video's covers, a list's photos, or on the
- * blue-grey backdrop the playing track, the player's free space, or the
- * selected row's name, picture and value. The rows cast a shadow on its
- * first columns.
+ * album covers, of one kind of video's covers or of the library's photos, a
+ * list's photos, or on the blue-grey backdrop the playing track, the
+ * player's free space, or the selected row's name, picture and value. The
+ * rows cast a shadow on its first columns.
  *
  * Parts: the page on screen and its depth; the fonts; the slideshow, whose
  * covers the background thread reads into one buffer; the photos, which the
@@ -53,7 +53,11 @@
 #define SHADOW_W 26
 /* A cover is read 272 pixels square, so the pane has room to pan over it. */
 #define SHOW_EDGE VIDEO_ART_PANE
-#define SHOW_BYTES (SHOW_EDGE * SHOW_EDGE * sizeof(fb_data))
+/* It holds a photo at screen size instead for SHOW_PHOTOS. */
+#define SHOW_BYTES (MAX(SHOW_EDGE * SHOW_EDGE, LCD_WIDTH * LCD_HEIGHT) * \
+                    sizeof(fb_data))
+/* The slideshow's source for the library's photos, beside the videos' */
+#define SHOW_PHOTOS 0x80000000u
 #define SHOW_EVENT 0x1185
 #define SHOW_TRIES 8
 #define PAN_X_RANGE (SHOW_EDGE - PANE_W)
@@ -311,6 +315,16 @@ static void show_work(const struct queue_event *ev)
             probe.yielded++;
             break;
         }
+        if (source == SHOW_PHOTOS)
+        {
+            int photo = stock_photos_pane_photo(show.album, pixels);
+            if (photo >= 0)
+            {
+                show.album = photo;
+                loaded = true;
+            }
+            break;
+        }
         if (source)
         {
             int video = stock_videos_pane_cover(source, show.album, pixels);
@@ -345,7 +359,7 @@ static void show_work(const struct queue_event *ev)
     show.state = loaded ? SHOW_FRESH : SHOW_NONE;
 }
 
-static void show_request(void)
+static void show_request_for(unsigned source)
 {
     probe.requests++;
     if (show.handle <= 0)
@@ -360,9 +374,14 @@ static void show_request(void)
         }
         show.album = -1;
     }
-    show.wanted = shown.videos;
+    show.wanted = source;
     show.state = SHOW_REQUESTED;
     bg_task_post(&show_task, SHOW_EVENT);
+}
+
+static void show_request(void)
+{
+    show_request_for(shown.videos);
 }
 
 /* Whether the buffer holds, or will, a cover from another source than the
@@ -495,8 +514,42 @@ static bool photo_wanted(uint32_t now)
 
 void menu_pane_set_photos(const struct menu_pane_photos *source)
 {
+    if (photo.source == source)
+        return;
     photo.source = source;
     photo.ready = false;
+}
+
+/* The library's photos, which the background thread reads one at a time
+ * into the slideshow's buffer: the one there when the pane comes back to
+ * it, then a new one when the last has had its time, waking the disk for
+ * it only as late as for a cover */
+static bool library_next(int set)
+{
+    (void)set;
+    uint32_t now = USEC_TIMER;
+    bool held = show.source == SHOW_PHOTOS && show.handle > 0;
+    if (show.state == SHOW_REQUESTED || show.state == SHOW_LOADING)
+        return false;
+    if (held && (show.state == SHOW_FRESH ||
+                 (!photo.ready && show.album >= 0)))
+    {
+        show.state = SHOW_READY;
+        return true;
+    }
+    if (photo.ready && !storage_disk_is_active() &&
+        now - photo.started < IDLE_DWELL_US)
+        return false;
+    if (held && show.state == SHOW_NONE && now - show.none_at < SHOW_LIFE_US)
+        return false;
+    show_request_for(SHOW_PHOTOS);
+    return false;
+}
+
+const struct menu_pane_photos *menu_pane_library_photos(void)
+{
+    static const struct menu_pane_photos library = { NULL, library_next };
+    return &library;
 }
 
 /* ---- painters ---- */
@@ -865,15 +918,27 @@ static void paint_still(struct ui_rect clip, const struct menu_pane_content *c)
 static void paint_photo(struct ui_rect clip, uint32_t now)
 {
     int x = photo_window(now);
+    const fb_data *pixels = NULL;
+    bool pinned = false;
+    if (photo.ready && photo.source && photo.source->pixels)
+        pixels = photo.source->pixels;
+    else if (photo.ready && photo.source && show.source == SHOW_PHOTOS &&
+             show.handle > 0)
+    {
+        pixels = core_get_data_pinned(show.handle);
+        pinned = true;
+    }
     for (int row = clip.y; row < clip.y + clip.height; row++)
     {
         fb_data *out = fb_at(clip.x, row);
-        if (photo.ready && photo.source)
-            memcpy(out, photo.source->pixels + row * LCD_WIDTH + x +
-                        clip.x - MENU_PANE_X, clip.width * sizeof(fb_data));
+        if (pixels)
+            memcpy(out, pixels + row * LCD_WIDTH + x + clip.x - MENU_PANE_X,
+                   clip.width * sizeof(fb_data));
         else
             memset(out, 0, clip.width * sizeof(fb_data));
     }
+    if (pinned)
+        core_put_data_pinned((void *)pixels);
     shade(clip);
     photo.drawn_x = x;
 }

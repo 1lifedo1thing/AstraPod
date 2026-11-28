@@ -8,6 +8,7 @@
 
 #include "lcd.h"                        /* fb_data */
 #include "files/stock_db.h"
+#include "widgets/list.h"               /* enum list_pane_kind */
 
 int stock_videos_screen(enum stock_video_kind kind, int title);
 /* How many videos each Videos category holds, and the video playlists */
@@ -22,6 +23,15 @@ void stock_videos_census(struct stock_video_census *census);
  * for none. The library's are those the last census found. */
 int stock_videos_pane_cover(unsigned kinds, int previous, fb_data *pixels);
 int stock_photos_screen(void);
+/* Whether the library holds a photo: a Photo Database's, else one the file
+ * index lists */
+bool stock_photos_any(void);
+/* A photo of the library other than number `previous`, fitted to the
+ * screen in pixels; its number, or -1. It blocks: for the background
+ * thread. */
+int stock_photos_pane_photo(int previous, fb_data *pixels);
+/* A main menu's Photos row: the library's photos, or stock's No Photos */
+enum list_pane_kind stock_photos_home_pane(int *art);
 int stock_photos_settings(void);
 int stock_videos_settings(void);
 

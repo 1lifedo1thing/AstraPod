@@ -30,6 +30,8 @@ bool photo_thumbs_open(struct photo_folders *pf, void *buf, size_t size,
 bool photo_thumbs_ready(void);
 /* From load(): yield and stop if Photos is closing or USB needs the disk. */
 bool photo_thumbs_checkpoint(void);
+/* From load(): make no thumbnails, only the screen copies asked for. */
+void photo_thumbs_screens_only(void);
 void photo_thumbs_close(void);
 
 /* The files of the album on screen, [lo, hi), and those of them in view,
@@ -54,6 +56,12 @@ bool photo_thumbs_pending(void);
 enum photo_thumb_state photo_thumbs_screen(int file, fb_data *pixels,
                                            long wait);
 enum photo_thumb_state photo_thumbs_screen_take(int file, fb_data *pixels);
+
+/* Fills pixels, a whole screen, with the picture at path fitted to it,
+ * from its screen copy or a decode that leaves one when slow. Without the
+ * worker, so with Photos closed; it blocks, and wants free buffer space. */
+bool photo_thumbs_screen_file(const char *path, uint32_t mtime,
+                              fb_data *pixels);
 
 /* Readies a file's screen copy ahead of photo_thumbs_screen() */
 void photo_thumbs_prefetch(int file);
