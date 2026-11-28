@@ -50,6 +50,7 @@
 #include "screens/fruit_menu.h"
 #include "voice_memos.h"
 #if defined(IPOD_6G) && !defined(SIMULATOR)
+#include "backlight.h"
 #include "lcd-target.h"
 #endif
 
@@ -311,7 +312,7 @@ static void memo_name_now(struct memo *m)
 static void recorder_display(bool capturing)
 {
 #if defined(IPOD_6G) && !defined(SIMULATOR)
-    lcd_set_recording_idle(capturing);
+    lcd_set_recording_idle(capturing && !is_backlight_on(true));
 #else
     (void)capturing;
 #endif
@@ -565,6 +566,10 @@ static int record(void)
     bool keep = true;
     while (true)
     {
+#if defined(IPOD_6G) && !defined(SIMULATOR)
+        if (m.capture)
+            recorder_display(true);
+#endif
         unsigned long seconds = recorder_ticks(&m) / HZ;
         if (seconds != shown)
         {
