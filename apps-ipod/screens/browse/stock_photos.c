@@ -53,6 +53,7 @@
 #include "widgets/option_select.h"
 #include "widgets/splash.h"
 #include "system/app_buffer.h"
+#include "system/library_files.h"
 #include "files/photo_folders.h"
 #include "metadata/photo_thumbs.h"
 #include "stock_media.h"
@@ -134,6 +135,9 @@ struct albums {
     bool exit_to_home;
     bool loaded;                 /* the interface can read the catalogue */
     int pane_last;              /* the photo shown last */
+    int pane_files;             /* loose pictures the pane can show */
+    int pane_file;              /* the one asked for, or -1 */
+    int pane_failed;            /* asked for in a row without a picture */
 };
 
 static int photo_total(const struct albums *a)
@@ -1430,35 +1434,79 @@ int stock_media_list_action(int action, struct gui_synclist *lists)
     return action;
 }
 
-/* The menu pane can preview iTunes pictures without opening the file index. */
+/* The Photos menu's pane: photos of the highlighted album, the library's
+ * for the other rows, or stock's No Photos picture when there are none. A
+ * library without a Photo Database shows the pictures the file index lists,
+ * so the menu never walks the disk. */
+static void paint_no_photos(struct stock_canvas *band)
+{
+    stock_art_mask(band, STOCK_ART_NO_CONTENT_PHOTO_PREVIEW, 178, 44,
+                   0xffffff);
+}
+
 static enum list_pane_kind photos_pane(int row, void *data, int *art)
 {
     const struct albums *a = data;
-    if (a->loaded && a->indexed)
+    if (a->loaded && (a->indexed || a->pane_files))
     {
         *art = row >= PHOTO_MENU_ROWS ? row : 0;
         return LIST_PANE_PHOTO;
     }
-    return LIST_PANE_INFO;
+    struct menu_pane_content c = {
+        .kind = LIST_PANE_PICTURE, .art = -1, .baseline = 179, .centre = 238,
+        .paint = a->loaded ? paint_no_photos : NULL,
+    };
+    if (a->loaded)
+        strlcpy(c.title, str(LANG_FRUIT_NO_PHOTOS), sizeof(c.title));
+    menu_pane_set_picture(&c);
+    return LIST_PANE_PICTURE;
 }
 
 static struct albums *pane_albums;
 
-static bool pane_next(int set)
+static int pane_pick(struct albums *a, int total)
 {
-    struct albums *a = pane_albums;
-    if (!a->loaded || !a->indexed)
-        return false;
-    read_db_album(a, set >= PHOTO_MENU_ROWS ? set - PHOTO_MENU_ROWS + 1 : 0);
-    int total = a->slide_count;
-    if (!total)
-        return false;
     int pick = rand() % total;
     if (pick == a->pane_last && total > 1)
         pick = (pick + 1) % total;
     a->pane_last = pick;
-    return stock_photo_pixels(&a->db, a->slides[pick], LCD_WIDTH, LCD_HEIGHT,
-                              a->pane);
+    return pick;
+}
+
+/* A listed picture is asked of photo_thumbs.c and collected on a later
+ * call. After every one has failed in a row the pane gives up. */
+static bool pane_next_loose(struct albums *a)
+{
+    if (!photo_thumbs_ready() || a->pane_failed >= a->pane_files)
+        return false;
+    if (a->pane_file >= 0)
+    {
+        enum photo_thumb_state state =
+            photo_thumbs_screen_take(a->pane_file, a->pane);
+        if (state == PHOTO_THUMB_PENDING)
+            return false;
+        a->pane_file = -1;
+        a->pane_failed = state == PHOTO_THUMB_READY ? 0 : a->pane_failed + 1;
+        return state == PHOTO_THUMB_READY;
+    }
+    a->pane_file = pane_pick(a, a->loose.file_count);
+    photo_thumbs_prefetch(a->pane_file);
+    return false;
+}
+
+static bool pane_next(int set)
+{
+    struct albums *a = pane_albums;
+    if (!a->loaded)
+        return false;
+    if (!a->indexed)
+        return pane_next_loose(a);
+    read_db_album(a, set >= PHOTO_MENU_ROWS ? set - PHOTO_MENU_ROWS + 1 : 0);
+    int total = a->slide_count;
+    if (!total)
+        return false;
+    return stock_photo_pixels(&a->db, a->slides[pane_pick(a, total)],
+                              LCD_WIDTH, LCD_HEIGHT, a->pane);
 }
 
 static int photos_list_action(int action, struct gui_synclist *lists)
@@ -1520,12 +1568,29 @@ struct photo_catalogue {
     const char *directory;
 };
 
+/* The menu's pictures: for a library without a Photo Database, those the
+ * file index lists, kept past the end of the catalogue */
+static bool load_pane(void *data)
+{
+    const struct photo_catalogue *catalogue = data;
+    struct albums *a = catalogue->albums;
+    photo_thumbs_screens_only();
+    a->pane_file = -1;
+    a->pane_failed = 0;
+    if (!a->indexed)
+        photo_folders_read_list(&a->loose, catalogue->start,
+                                catalogue->end - catalogue->start,
+                                LIB_IMAGES_FILE);
+    a->pane_files = a->loose.file_count;
+    return photo_thumbs_checkpoint();
+}
+
 static bool load_database(void *data)
 {
     struct photo_catalogue *catalogue = data;
     catalogue->start = read_database(catalogue->albums, catalogue->start,
                                       catalogue->end);
-    return photo_thumbs_checkpoint();
+    return photo_thumbs_checkpoint() && load_pane(data);
 }
 
 static bool load_loose(void *data)
@@ -1798,6 +1863,8 @@ int stock_photos_screen(void)
             rc = GO_TO_ROOT;
         if (rc)
             break;
+        if (info.selection != PHOTO_SETTINGS)
+            open_photo_worker(&catalogue, load_pane);
     }
     menu_pane_set_photos(NULL);
     photo_thumbs_close();

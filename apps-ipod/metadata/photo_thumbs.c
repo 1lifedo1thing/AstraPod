@@ -145,6 +145,7 @@ static struct {
     struct event_queue queue;
     bool running, stopped;
     volatile bool ready, closing;
+    bool screens_only;
     bool (*load)(void *);
     void *load_data;
     size_t cache_scratch;
@@ -440,9 +441,19 @@ static void make_thumb(int file)
 
 static void make_screen(int file)
 {
-    const struct photo_file *f = &pt.pf->files[file];
+    struct photo_file *f = &pt.pf->files[file];
     uint32_t hash, check;
     struct bitmap bm;
+    /* A listed file comes without the size its screen copy is kept by */
+    if (!f->size)
+    {
+        int fd = open(pt.path, O_RDONLY);
+        if (fd >= 0)
+        {
+            f->size = ffilesize(fd);
+            close(fd);
+        }
+    }
     path_key(pt.path, &hash, &check);
     pt.aborted = false;
     long start = current_tick;
@@ -513,7 +524,7 @@ static enum job next_job(int *file)
         *file = pt.want_screen;
         return JOB_SCREEN;
     }
-    *file = next_thumb();
+    *file = pt.screens_only ? -1 : next_thumb();
     return *file >= 0 ? JOB_THUMB : JOB_NONE;
 }
 
@@ -534,7 +545,7 @@ static void worker(void)
     if (pt.load(pt.load_data) && photo_thumbs_checkpoint())
     {
         /* The index borrows the space that will hold the thumbnails. */
-        if (pt.pf->file_count)
+        if (pt.pf->file_count && !pt.screens_only)
             open_cache(pt.ram_pixels, pt.cache_scratch);
         if (photo_thumbs_checkpoint())
         {
@@ -647,6 +658,11 @@ bool photo_thumbs_checkpoint(void)
 {
     yield();
     return !pt.closing && queue_empty(&pt.queue);
+}
+
+void photo_thumbs_screens_only(void)
+{
+    pt.screens_only = true;
 }
 
 void photo_thumbs_close(void)

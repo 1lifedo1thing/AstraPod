@@ -32,6 +32,8 @@
 #include "fs_attr.h"
 #include "strnatcmp.h"
 #include "files/filetypes.h"
+#include "database/libfile.h"
+#include "system/library_files.h"
 #include "photo_folders.h"
 
 #define WALK_MAX_DEPTH 12
@@ -332,6 +334,57 @@ size_t photo_folders_scan(struct photo_folders *pf, void *buf, size_t size,
         pf->folders[k].first = i;
     }
     return (char *)(files + pf->file_count) - (char *)buf;
+}
+
+/* A listed path the walk would not have reached */
+static bool unlisted(const char *path)
+{
+    return !strncasecmp(path, "/iPod_Control/", 14) ||
+           !strncasecmp(path, "/Photos/Thumbs/", 15) ||
+           !is_picture(strrchr(path, '/') + 1);
+}
+
+size_t photo_folders_read_list(struct photo_folders *pf, void *buf,
+                               size_t size, const char *list)
+{
+    struct libfile_header h;
+    memset(pf, 0, sizeof(*pf));
+    int fd = libfile_open(list, LIB_PATHS_MAGIC, LIB_PATHS_VERSION, 1, &h,
+                          NULL);
+    if (fd < 0)
+        return 0;
+    /* Each record, "%08lx\t/path", gives at most one file */
+    size_t len = h.count;
+    size_t most = len / 11 + 1;
+    char *text = buf;
+    struct photo_file *files = (struct photo_file *)ALIGN_UP(
+        (uintptr_t)text + len + 1, sizeof(uint32_t));
+    if ((char *)(files + most) > text + size ||
+        read(fd, text, len) != (ssize_t)len)
+    {
+        close(fd);
+        return 0;
+    }
+    close(fd);
+    text[len] = '\0';
+    int n = 0;
+    for (char *rec = text; rec < text + len; rec += strlen(rec) + 1)
+    {
+        char *path = strchr(rec, '\t');
+        if (!path || path[1] != '/' || unlisted(++path))
+            continue;
+        files[n++] = (struct photo_file){
+            .name = path + 1 - text,
+            .mtime = strtoul(rec, NULL, 16),
+            .folder = ROOT_FOLDER,
+            .thumb = -1,
+            .ram = -1,
+        };
+    }
+    pf->names = text;
+    pf->files = files;
+    pf->file_count = n;
+    return (char *)(files + n) - text;
 }
 
 bool photo_folders_path(const struct photo_folders *pf, int file, char *buf,

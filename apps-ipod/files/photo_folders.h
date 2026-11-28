@@ -54,6 +54,13 @@ size_t photo_folders_scan(struct photo_folders *pf, void *buf, size_t size,
                           const char *directory, bool skip_full_resolution,
                           bool (*checkpoint)(void));
 
+/* The pictures a file index list (files/file_index.c) names, less those the
+ * walk would leave out by name or place, as files of no album. A list knows
+ * no sizes, so each is zero. Returns the bytes kept from the start of buf,
+ * zero when there is no list or buf cannot hold it. */
+size_t photo_folders_read_list(struct photo_folders *pf, void *buf,
+                               size_t size, const char *list);
+
 /* A file's whole path, false when it does not fit */
 bool photo_folders_path(const struct photo_folders *pf, int file, char *buf,
                         size_t size);

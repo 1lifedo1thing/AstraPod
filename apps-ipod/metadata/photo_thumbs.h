@@ -30,6 +30,8 @@ bool photo_thumbs_open(struct photo_folders *pf, void *buf, size_t size,
 bool photo_thumbs_ready(void);
 /* From load(): yield and stop if Photos is closing or USB needs the disk. */
 bool photo_thumbs_checkpoint(void);
+/* From load(): make no thumbnails, only the screen copies asked for. */
+void photo_thumbs_screens_only(void);
 void photo_thumbs_close(void);
 
 /* The files of the album on screen, [lo, hi), and those of them in view,
