@@ -1,0 +1,1 @@
+- **Photos** no longer shows album art, `.bmp` files or the user manual's pictures. After updating, the player rescans its files once to rebuild the list.
