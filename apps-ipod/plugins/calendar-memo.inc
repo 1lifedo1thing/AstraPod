@@ -128,6 +128,6 @@ static bool save_memo(int changed, bool new_mod, struct shown *shown)
 
     load_memo(shown);
     if (!ok)
-        rb->splash(HZ, "Could not save events");
+        rb->splash(HZ, rb->str(LANG_ROCK_EVENTS_SAVE_ERROR));
     return ok;
 }

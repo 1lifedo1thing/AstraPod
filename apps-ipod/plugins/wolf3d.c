@@ -216,7 +216,8 @@ static void check_data(void)
         if (!rb->file_exists(paths[i]))
         {
             char message[96];
-            snprintf(message, sizeof(message), "Missing Wolf3D data: %s",
+            snprintf(message, sizeof(message),
+                     rb->str(LANG_ROCK_WOLF_MISSING_DATA),
                      paths[i] + sizeof(WOLF_DATA_DIR) - 1);
             wolf_error(message);
         }
@@ -233,10 +234,10 @@ enum plugin_status plugin_start(const void *parameter)
     void *heap = rb->plugin_claim_scratch(WOLF_HEAP_MIN, WOLF_HEAP_MAX,
                                           &granted);
     if (!heap)
-        wolf_error("Wolf3D needs 2 MiB of plugin scratch");
+        wolf_error(rb->str(LANG_ROCK_WOLF_MEMORY));
     rb->memset(heap, 0, sizeof(uint32_t));
     if (init_memory_pool(granted, heap) == (size_t)-1)
-        wolf_error("Could not initialize the Wolf3D heap");
+        wolf_error(rb->str(LANG_ROCK_WOLF_HEAP));
     rb->mutex_init(&heap_lock);
 
     if (atexit(cleanup))

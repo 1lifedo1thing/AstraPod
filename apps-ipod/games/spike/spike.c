@@ -1322,7 +1322,7 @@ bool spike_best_screen(int font)
 
     if (!spk_score_best(&s.run))
     {
-        splash(HZ, "No runs yet");
+        splash(HZ, ID2P(LANG_SPIKE_NO_RUNS));
         return false;
     }
 
@@ -1350,7 +1350,7 @@ bool spike_screen(void)
 
     if (!(audio_status() & AUDIO_STATUS_PLAY))
     {
-        splash(HZ * 2, "Play a track first");
+        splash(HZ * 2, ID2P(LANG_SPIKE_PLAY_TRACK_FIRST));
         return false;
     }
 

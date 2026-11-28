@@ -106,7 +106,7 @@ static bool read_levels(void)
 
     if (!ok || !levels)
     {
-        rb->splash(HZ * 2, "Invalid or oversized Sokoban levelset");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SOKOBAN_LEVEL_ERROR));
         return false;
     }
     current_info.max_level = levels;
@@ -126,7 +126,7 @@ static bool save(char *filename, bool solution)
     if (!valid_sokoban_path(filename) || len <= 0 || len >= (int)sizeof(temp) ||
         undo_info.count >= MAX_UNDOS)
     {
-        rb->splash(HZ * 2, "Invalid path or move history too long");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SOKOBAN_PATH_ERROR));
         return false;
     }
 
@@ -138,7 +138,7 @@ static bool save(char *filename, bool solution)
     int fd = rb->open(temp, O_WRONLY | O_CREAT | O_EXCL, 0666);
     if (fd < 0)
     {
-        rb->splash(HZ * 2, "Cannot open save file");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SAVE_OPEN_ERROR));
         return false;
     }
     bool ok = rb->fdprintf(fd, "Sokoban:%c:%d:%d\n%s\n",
@@ -154,7 +154,7 @@ static bool save(char *filename, bool solution)
         return true;
     }
     rb->remove(temp);
-    rb->splash(HZ * 2, "Cannot save progress or solution");
+    rb->splash(HZ * 2, rb->str(LANG_ROCK_SOKOBAN_SAVE_ERROR));
     return false;
 }
 

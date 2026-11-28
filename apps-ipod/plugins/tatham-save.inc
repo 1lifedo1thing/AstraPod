@@ -17,7 +17,7 @@ static bool load_game(void)
 
     if (size > 0 && size <= PUZZLE_SAVE_MAX)
     {
-        rb->splash(0, "Loading...");
+        rb->splash(0, rb->str(LANG_WAIT));
         error = identify_game(&game, read_wrapper, (void *)(intptr_t)fd);
         if (!error && game && !strcmp(game, thegame.name) &&
             rb->lseek(fd, 0, SEEK_SET) == 0)
@@ -34,7 +34,8 @@ static bool load_game(void)
     sfree(game);
     rb->close(fd);
     if (!loaded)
-        rb->splashf(HZ, "%s", error ? error : "Cannot load saved game");
+        rb->splashf(HZ, "%s", error ? error :
+                    (const char *)rb->str(LANG_ROCK_LOAD_GAME_ERROR));
     return loaded;
 }
 
@@ -58,14 +59,14 @@ static void write_wrapper(void *context, const void *buf, int len)
 
 static void save_game(void)
 {
-    rb->splash(0, "Saving...");
+    rb->splash(0, rb->str(LANG_ROCK_SAVING));
 
     char fname[MAX_PATH], temp[MAX_PATH];
     save_fname(fname);
     int len = rb->snprintf(temp, sizeof(temp), "%s.tmp", fname);
     if (len < 0 || (size_t)len >= sizeof(temp))
     {
-        rb->splash(HZ, "Save path is too long");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_PATH_LIMIT));
         return;
     }
 
@@ -76,7 +77,7 @@ static void save_game(void)
     };
     if (output.fd < 0)
     {
-        rb->splash(HZ, "Cannot open temporary save");
+        rb->splash(HZ, rb->str(LANG_ROCK_TEMP_SAVE_ERROR));
         return;
     }
 
@@ -87,7 +88,7 @@ static void save_game(void)
     if (!output.ok || rb->rename(temp, fname) < 0)
     {
         rb->remove(temp);
-        rb->splash(HZ, "Cannot save game");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
     }
     rb->lcd_update();
 }

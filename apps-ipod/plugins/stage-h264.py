@@ -37,7 +37,7 @@ enum plugin_status plugin_start""")
     char selected[MAX_PATH];
     const char *path = request->path;""")
     cut("        rb->splash(HZ * 2, \"No video file\");",
-        "    if (buffer == NULL", """        if (rb->pick_file(selected, sizeof(selected), "/", "Choose MP4 video",
+        "    if (buffer == NULL", """        if (rb->pick_file(selected, sizeof(selected), "/", rb->str(LANG_ROCK_CHOOSE_MP4),
                           ".mp4,.m4v", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         path = selected;
@@ -45,7 +45,7 @@ enum plugin_status plugin_start""")
 
     if (!rb->hw_h264)
     {
-        rb->splash(2 * HZ, "H.264 requires the iPod video decoder");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_H264_NEEDS_DECODER));
         return PLUGIN_OK;
     }
 
@@ -54,7 +54,7 @@ enum plugin_status plugin_start""")
     if (!needed)
     {
         if (!request->probe)
-            rb->splash(2 * HZ, "Unsupported MP4/M4V");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_MP4_UNSUPPORTED));
         return request->probe ? PLUGIN_ERROR : PLUGIN_OK;
     }
     buffer = rb->plugin_claim_scratch(needed, needed, &buffer_size);
@@ -67,7 +67,7 @@ enum plugin_status plugin_start""")
     replace("    rb->plugin_release_audio_buffer();\n", "")
     replace('        rb->splash(HZ * 2, "Not enough video memory");',
             '        if (!request->probe)\n'
-            '            rb->splash(HZ * 2, "Not enough video memory");')
+            '            rb->splash(HZ * 2, rb->str(LANG_OUT_OF_MEMORY));')
     replace('    result = video_h264_play(path, buffer, buffer_size);',
             '''#ifdef HAVE_HW_H264
     if (request->probe)
@@ -351,25 +351,26 @@ size_t video_h264_scratch_size(const char *path)""")
     int code = -1;
     const char *failure = NULL;""")
     replace('    if (!options)\n        rb->splash(0, "Loading video...");',
-            '    if (!options && !probe)\n        rb->splash(0, "Loading video...");')
+            '    if (!options && !probe)\n        rb->splash(0, rb->str(LANG_WAIT));')
     cut("    if (video_fd < 0 || mp4v_demux_read", "    pool.cursor", """\
     failure = video_read_header(video_fd);
     if (failure)
     {
         if (!probe)
-            rb->splash(HZ * 2, "Unsupported MP4/M4V");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_MP4_UNSUPPORTED));
         goto cleanup;
     }
 
 """)
-    for text, stage in (("Not enough video memory", "pool-layout"),
-                        ("MP4 table parse failed", "index"),
-                        ("Unsupported movie duration", "duration")):
+    for text, stage, lang in (
+            ("Not enough video memory", "pool-layout", "LANG_OUT_OF_MEMORY"),
+            ("MP4 table parse failed", "index", "LANG_ROCK_MP4_BAD_INDEX"),
+            ("Unsupported movie duration", "duration", "LANG_ROCK_MP4_DURATION")):
         replace(f'        rb->splash(HZ * 2, "{text}");',
                 f'        failure = "{stage}";\n'
-                f'        if (!probe)\n            rb->splash(HZ * 2, "{text}");')
+                f'        if (!probe)\n            rb->splash(HZ * 2, rb->str({lang}));')
     replace('    if (!options)\n        rb->splash(0, "Loading movie index...");',
-            '    if (!options && !probe)\n        rb->splash(0, "Loading movie index...");')
+            '    if (!options && !probe)\n        rb->splash(0, rb->str(LANG_WAIT));')
     replace('    show_sample = video_resume_load(filepath, demux.num_samples);',
             '    show_sample = probe ? 0 : video_resume_load(filepath, demux.num_samples);')
     replace("""    if (!mp4v_find_keyframe(video_fd, &demux, sample, &sample))
@@ -379,7 +380,7 @@ size_t video_h264_scratch_size(const char *path)""")
         goto cleanup;
     }""")
     replace('    if (!options)\n        rb->splash(0, "Starting video...");',
-            '    if (!options && !probe)\n        rb->splash(0, "Starting video...");')
+            '    if (!options && !probe)\n        rb->splash(0, rb->str(LANG_ROCK_VIDEO_STARTING));')
     cut("    int configure_code = decoder", "    start_tick =", r"""    code = decoder ? rb->hw_h264->configure(decoder, demux.codecdata,
                                             demux.codecdata_len) : -1;
     if (code < 0)
@@ -387,10 +388,13 @@ size_t video_h264_scratch_size(const char *path)""")
         failure = decoder ? "decoder-configure" : "decoder-open";
         if (!probe)
         {
-            char message[64];
-            rb->splash(HZ * 2, decoder ?
-                       video_decoder_reason(code, message, sizeof(message)) :
-                       "Cannot open H.264 decoder");
+            int reason = decoder ? LANG_ROCK_MP4_UNSUPPORTED
+                                 : LANG_ROCK_H264_OPEN_DECODER;
+            if (decoder && code == VPU_H264_PROFILE_ERROR)
+                reason = LANG_ROCK_H264_BASELINE;
+            else if (decoder && code == VPU_H264_LEVEL_ERROR)
+                reason = LANG_ROCK_H264_LEVEL;
+            rb->splash(HZ * 2, rb->str(reason));
         }
         goto cleanup;
     }
@@ -487,7 +491,7 @@ size_t video_h264_scratch_size(const char *path)""")
     replace('        rb->splash(HZ * 2, "Video worker failed");',
             '        failure = "worker-start";\n'
             '        code = -1;\n'
-            '        rb->splash(HZ * 2, "Video worker failed");')
+            '        rb->splash(HZ * 2, rb->str(LANG_ROCK_VIDEO_WORKER_FAILED));')
     replace("        if (pipe.error)\n        {", """        if (pipe.error)
         {
             failure = pipe.read_failed ? "sample-read" : "sample-decode";
@@ -551,8 +555,10 @@ int video_h264_play(const char *filepath,""")
     replace("""static enum video_input_action video_input(bool *paused, long *start_tick,""",
             """static const char *video_picture_label(const struct video_osd *osd)
 {
-    static const char *const labels[] = {"Fit", "Fill", "Stretch"};
-    return labels[osd->picture_mode];
+    static const int labels[] = {
+        LANG_VIDEO_PICTURE_FIT, LANG_VIDEO_PICTURE_FILL, LANG_VIDEO_PICTURE_STRETCH,
+    };
+    return rb->str(labels[osd->picture_mode]);
 }
 
 #include "plugins/video_stock_input.h"

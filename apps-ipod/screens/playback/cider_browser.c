@@ -279,7 +279,7 @@ static const char *search_text(int i, void *ctx)
 static bool search(struct cider_row *out)
 {
     const struct search_provider provider = {
-        .title = "Search",
+        .title = str(LANG_DB_SEARCH),
         .activity = ACTIVITY_DB_SEARCH,
         .scan = search_scan,
         .row_text = search_text,
@@ -419,7 +419,7 @@ int cider_browse(void)
             if (status < 0)
             {
                 play_pending = false;
-                splashf(HZ, "%s could not play the selected item", cider_remote_name());
+                splashf(HZ, str(LANG_REMOTE_PLAY_ITEM_FAILED), cider_remote_name());
             }
         }
         if (show_covers)
@@ -504,7 +504,7 @@ int cider_browse(void)
         if (depth)
             strlcpy(title, history[depth].title, sizeof(title));
         else
-            snprintf(title, sizeof(title), "%s Remote", cider_remote_name());
+            snprintf(title, sizeof(title), str(LANG_REMOTE_PROVIDER_TITLE), cider_remote_name());
         gui_synclist_set_title(&list, title, Icon_Audio);
         list_notice = cider_list_notice(cider_connected(), cider_available(), count,
                                         depth && cider_page_stale());

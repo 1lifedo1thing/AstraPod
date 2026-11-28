@@ -573,7 +573,7 @@ static void format_line(struct playlist_entry* track, char* str,
     else if (track->attr & PLAYLIST_ATTR_QUEUED)
         prefix = "+";
     if (track->attr & PLAYLIST_ATTR_SKIPPED)
-        skipped = "(ERR) ";
+        skipped = str(LANG_PLAYLIST_SKIPPED_ERROR);
     if (display > PLAYLIST_VIEWER_ENTRY_SHOW_FULL_PATH
         && !(track->attr & PLAYLIST_ATTR_RETRIEVE_ID3_ATTEMPTED))
     {
@@ -620,10 +620,11 @@ static void format_line(struct playlist_entry* track, char* str,
 
     if (global_settings.playlist_viewer_indices)
         /* Display playlist index */
-        snprintf(str, len, "%s%d. %s%s%s",
-                 prefix, track->display_index, skipped, display_name, suffix);
+        snprintf(str, len, "%s%d. %s%s%s%s", prefix, track->display_index,
+                 skipped, skipped[0] ? " " : "", display_name, suffix);
     else
-        snprintf(str, len, "%s%s%s%s", prefix, skipped, display_name, suffix);
+        snprintf(str, len, "%s%s%s%s%s",
+                 prefix, skipped, skipped[0] ? " " : "", display_name, suffix);
 }
 
 static enum pv_context_result show_track_info(const struct playlist_entry *current_track)

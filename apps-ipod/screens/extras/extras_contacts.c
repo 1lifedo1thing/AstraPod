@@ -400,11 +400,13 @@ struct addr_edit_ctx {
 static const char *addr_row_name(int i, void *data, char *buf, size_t size)
 {
     (void)data; (void)buf; (void)size;
-    static const char *const names[8] = {
-        "Type", "Street", "City", "Region", "Postal", "Country",
-        "Done", "Delete Address",
+    static const int names[] = {
+        LANG_CONTACT_FIELD_TYPE, LANG_CONTACT_FIELD_STREET,
+        LANG_CONTACT_FIELD_CITY, LANG_CONTACT_FIELD_REGION,
+        LANG_CONTACT_FIELD_POSTAL, LANG_CONTACT_FIELD_COUNTRY,
+        LANG_CONTACT_FIELD_DONE, LANG_CONTACT_DELETE_ADDRESS,
     };
-    return names[i];
+    return str(names[i]);
 }
 
 static const char *addr_row_value(int i, void *data, char *buf, size_t size)
@@ -412,14 +414,15 @@ static const char *addr_row_value(int i, void *data, char *buf, size_t size)
     (void)buf; (void)size;
     struct addr_edit_ctx *ctx = data;
     const struct vcard_addr *a = ctx->a;
+    const char *unset = str(LANG_EXTRAS_FIELD_UNSET);
     switch (i)
     {
         case ADRF_TYPE:    return str(kind_type_lang(a->type));
-        case ADRF_STREET:  return a->street[0] ? a->street : "None";
-        case ADRF_CITY:    return a->city[0] ? a->city : "None";
-        case ADRF_REGION:  return a->region[0] ? a->region : "None";
-        case ADRF_POSTAL:  return a->postal[0] ? a->postal : "None";
-        case ADRF_COUNTRY: return a->country[0] ? a->country : "None";
+        case ADRF_STREET:  return a->street[0] ? a->street : unset;
+        case ADRF_CITY:    return a->city[0] ? a->city : unset;
+        case ADRF_REGION:  return a->region[0] ? a->region : unset;
+        case ADRF_POSTAL:  return a->postal[0] ? a->postal : unset;
+        case ADRF_COUNTRY: return a->country[0] ? a->country : unset;
         default:           return NULL;
     }
 }
@@ -440,10 +443,10 @@ static int run_addr_editor(struct vcard_addr *a, bool allow_delete)
     int sel = 0, action, ret = 1;
 
     ui_scene_open_page(&scene, "con-addr-push");
-    sb_set_persistent_title("Address", Icon_NOICON, SCREEN_MAIN);
+    sb_set_persistent_title(str(LANG_CONTACT_ADDRESS), Icon_NOICON, SCREEN_MAIN);
     viewportmanager_theme_enable(SCREEN_MAIN, true, NULL);
     gui_synclist_init(&list, addr_row_name, &ctx, false, 1, NULL);
-    gui_synclist_set_title(&list, "Address", Icon_NOICON);
+    gui_synclist_set_title(&list, str(LANG_CONTACT_ADDRESS), Icon_NOICON);
     gui_synclist_set_row_callbacks(&list, addr_row_kind, addr_row_value, NULL);
     gui_synclist_set_nb_items(&list, ctx.count);
     gui_synclist_select_item(&list, sel);
@@ -461,7 +464,7 @@ static int run_addr_editor(struct vcard_addr *a, bool allow_delete)
                     str(LANG_CONTACTS_HOME), str(LANG_CONTACTS_WORK),
                     str(LANG_CONTACTS_OTHER),
                 };
-                int r = c_show_choice("Address Type", opts, 3, a->type);
+                int r = c_show_choice(str(LANG_CONTACT_ADDRESS_TYPE), opts, 3, a->type);
                 if (r == -2) { ret = -1; break; }
                 if (r >= 0) a->type = (enum vcard_kind_type)r;
             }
@@ -485,7 +488,7 @@ static int run_addr_editor(struct vcard_addr *a, bool allow_delete)
                 ret = 2;
                 break;
             }
-            sb_set_persistent_title("Address", Icon_NOICON, SCREEN_MAIN);
+            sb_set_persistent_title(str(LANG_CONTACT_ADDRESS), Icon_NOICON, SCREEN_MAIN);
             gui_synclist_draw(&list);
         }
         else if (action == ACTION_STD_CANCEL || action == ACTION_STD_MENU)
@@ -561,26 +564,26 @@ static const char *ce_row_name(int i, void *data, char *buf, size_t size)
     struct ce_row r = ctx->rows[i];
     switch (r.kind)
     {
-        case CE_FIRST:     return "First Name";
-        case CE_LAST:      return "Last Name";
-        case CE_ORG:       return "Organisation";
+        case CE_FIRST:     return str(LANG_CONTACT_FIRST_NAME);
+        case CE_LAST:      return str(LANG_CONTACT_LAST_NAME);
+        case CE_ORG:       return str(LANG_CONTACT_ORGANISATION);
         case CE_PHONE:
             return str(phone_type_lang(ctx->vc->phones[r.index].type));
-        case CE_ADD_PHONE: return "Add Phone";
+        case CE_ADD_PHONE: return str(LANG_CONTACT_ADD_PHONE);
         case CE_EMAIL:
-            snprintf(buf, size, "%s Email",
+            snprintf(buf, size, str(LANG_CONTACT_TYPED_EMAIL),
                      str(kind_type_lang(ctx->vc->emails[r.index].type)));
             return buf;
-        case CE_ADD_EMAIL: return "Add Email";
+        case CE_ADD_EMAIL: return str(LANG_CONTACT_ADD_EMAIL);
         case CE_ADDR:
-            snprintf(buf, size, "%s Address",
+            snprintf(buf, size, str(LANG_CONTACT_TYPED_ADDRESS),
                      str(kind_type_lang(ctx->vc->addrs[r.index].type)));
             return buf;
-        case CE_ADD_ADDR:  return "Add Address";
-        case CE_BDAY:      return "Birthday";
+        case CE_ADD_ADDR:  return str(LANG_CONTACT_ADD_ADDRESS);
+        case CE_BDAY:      return str(LANG_EXTRAS_ALARMS_BIRTHDAY);
         case CE_NOTE:      return str(LANG_CONTACTS_NOTES);
         case CE_SAVE:      return str(LANG_SAVE);
-        case CE_DELETE:    return "Delete Contact";
+        case CE_DELETE:    return str(LANG_CONTACT_DELETE);
         default:           return "";
     }
 }
@@ -590,11 +593,12 @@ static const char *ce_row_value(int i, void *data, char *buf, size_t size)
     struct ce_ctx *ctx = data;
     const struct vcard_contact *vc = ctx->vc;
     struct ce_row r = ctx->rows[i];
+    const char *unset = str(LANG_EXTRAS_FIELD_UNSET);
     switch (r.kind)
     {
-        case CE_FIRST: return vc->first[0] ? vc->first : "None";
-        case CE_LAST:  return vc->last[0] ? vc->last : "None";
-        case CE_ORG:   return vc->org[0] ? vc->org : "None";
+        case CE_FIRST: return vc->first[0] ? vc->first : unset;
+        case CE_LAST:  return vc->last[0] ? vc->last : unset;
+        case CE_ORG:   return vc->org[0] ? vc->org : unset;
         case CE_PHONE: return vc->phones[r.index].value;
         case CE_EMAIL: return vc->emails[r.index].value;
         case CE_ADDR:
@@ -602,15 +606,15 @@ static const char *ce_row_value(int i, void *data, char *buf, size_t size)
             const struct vcard_addr *a = &vc->addrs[r.index];
             if (a->street[0]) return a->street;
             if (a->city[0]) return a->city;
-            return "Edit";
+            return str(LANG_EDIT);
         }
         case CE_BDAY:
             if (!vc->has_bday)
-                return "None";
+                return unset;
             snprintf(buf, size, "%04d-%02d-%02d",
                      vc->bday.year, vc->bday.month, vc->bday.day);
             return buf;
-        case CE_NOTE:  return vc->note[0] ? vc->note : "None";
+        case CE_NOTE:  return vc->note[0] ? vc->note : unset;
         default:       return NULL;
     }
 }
@@ -636,7 +640,7 @@ static int pick_phone_type(enum vcard_phone_type cur)
     const char *opts[VCARD_TEL_TYPE_COUNT];
     for (int i = 0; i < VCARD_TEL_TYPE_COUNT; i++)
         opts[i] = str(phone_type_lang((enum vcard_phone_type)i));
-    return c_show_choice("Phone Type", opts, VCARD_TEL_TYPE_COUNT, cur);
+    return c_show_choice(str(LANG_CONTACT_PHONE_TYPE), opts, VCARD_TEL_TYPE_COUNT, cur);
 }
 
 static int pick_kind_type(const char *title, enum vcard_kind_type cur)
@@ -653,7 +657,7 @@ static int run_contact_editor(struct vcard_contact *vc)
     struct ce_ctx ctx = { .vc = vc, .dirty = false };
     struct gui_synclist list;
     struct ui_scene scene = {0};
-    const char *title = vc->is_existing ? "Edit Contact" : "New Contact";
+    const char *title = vc->is_existing ? str(LANG_CONTACT_EDIT) : str(LANG_CONTACT_NEW);
     int sel = 0, action, ret = 0;
 
     ce_rebuild(&ctx);
@@ -677,10 +681,10 @@ static int run_contact_editor(struct vcard_contact *vc)
         if (action == ACTION_STD_CONTEXT &&
             (r.kind == CE_PHONE || r.kind == CE_EMAIL))
         {
-            static const char *const opts[3] = {
-                "Edit", "Change Type", "Delete"
+            const char *const opts[3] = {
+                str(LANG_EDIT), str(LANG_CONTACT_CHANGE_TYPE), str(LANG_DELETE)
             };
-            int ch = c_show_choice(r.kind == CE_PHONE ? "Phone" : "Email",
+            int ch = c_show_choice(r.kind == CE_PHONE ? str(LANG_CONTACT_PHONE) : str(LANG_CONTACT_EMAIL),
                                    opts, 3, 0);
             if (ch == -2) { ret = GO_TO_ROOT; break; }
             if (r.kind == CE_PHONE)
@@ -720,7 +724,7 @@ static int run_contact_editor(struct vcard_contact *vc)
                 }
                 else if (ch == 1)
                 {
-                    int t = pick_kind_type("Email Type",
+                    int t = pick_kind_type(str(LANG_CONTACT_EMAIL_TYPE),
                                            vc->emails[r.index].type);
                     if (t == -2) { ret = GO_TO_ROOT; break; }
                     if (t >= 0)
@@ -824,7 +828,7 @@ static int run_contact_editor(struct vcard_contact *vc)
             else if (r.kind == CE_ADD_EMAIL &&
                      vc->email_count < VCARD_MAX_EMAILS)
             {
-                int t = pick_kind_type("Email Type", VCARD_KIND_WORK);
+                int t = pick_kind_type(str(LANG_CONTACT_EMAIL_TYPE), VCARD_KIND_WORK);
                 if (t == -2) { ret = GO_TO_ROOT; break; }
                 if (t >= 0)
                 {
@@ -872,14 +876,14 @@ static int run_contact_editor(struct vcard_contact *vc)
             {
                 if (vc->has_bday)
                 {
-                    static const char *const opts[2] = {
-                        "Change Birthday", "Clear Birthday"
+                    const char *const opts[2] = {
+                        str(LANG_CONTACT_CHANGE_BIRTHDAY), str(LANG_CONTACT_CLEAR_BIRTHDAY)
                     };
-                    int ch = c_show_choice("Birthday", opts, 2, 0);
+                    int ch = c_show_choice(str(LANG_EXTRAS_ALARMS_BIRTHDAY), opts, 2, 0);
                     if (ch == -2) { ret = GO_TO_ROOT; break; }
                     if (ch == 0)
                     {
-                        int pr = extras_pick_date("Birthday", vc->first,
+                        int pr = extras_pick_date(str(LANG_EXTRAS_ALARMS_BIRTHDAY), vc->first,
                                                   &vc->bday, 1900, 2099);
                         if (pr < 0) { ret = GO_TO_ROOT; break; }
                         if (pr > 0) ctx.dirty = true;
@@ -893,7 +897,7 @@ static int run_contact_editor(struct vcard_contact *vc)
                 else
                 {
                     vc->bday = (struct extras_date){ 1990, 1, 1 };
-                    int pr = extras_pick_date("Birthday", vc->first,
+                    int pr = extras_pick_date(str(LANG_EXTRAS_ALARMS_BIRTHDAY), vc->first,
                                               &vc->bday, 1900, 2099);
                     if (pr < 0) { ret = GO_TO_ROOT; break; }
                     if (pr > 0) { vc->has_bday = true; ctx.dirty = true; }
@@ -911,11 +915,11 @@ static int run_contact_editor(struct vcard_contact *vc)
                     ret = 1;
                     break;
                 }
-                splash(HZ, "Could not save contact");
+                splash(HZ, str(LANG_CONTACT_SAVE_FAILED));
             }
             else if (r.kind == CE_DELETE)
             {
-                int c = c_confirm("Delete this contact?",
+                int c = c_confirm(str(LANG_CONTACT_DELETE_CONFIRM),
                                   LANG_DELETE, LANG_DIAG_CANCEL);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 1)
@@ -925,7 +929,7 @@ static int run_contact_editor(struct vcard_contact *vc)
                         ret = 2;
                         break;
                     }
-                    splash(HZ, "Could not delete contact");
+                    splash(HZ, str(LANG_CONTACT_DELETE_FAILED));
                 }
             }
             ce_rebuild(&ctx);
@@ -938,14 +942,14 @@ static int run_contact_editor(struct vcard_contact *vc)
         {
             if (ctx.dirty)
             {
-                int c = c_confirm("Save changes?", LANG_SAVE, LANG_EXTRAS_DISCARD);
+                int c = c_confirm(str(LANG_EXTRAS_SAVE_CHANGES), LANG_SAVE, LANG_EXTRAS_DISCARD);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 2) continue;
                 if (c == 1)
                 {
                     if (!vcard_save(CONTACTS_DIR, vc))
                     {
-                        splash(HZ, "Could not save contact");
+                        splash(HZ, str(LANG_CONTACT_SAVE_FAILED));
                         gui_synclist_draw(&list);
                         continue;
                     }
@@ -1131,13 +1135,13 @@ static void page_build_from_vcard(const struct vcard_contact *vc,
         page_add(p, G_ADDRESS, str(kind_type_lang(vc->addrs[i].type)), out);
     }
     if (vc->org[0] && strcmp(vc->org, p->name) != 0)
-        page_add(p, G_INFO, "Org", vc->org);
+        page_add(p, G_INFO, str(LANG_CONTACT_ORG_SHORT), vc->org);
     if (vc->has_bday)
     {
         char bbuf[16];
         snprintf(bbuf, sizeof(bbuf), "%04d-%02d-%02d",
                  vc->bday.year, vc->bday.month, vc->bday.day);
-        page_add(p, G_INFO, "Birthday", bbuf);
+        page_add(p, G_INFO, str(LANG_EXTRAS_ALARMS_BIRTHDAY), bbuf);
     }
     if (vc->note[0])
         page_add(p, G_NOTE, str(LANG_CONTACTS_NOTES), vc->note);
@@ -1320,8 +1324,8 @@ static int page_show(struct vcard_contact *vc, struct page *p)
         }
         else if (action == ACTION_STD_CONTEXT)
         {
-            static const char *const opts[2] = {
-                "Edit Contact", "Delete Contact"
+            const char *const opts[2] = {
+                str(LANG_CONTACT_EDIT), str(LANG_CONTACT_DELETE)
             };
             viewportmanager_theme_undo(SCREEN_MAIN, false);
             int ch = c_show_choice(p->name, opts, 2, 0);
@@ -1349,7 +1353,7 @@ static int page_show(struct vcard_contact *vc, struct page *p)
             }
             else if (ch == 1)
             {
-                int cf = c_confirm("Delete this contact?",
+                int cf = c_confirm(str(LANG_CONTACT_DELETE_CONFIRM),
                                    LANG_DELETE, LANG_DIAG_CANCEL);
                 viewportmanager_theme_enable(SCREEN_MAIN, true, &content);
                 if (cf < 0) { ret = GO_TO_ROOT; break; }
@@ -1410,7 +1414,7 @@ static void paint_empty_contacts(int head_font, int body_font)
     int sf = body_font >= 0 ? body_font : f;
     content.font = sf;
     content.fg_pattern = stock ? SUB_RGB : ui_theme_rgb565(UI_COLOR_MUTED);
-    const char *hint = "SELECT: New Contact";
+    const char *hint = str(LANG_CONTACT_NEW_HINT);
     font_getstringsize((const unsigned char *)hint, &w, &ht, sf);
     d->putsxy((content.width - w) / 2, content.height / 2 + 10,
               (const unsigned char *)hint);
@@ -1498,8 +1502,8 @@ static int show_list(struct contacts *cs, struct page *p,
             }
             if (action == ACTION_STD_CONTEXT)
             {
-                static const char *const opts[3] = {
-                    "New Contact", "Edit Contact", "Delete Contact"
+                const char *const opts[3] = {
+                    str(LANG_CONTACT_NEW), str(LANG_CONTACT_EDIT), str(LANG_CONTACT_DELETE)
                 };
                 gui_synclist_scroll_stop(&list);
                 viewportmanager_theme_undo(SCREEN_MAIN, false);
@@ -1526,7 +1530,7 @@ static int show_list(struct contacts *cs, struct page *p,
                 }
                 else if (ch == 2)
                 {
-                    int cf = c_confirm("Delete this contact?",
+                    int cf = c_confirm(str(LANG_CONTACT_DELETE_CONFIRM),
                                        LANG_DELETE, LANG_DIAG_CANCEL);
                     if (cf < 0) { ret = GO_TO_ROOT; open = false; }
                     else if (cf == 1)

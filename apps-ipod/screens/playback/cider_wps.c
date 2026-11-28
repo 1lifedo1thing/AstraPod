@@ -1,5 +1,6 @@
 /* Native WPS source data, no layout or input loop. GPL version 2+. */
 #include "config.h"
+#include "lang.h"
 #include "misc.h"
 #include "draw/bmp.h"
 #include "settings/settings.h"
@@ -136,7 +137,7 @@ bool cider_wps_poll(void)
     if (!cider_play_pending()) return true;
     if (cider_play_status() < 0)
     {
-        splashf(HZ, "%s play failed", cider_remote_name());
+        splashf(HZ, str(LANG_REMOTE_PLAY_FAILED), cider_remote_name());
         return !cider_connected() || cider_active();
     }
     return true;

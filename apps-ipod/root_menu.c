@@ -1503,7 +1503,7 @@ MENUITEM_RETURNVALUE(system_menu_, ID2P(LANG_SYSTEM), GO_TO_SYSTEM_SCREEN,
 static char *cider_item_name(int selected, void *data, char *buf, size_t size)
 {
     (void)selected; (void)data;
-    snprintf(buf, size, "%s Remote", cider_remote_name());
+    snprintf(buf, size, str(LANG_REMOTE_PROVIDER_TITLE), cider_remote_name());
     return buf;
 }
 MENUITEM_RETURNVALUE_DYNTEXT(cider_item, GO_TO_CIDER, item_callback,

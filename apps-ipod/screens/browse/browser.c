@@ -782,10 +782,10 @@ bool check_rockboxdir(void)
            If .rockbox is missing, it wouldn't work anyway */
         FOR_NB_SCREENS(i)
             screens[i].clear_display();
-        splash(HZ*2, "No .rockbox directory");
+        splash(HZ*2, str(LANG_ROCKBOX_DIRECTORY_MISSING));
         FOR_NB_SCREENS(i)
             screens[i].clear_display();
-        splash(HZ*2, "Installation incomplete");
+        splash(HZ*2, str(LANG_INSTALLATION_INCOMPLETE));
         return false;
     }
     return true;

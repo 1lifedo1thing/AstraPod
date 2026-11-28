@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "config.h"
+#include "lang.h"
 #include "system.h"
 #include "string-extra.h"
 #include "file.h"
@@ -154,8 +155,6 @@ static void line(struct parser *p, char *text)
             if (!p->end || (same_kind &&
                             p->event.end.seconds > p->event.start.seconds))
             {
-                if (!p->event.title[0])
-                    strlcpy(p->event.title, "Event", sizeof(p->event.title));
                 events[event_count++] = p->event;
             }
         }
@@ -272,8 +271,9 @@ bool calendar_ics_on(int year, int month, int day,
             return true;
         any = true;
         char label[64];
+        const char *title = e->title[0] ? e->title : (const char *)str(LANG_CALENDAR_EVENT_FALLBACK);
         if (e->start.all_day || date > e->first)
-            found(e->title, data);
+            found(title, data);
         else
         {
             struct tm local;
@@ -282,7 +282,7 @@ bool calendar_ics_on(int year, int month, int day,
             else
                 gmtime_r(&e->start.seconds, &local);
             snprintf(label, sizeof(label), "%02u:%02u %.55s",
-                     (unsigned)local.tm_hour, (unsigned)local.tm_min, e->title);
+                     (unsigned)local.tm_hour, (unsigned)local.tm_min, title);
             found(label, data);
         }
     }

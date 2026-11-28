@@ -40,6 +40,8 @@
 #include "lcd.h"
 #include "font.h"
 #include "kernel.h"
+#include "lang.h"
+#include "settings/settings.h"
 #include "audio.h"            /* audio_status */
 #include "audio/beat_analyse.h"
 #include "audio/beat_track.h"
@@ -347,7 +349,7 @@ bool spike_tap_screen(void)
 
     if (!(audio_status() & AUDIO_STATUS_PLAY))
     {
-        splash(HZ * 2, "Play a track first");
+        splash(HZ * 2, ID2P(LANG_SPIKE_PLAY_TRACK_FIRST));
         return false;
     }
 

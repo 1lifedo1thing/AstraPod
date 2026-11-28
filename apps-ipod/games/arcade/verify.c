@@ -96,7 +96,8 @@ static int effect(struct vm *vm, const uint8_t *p, int *pops, int *pushes)
     case OP_CALL: {
         uint32_t f = u16at(p + 1);
         if (f >= vm->nfns)
-            return vm_fail(vm, "this game file is damaged: ", "call", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "call");
         *pops = vm->fns[f].arity;
         break;
     }
@@ -106,13 +107,15 @@ static int effect(struct vm *vm, const uint8_t *p, int *pops, int *pushes)
     case OP_NCALL: {
         uint32_t slot = u16at(p + 1), argc = p[3];
         if (slot >= arcade_api_count || !arcade_impl[slot])
-            return vm_fail(vm, "This game needs a newer AstraPod", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_VERSION,
+                                "This game needs a newer AstraPod", "");
         const struct native_def *d = &arcade_api[slot];
         if (d->level > vm->music)
             return vm_fail(vm, "this game uses the music without "
                            "declaring it", "", "");
         if (d->parts ? argc < 1 : (argc < d->min || argc > d->max))
-            return vm_fail(vm, "this game file is damaged: ", "arguments", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "arguments");
         *pops = (int)argc;
         *pushes = d->ret;
         break;
@@ -123,7 +126,8 @@ static int effect(struct vm *vm, const uint8_t *p, int *pops, int *pushes)
     case OP_NEWOBJ: {
         uint32_t s = u16at(p + 1);
         if (s >= vm->ncshapes)
-            return vm_fail(vm, "this game file is damaged: ", "shape", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "shape");
         *pops = vm->shapes[vm->cshape[s]].nkeys;
         break;
     }
@@ -169,9 +173,11 @@ static int verify_fn(struct vm *vm, uint32_t fi, uint8_t *scratch,
     uint32_t len = f->len, pc;
     /* height, a word aligned, then work and start, as laid out below */
     if ((((uint64_t)len * 2 + 3) & ~(uint64_t)3) + (uint64_t)len * 5 > room)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     if (f->arity > f->nlocals)
-        return vm_fail(vm, "this game file is damaged: ", "locals", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                            "this game file is damaged: ", "locals");
     uint16_t *height = (uint16_t *)scratch;
     uint32_t *work = (uint32_t *)(scratch + ((len * 2 + 3) & ~3u));
     uint8_t *start = scratch + ((len * 2 + 3) & ~3u) + len * 4;
@@ -181,12 +187,15 @@ static int verify_fn(struct vm *vm, uint32_t fi, uint8_t *scratch,
     for (pc = 0; pc < len;) {
         int op = code[pc];
         if (op >= OP_COUNT)
-            return vm_fail(vm, "this game file is damaged: ", "opcode", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "opcode");
         uint32_t n = (uint32_t)size_of(op);
         if (n > len - pc)
-            return vm_fail(vm, "this game file is damaged: ", "truncated", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "truncated");
         if (!operands_ok(vm, f, code + pc))
-            return vm_fail(vm, "this game file is damaged: ", "operand", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "operand");
         start[pc] = 1;
         pc += n;
     }
@@ -196,7 +205,8 @@ static int verify_fn(struct vm *vm, uint32_t fi, uint8_t *scratch,
         int32_t off = (int16_t)u16at(code + pc + 1);
         int64_t t = (int64_t)pc + 3 + off;
         if (t < 0 || t >= len || !start[t])
-            return vm_fail(vm, "this game file is damaged: ", "jump", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "jump");
     }
 
     uint32_t nwork = 0, max = 0;
@@ -209,10 +219,12 @@ static int verify_fn(struct vm *vm, uint32_t fi, uint8_t *scratch,
         if (!effect(vm, p, &pops, &pushes))
             return 0;
         if (h < pops)
-            return vm_fail(vm, "this game file is damaged: ", "stack", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "stack");
         if (p[0] == OP_RET || p[0] == OP_RETNULL) {
             if (h != pops)
-                return vm_fail(vm, "this game file is damaged: ", "return", "");
+                return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                    "this game file is damaged: ", "return");
             continue;
         }
         int after = h - pops + pushes;
@@ -231,16 +243,19 @@ static int verify_fn(struct vm *vm, uint32_t fi, uint8_t *scratch,
         }
         for (int i = 0; i < nto; i++) {
             if (to[i] >= len)
-                return vm_fail(vm, "this game file is damaged: ", "end", "");
+                return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                    "this game file is damaged: ", "end");
             if (height[to[i]] == 0xffff) {
                 height[to[i]] = (uint16_t)hs[i];
                 work[nwork++] = to[i];
             } else if (height[to[i]] != hs[i])
-                return vm_fail(vm, "this game file is damaged: ", "paths", "");
+                return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                    "this game file is damaged: ", "paths");
         }
     }
     if (max > f->maxstack)
-        return vm_fail(vm, "this game file is damaged: ", "stack size", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                            "this game file is damaged: ", "stack size");
     if ((uint32_t)f->nlocals + f->maxstack + STACK_SLACK > STACK_VALUES)
         return vm_fail(vm, "a function needs more stack than a game has",
                        "", "");
@@ -253,10 +268,12 @@ int verify_cart(struct vm *vm)
     uint8_t *scratch = MEM(vm, base);
     uint32_t room = vm->size - base;
     if (vm->entry[1] == NONE || vm->entry[2] == NONE)
-        return vm_fail(vm, "this game file is damaged: ", "entries", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                            "this game file is damaged: ", "entries");
     for (int i = 0; i < 4; i++)
         if (vm->entry[i] != NONE && vm->entry[i] >= vm->nfns)
-            return vm_fail(vm, "this game file is damaged: ", "entries", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "entries");
     for (uint32_t i = 0; i < vm->nfns; i++)
         if (!verify_fn(vm, i, scratch, room))
             return 0;

@@ -55,7 +55,7 @@ if src.name == "chessbox.c":
     fd = rb->open(SAVE_FILE ".tmp", O_WRONLY | O_CREAT | O_EXCL, 0666);
     if (fd < 0)
     {
-        rb->splash(HZ, "Could not save position");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
         return;
     }""")
     save = re.sub(r"rb->write\(fd, ([^;]+), ([^,;]+)\);",
@@ -67,7 +67,7 @@ if src.name == "chessbox.c":
     if (!write_ok || rb->rename(SAVE_FILE ".tmp", SAVE_FILE) < 0)
     {
         rb->remove(SAVE_FILE ".tmp");
-        rb->splash(HZ, "Could not save position");
+        rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
     }""")
     replace(source[start:end], save)
     start = source.index("static struct pgn_game_node* cb_restoreposition (")
@@ -120,7 +120,7 @@ if src.name == "chessbox.c":
 
 invalid:
     rb->close(fd);
-    rb->splash(2 * HZ, "Invalid saved position");
+    rb->splash(2 * HZ, rb->str(LANG_ROCK_LOAD_GAME_ERROR));
     GNUChess_Initialize();
     return pgn_init_game();
 }""")
@@ -307,11 +307,11 @@ elif src.name == "goban.c":
     replace("                save_game (DEFAULT_SAVE);", """                if (rb->plugin_usb_taken())
                     return PLUGIN_USB_CONNECTED;
                 if (!save_game (DEFAULT_SAVE))
-                    rb->splash (2 * HZ, "Autosave failed");""", count=1)
+                    rb->splash (2 * HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));""", count=1)
     replace("static void\nglobal_setup (void)", "static bool\nglobal_setup (void)")
     replace("    setup_sgf ();", """    if (!setup_sgf ())
     {
-        rb->splash (2 * HZ, "Goban cannot open its workspace");
+        rb->splash (2 * HZ, rb->str(LANG_ROCK_GOBAN_WORKSPACE_FAILED));
         return false;
     }""")
     replace("\n}\n\nenum main_menu_selections", "\n    return true;\n}\n\nenum main_menu_selections")
@@ -319,7 +319,7 @@ elif src.name == "goban.c":
             "            if (rb->kbd_input(new_save_file, SAVE_FILE_LENGTH, NULL) < 0)")
 elif src.parent.name == "goban" and src.name == "game.c":
     replace("""        rb->splash (3 * HZ, "Unable to parse SGF file.  Will overwrite.");""",
-            """        rb->splash (2 * HZ, "Unable to parse SGF file.");""")
+            """        rb->splash (2 * HZ, rb->str(LANG_ROCK_GOBAN_SGF_INVALID));""")
     replace("    post_game_setup_sgf ();\n\n    if (!parse_failed)", """    if (parse_failed)
         return false;
 

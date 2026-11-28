@@ -43,22 +43,26 @@ int sound_load(struct vm *vm)
     if (!p)
         return 1;
     if (end - p < 2)
-        return vm_fail(vm, "this game file is damaged: ", "sounds", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                            "this game file is damaged: ", "sounds");
     uint32_t n = le16(p);
     p += 2;
     uint32_t at = perm_alloc(vm, n * sizeof(struct sfxinfo) + 8);
     if (!at)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->sfxdir = MEM(vm, at);
     for (uint32_t i = 0; i < n; i++) {
         struct sfxinfo *s = &vm->sfxdir[i];
         if (end - p < 6)
-            return vm_fail(vm, "this game file is damaged: ", "sounds", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "sounds");
         s->n = le16(p) | le16(p + 2) << 16;
         s->scale = (int32_t)le16(p + 4);
         p += 6;
         if (!s->scale || s->scale > 259 || s->n > (uint32_t)(end - p))
-            return vm_fail(vm, "this game file is damaged: ", "sounds", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: ", "sounds");
         s->data = (const int8_t *)p;
         p += s->n;
     }

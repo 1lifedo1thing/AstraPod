@@ -311,6 +311,19 @@ void arcade_set_ceiling(struct vm *vm, uint32_t units);
 int arcade_where(const struct vm *vm, uint32_t *fns, int max, uint32_t *pc,
                  int32_t *native);
 
+/* Player-facing categories. arcade_error() carries developer diagnostics. */
+enum arcade_error_kind
+{
+    ARCADE_ERROR_NONE,
+    ARCADE_ERROR_GENERIC,
+    ARCADE_ERROR_DAMAGED,
+    ARCADE_ERROR_VERSION,
+    ARCADE_ERROR_MEMORY,
+    ARCADE_ERROR_STALLED,
+};
+
+enum arcade_error_kind arcade_error_category(const struct vm *vm);
+
 /* NULL while the cart is running; otherwise what stopped it, and where:
  * the source file, line and function, when known. */
 const char *arcade_error(const struct vm *vm, const char **file,

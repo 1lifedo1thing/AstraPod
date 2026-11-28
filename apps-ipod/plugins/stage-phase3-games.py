@@ -64,7 +64,7 @@ def rockpaint(s):
                     current_font_id = rb->font_load(buffer->text.font );
                     rb->lcd_setfont(current_font_id);
                 }''', '''                if (rb->pick_file(buffer->text.font, MAX_PATH, FONT_DIR,
-                                  "Choose Font", ".fnt", 0, true) > 0)
+                                  rb->str(LANG_ROCK_CHOOSE_FONT), ".fnt", 0, true) > 0)
                 {
                     rb->lcd_setfont(FONT_SYSFIXED);
                     rb->font_unload(current_font_id);
@@ -72,7 +72,7 @@ def rockpaint(s):
                     if (current_font_id >= 0)
                         rb->lcd_setfont(current_font_id);
                     else
-                        rb->splash(HZ, "Cannot load font");
+                        rb->splash(HZ, rb->str(LANG_ROCK_FONT_LOAD_ERROR));
                 }''')
     s = replace(s, "                                  buffer->text.text );",
                 "                                  (const unsigned char *)buffer->text.text,\n"
@@ -85,17 +85,17 @@ def rockpaint(s):
 ''' + s[end:]
     s = replace(s, "    int multi;\n", "    int multi;\n    char path[MAX_PATH];\n")
     s = replace(s, "if( browse( filename, MAX_PATH, \"/\" ) )",
-                'if (rb->pick_file(path, sizeof(path), "/", "Load Bitmap",\n'
+                'if (rb->pick_file(path, sizeof(path), "/", rb->str(LANG_ROCK_CHOOSE_IMAGE),\n'
                 '                                  ".bmp", 0, false) > 0)')
     s = replace(s, "if( load_bitmap( filename ) <= 0 )",
                 "if (load_bitmap(path) <= 0)")
     s = replace(s, '''                        rb->splashf( 1*HZ, "Error while loading %s",
                                     filename );
                         clear_drawing();''', '''
-                        rb->splashf(HZ, "Cannot load %s", path);'''.lstrip("\n"))
+                        rb->splashf(HZ, rb->str(LANG_ROCK_BITMAP_LOAD_FAILED), path);'''.lstrip("\n"))
     s = replace(s, '''                        rb->splashf( 1*HZ, "Image loaded (%s)", filename );''',
                 '''                        rb->strlcpy(filename, path, sizeof(filename));
-                        rb->splashf(1 * HZ, "Image loaded (%s)", filename);''')
+                        rb->splashf(1 * HZ, rb->str(LANG_ROCK_BITMAP_LOADED), filename);''')
     start = s.index("                if (!filename[0])")
     end = s.index("                break;", start)
     s = s[:start] + '''                rb->strlcpy(path, filename[0] ? filename : "/", sizeof(path));
@@ -104,12 +104,12 @@ def rockpaint(s):
                     if (!check_extention(path, ".bmp") &&
                         rb->strlcat(path, ".bmp", sizeof(path)) >= sizeof(path))
                     {
-                        rb->splash(HZ, "Filename too long");
+                        rb->splash(HZ, rb->str(LANG_ROCK_FILENAME_LONG));
                         break;
                     }
                     if (rb->file_exists(path))
                     {
-                        const char *lines[] = {"Replace bitmap?", path};
+                        const char *lines[] = {rb->str(LANG_ROCK_REPLACE_FILE), path};
                         const struct text_message message = {lines, 2};
                         if (rb->gui_syncyesno_run(&message, NULL, NULL) != YESNO_YES)
                             break;
@@ -117,10 +117,10 @@ def rockpaint(s):
                     if (save_bitmap(path) > 0)
                     {
                         rb->strlcpy(filename, path, sizeof(filename));
-                        rb->splashf(HZ, "File saved (%s)", filename);
+                        rb->splashf(HZ, rb->str(LANG_ROCK_FILE_SAVED), filename);
                     }
                     else
-                        rb->splash(HZ, "Cannot save bitmap");
+                        rb->splash(HZ, rb->str(LANG_ROCK_BITMAP_SAVE_FAILED));
                 }
 ''' + s[end:]
     s = replace(s, '''                if (!audio_buf)
@@ -139,7 +139,7 @@ def rockpaint(s):
     end = s.index("    buffer = (union buf*)", start)
     s = s[:start] + '''    if (!temp || buffer_size < sizeof(*buffer) + 3)
     {
-        rb->splash(HZ, "Not enough memory");
+        rb->splash(HZ, rb->str(LANG_OUT_OF_MEMORY));
         return PLUGIN_ERROR;
     }
 ''' + s[end:]
@@ -278,7 +278,7 @@ def sokoban(s):
         if (rb->close(fd) < 0 || !ok)
         {
             if (!silent)
-                rb->splash(HZ * 2, "Invalid Sokoban save");
+                rb->splash(HZ * 2, rb->str(LANG_ROCK_LOAD_GAME_ERROR));
             return false;
         }
 ''' + s[end:]

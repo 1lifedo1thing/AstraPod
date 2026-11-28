@@ -144,12 +144,12 @@ static void load_font(void)
 static void font_menu(void)
 {
     char path[MAX_PATH];
-    if (rb->pick_file(path, sizeof(path), FONT_DIR, "Choose a font",
+    if (rb->pick_file(path, sizeof(path), FONT_DIR, rb->str(LANG_ROCK_CHOOSE_FONT),
                       ".fnt.pbf", 0, false) <= 0)
         return;
     if (!new_font(path))
     {
-        rb->splash(HZ, "Unable to load font");
+        rb->splash(HZ, rb->str(LANG_ROCK_FONT_LOAD_ERROR));
         return;
     }
     char temp[MAX_PATH];
@@ -157,5 +157,5 @@ static void font_menu(void)
     size_t size = rb->strlen(path);
     if (config < 0 || !end_replace(config, temp, CONFIG_FILE,
                          rb->write(config, path, size) == (ssize_t)size))
-        rb->splash(HZ, "Font choice not saved");
+        rb->splash(HZ, rb->str(LANG_ROCK_FONT_SAVE_ERROR));
 }

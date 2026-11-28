@@ -46,11 +46,12 @@ $(BUILDDIR)/lang_enum.h: $(BUILDDIR)/lang/lang.h $(TOOLSDIR)/genlang
 
 # NOTE: for some weird reasons in GNU make, multi targets rules WITH patterns actually express
 # the fact that the two files are created as the result of one invocation of the rule
-$(BUILDDIR)/%.lng $(BUILDDIR)/%.vstrings: $(ROOTDIR)/%.lang $(APPSDIR)/lang/$(ENGLISH).lang $(APPSBUILDDIR)/genlang-features $(TOOLSDIR)/genlang $(TOOLSDIR)/updatelang
+$(BUILDDIR)/%.lng $(BUILDDIR)/%.vstrings: $(ROOTDIR)/%.lang $(APPSDIR)/lang/$(ENGLISH).lang $(APPSBUILDDIR)/genlang-features $(TOOLSDIR)/genlang $(TOOLSDIR)/updatelang $(APPSDIR)/lang/build_binary.py
 	$(call PRINTS,GENLANG $(subst $(ROOTDIR)/,,$<))
 	$(SILENT)mkdir -p $(dir $@)
 	$(SILENT)$(TOOLSDIR)/updatelang $(APPSDIR)/lang/$(ENGLISH).lang $< $@.tmp
-	$(SILENT)$(TOOLSDIR)/genlang -e=$(APPSDIR)/lang/$(ENGLISH).lang -t=$(MODELNAME):`cat $(APPSBUILDDIR)/genlang-features` -i=$(TARGET_ID) -b=$*.lng -c=$*.vstrings $@.tmp
+	$(SILENT)python3 $(APPSDIR)/lang/build_binary.py $(TOOLSDIR)/genlang \
+		$(APPSDIR)/lang/$(ENGLISH).lang $(MODELNAME):`cat $(APPSBUILDDIR)/genlang-features` $(TARGET_ID) $@.tmp $*
 	$(SILENT)rm -f $@.tmp
 
 $(APPSBUILDDIR)/lang/voice-corrections.txt: $(ROOTDIR)/tools/voice-corrections.txt

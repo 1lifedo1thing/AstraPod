@@ -314,6 +314,8 @@ static const char *shown(const char *name)
     size_t n = strlen(name), l;
     char *b;
 
+    if (!strcmp(name, "(unknown)"))
+        return str(LANG_PV_UNKNOWN_NAME);
     if (n < PV_NAME_MAX - 1)
         return name;
 

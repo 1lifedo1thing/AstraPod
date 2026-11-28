@@ -9,6 +9,7 @@
 #include "bidi.h"
 #include "lcd.h"
 #include "font.h"
+#include "lang.h"
 #include "kernel.h"
 #include "draw/screen_access.h"
 #include "draw/viewport.h"
@@ -582,7 +583,8 @@ void dialog_draw_popup_single_footer(struct screen *screen, int x, int y,
         int hy = y + DIALOG_POPUP_BUTTON_H + 4;
         int hh = font_get(hint_font)->height;
         draw_hint_tri_scroll(screen, x + 14, hy + hh / 2, capsule_key_fg);
-        draw_capsule_key(screen, x + 23, hy, 0, hh, "Scroll", 0, hint_font);
+        draw_capsule_key(screen, x + 23, hy, 0, hh,
+                         (const char *)str(LANG_DIALOG_SCROLL_HINT), 0, hint_font);
     }
 }
 

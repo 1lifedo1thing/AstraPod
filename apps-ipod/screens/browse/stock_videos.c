@@ -338,7 +338,7 @@ static const char *playlist_title(int row, void *data, char *buf, size_t len)
     const struct videos *v = data;
     struct stock_record r;
     return stock_record_read(&v->db, v->playlists[row], v->db.end, "mhyp", &r) &&
-           text_at(v, r.body, buf, len) ? buf : "Video playlist";
+           text_at(v, r.body, buf, len) ? buf : (const char *)str(LANG_VIDEO_PLAYLIST);
 }
 
 /* A length as stock writes it under a movie's title */

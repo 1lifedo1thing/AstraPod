@@ -11,6 +11,7 @@
 
 #include "system.h"
 #include "lcd.h"
+#include "lang.h"
 #include "kernel.h"
 #include "logf.h"
 #include "draw/bmp.h"        /* struct bitmap */
@@ -90,7 +91,7 @@ static int load_image(char *filename, struct image_info *info,
             return PLUGIN_OUTOFMEM;
 
         logf("gif: %s", GifErrorString(p_decoder->error));
-        splashf(HZ * 3, "Could not decode %s", filename);
+        splashf(HZ * 3, str(LANG_IV_CANT_DECODE), filename);
         return PLUGIN_ERROR;
     }
 

@@ -58,7 +58,7 @@ static const char *track_name(int row, void *data, char *buf, size_t size)
     (void)data;
     struct lastfm_track track;
     if (!load_track(row, &track))
-        return "Unreadable play";
+        return rb->str(LANG_ROCK_LASTFM_PLAY_UNREADABLE);
     rb->snprintf(buf, size, "%s - %s", track.field[2], track.field[0]);
     return buf;
 }
@@ -71,10 +71,11 @@ static void track_details(int row)
     static char title[LASTFM_LINE_MAX];
     static char details[LASTFM_LINE_MAX + 128];
     rb->strlcpy(title, track.field[2], sizeof(title));
-    rb->snprintf(details, sizeof(details),
-                 "Artist: %s\nAlbum: %s\nDuration: %lu s\n%s\nTimestamp: %lu",
-                 track.field[0], track.field[1], track.length,
-                 track.field[5][0] == 'L' ? "Listened" : "Skipped", track.time);
+    int status = track.field[5][0] == 'L' ? LANG_ROCK_LASTFM_LISTENED
+                                         : LANG_ROCK_LASTFM_SKIPPED;
+    rb->snprintf(details, sizeof(details), rb->str(LANG_ROCK_LASTFM_TIMESTAMP),
+                 track.field[0], track.field[1], track.length, rb->str(status),
+                 track.time);
     rb->view_text(title, details);
 }
 
@@ -108,8 +109,10 @@ enum plugin_status plugin_start(const void *parameter)
     if (!path)
     {
         int selection = 0;
-        MENUITEM_STRINGLIST(menu, "Last.fm log viewer", NULL,
-                            "Open device log", "Open exported log", "Exit");
+        MENUITEM_STRINGLIST(menu, ID2P(LANG_APP_LASTFM_SCROBBLER_VIEWER), NULL,
+                            ID2P(LANG_ROCK_LASTFM_OPEN_DEVICE_LOG),
+                            ID2P(LANG_ROCK_LASTFM_OPEN_EXPORTED_LOG),
+                            ID2P(LANG_MENU_QUIT));
         int item = rb->do_menu(&menu, &selection, NULL, false);
         if (item != 0 && item != 1)
             return item == MENU_ATTACHED_USB ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
@@ -120,7 +123,7 @@ enum plugin_status plugin_start(const void *parameter)
     rows = rb->plugin_get_buffer(&bytes);
     if (!rows || !lastfm_open(&log_file, path))
     {
-        rb->splash(2 * HZ, "No Last.fm log");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_LASTFM_NO_LOG));
         return PLUGIN_OK;
     }
     int count = index_tracks(MIN(bytes / sizeof(*rows), INT_MAX));
@@ -130,14 +133,14 @@ enum plugin_status plugin_start(const void *parameter)
         if (rb->plugin_usb_taken())
             return PLUGIN_USB_CONNECTED;
         if (count != -1)
-            rb->splash(2 * HZ, count ? "Could not index Last.fm log" :
-                                      "No valid plays");
+            rb->splash(2 * HZ, count ? rb->str(LANG_ROCK_LASTFM_INDEX_ERROR) :
+                                      rb->str(LANG_ROCK_LASTFM_NO_VALID_PLAYS));
         return PLUGIN_OK;
     }
 
     static struct gui_synclist list;
     rb->gui_synclist_init(&list, track_name, NULL, false, 1, NULL);
-    rb->gui_synclist_set_title(&list, "Last.fm plays", Icon_Plugin);
+    rb->gui_synclist_set_title(&list, rb->str(LANG_ROCK_LASTFM_PLAYS), Icon_Plugin);
     rb->gui_synclist_set_nb_items(&list, count);
     rb->gui_synclist_draw(&list);
     while (!rb->plugin_usb_taken())

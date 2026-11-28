@@ -28,7 +28,7 @@ enum plugin_status plugin_start(const void *parameter)
 #if UINTPTR_MAX == UINT32_MAX
     if (!rb->dir_exists(DUKE_DIR))
     {
-        rb->splash(3 * HZ, "Place duke3d.grp in " DUKE_DIR);
+        rb->splashf(3 * HZ, rb->str(LANG_ROCK_DUKE_PLACE_DATA), DUKE_DIR);
         return PLUGIN_OK;
     }
 
@@ -36,7 +36,7 @@ enum plugin_status plugin_start(const void *parameter)
     void *heap = rb->plugin_claim_heap(bytes);
     if (!heap)
     {
-        rb->splash(2 * HZ, "Duke3D: insufficient engine memory");
+        rb->splash(2 * HZ, rb->str(LANG_OUT_OF_MEMORY));
         return PLUGIN_ERROR;
     }
 
@@ -45,7 +45,7 @@ enum plugin_status plugin_start(const void *parameter)
         return PLUGIN_ERROR;
     if (rb->mkdir(DUKE_SAVES) < 0 && !rb->dir_exists(DUKE_SAVES))
     {
-        rb->splash(2 * HZ, "Duke3D: cannot open save directory");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_DUKE_SAVE_DIR));
         return PLUGIN_ERROR;
     }
 
@@ -59,7 +59,7 @@ enum plugin_status plugin_start(const void *parameter)
     my_main(1, argv);
     return PLUGIN_OK;
 #else
-    rb->splash(2 * HZ, "Duke3D requires a 32-bit simulator");
+    rb->splash(2 * HZ, rb->str(LANG_ROCK_DUKE_NEEDS_32_BIT));
     return PLUGIN_OK;
 #endif
 }

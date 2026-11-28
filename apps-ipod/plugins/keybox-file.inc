@@ -22,7 +22,7 @@ static int parse_buffer(void)
 
     if (rb->memcmp(buffer + BLOCK_SIZE, &pwhash, sizeof(pwhash)))
     {
-        rb->splash(HZ * 2, "Wrong password");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_WRONG_PASSWORD));
         return WRONG_PASSWORD;
     }
 

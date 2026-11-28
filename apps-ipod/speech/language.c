@@ -26,6 +26,7 @@
 /* See tools/genlang (TODO: Use common include for both) */
 #define LANGUAGE_COOKIE   0x1a
 #define LANGUAGE_VERSION  0x06
+#define LANGUAGE_VERSION_LARGE 0x07
 
 #define LANGUAGE_FLAG_RTL         0x01
 #define LANGUAGE_FLAG_UNITS_FIRST 0x02
@@ -68,19 +69,33 @@ int lang_load(const char *filename, const unsigned char *builtin,
 
     if(read(fd, lang_header, HEADER_SIZE) == HEADER_SIZE &&
        ((lang_header[0] == LANGUAGE_COOKIE) &&
-       (lang_header[1] == LANGUAGE_VERSION) &&
+       (lang_header[1] == LANGUAGE_VERSION ||
+        (lang_header[1] == LANGUAGE_VERSION_LARGE && user_num == 0)) &&
        (lang_header[2] == TARGET_ID))) {
         /* jump to the proper entry in the table of subheaders */
         lseek(fd, user_num * SUBHEADER_SIZE, SEEK_CUR);
         if (read(fd, sub_header, SUBHEADER_SIZE) != SUBHEADER_SIZE)
         {
             DEBUGF("Language %s bad subheader %u\n", filename, user_num);
-            retcode = 4;
+            close(fd);
+            return 4;
         }
         /* read in information about the requested lang */
         /* sub_header[0..1] is a big-endian string count, not read here. */
         lang_size = (sub_header[2]<<8) | sub_header[3];
         foffset = (sub_header[4]<<8) | sub_header[5];
+        if (lang_header[1] == LANGUAGE_VERSION_LARGE)
+        {
+            off_t file_size = ffilesize(fd);
+            if (foffset != HEADER_SIZE + SUBHEADER_SIZE ||
+                lang_size != 0xffff || file_size <= (off_t)foffset + 0xffff ||
+                file_size - (off_t)foffset > max_lang_size)
+            {
+                close(fd);
+                return 4;
+            }
+            lang_size = file_size - foffset;
+        }
         if(lang_size <= max_lang_size) {
             /* initialize with builtin */
             lang_init(builtin, dest, max_id);

@@ -22,12 +22,14 @@
 #include <string.h>
 #include "podlink.h"
 #include "kernel.h"
+#include "lang.h"
 #include "button.h"
 #include "input/agents_shortcut.h"
 #include "powermgmt.h"
 #include "core_alloc.h"
 #include "version.h"
 #include "system.h"
+#include "settings/settings.h"
 #include "widgets/splash.h"
 #include "system/shutdown.h"
 #include "podlink_screen.h"
@@ -145,7 +147,7 @@ int podlink_screen_run(void (*draw)(const struct podlink_diagnostics *, void *),
 {
     if (!podlink_open())
     {
-        splash(HZ * 3, "Unplug USB, then start PodLink");
+        splash(HZ * 3, ID2P(LANG_PODLINK_UNPLUG_BEFORE_START));
         return 0;
     }
     long draw_at = 0;

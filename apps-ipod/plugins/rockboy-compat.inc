@@ -38,7 +38,7 @@ void doevents(void)
 
 int do_user_menu(void)
 {
-    MENUITEM_STRINGLIST(menu, "Rockboy", NULL, "Resume", "Quit");
+    MENUITEM_STRINGLIST(menu, "Rockboy", NULL, ID2P(LANG_FRUIT_RESUME), ID2P(LANG_MENU_QUIT));
     int selected = 0;
     int result = rb->do_menu(&menu, &selected, NULL, false);
     return result == 1 || result == MENU_ATTACHED_USB ? USER_MENU_QUIT : 0;
@@ -49,7 +49,7 @@ enum plugin_status plugin_start(const void *parameter)
     char selected[MAX_PATH];
     if (!parameter)
     {
-        if (rb->pick_file(selected, sizeof(selected), "/", "Choose Game Boy ROM",
+        if (rb->pick_file(selected, sizeof(selected), "/", rb->str(LANG_ROCK_CHOOSE_GAME_BOY_ROM),
                           ".gb,.gbc", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         parameter = selected;

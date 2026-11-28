@@ -20,6 +20,7 @@
 #include <string.h>
 #include "system.h"
 #include "lcd.h"
+#include "lang.h"
 #include "file.h"
 #include "kernel.h"
 #include "logf.h"
@@ -114,7 +115,7 @@ static int decode(unsigned char *out, int size, int w, int h, int *used)
     if (ret <= 0)
     {
         logf("scaled: decode failed, %d", ret);
-        splashf(HZ * 3, "Could not decode %s", src_name);
+        splashf(HZ * 3, str(LANG_IV_CANT_DECODE), src_name);
         return PLUGIN_ERROR;
     }
     *used = ret;
@@ -146,7 +147,7 @@ static int load_image(char *filename, struct image_info *info,
     if (src.fd < 0)
     {
         logf("scaled: open failed, %d", src.fd);
-        splashf(HZ * 3, "Could not open %s", filename);
+        splashf(HZ * 3, str(LANG_IV_CANT_OPEN), filename);
         return PLUGIN_ERROR;
     }
     bm.data = buf;
@@ -156,7 +157,7 @@ static int load_image(char *filename, struct image_info *info,
     if (size <= 0 || bm.width < 1 || bm.height < 1)
     {
         logf("scaled: size probe failed, %d", size);
-        splashf(HZ * 3, "Could not read %s", filename);
+        splashf(HZ * 3, str(LANG_READ_FAILED), filename);
         return PLUGIN_ERROR;
     }
     src_width = bm.width;

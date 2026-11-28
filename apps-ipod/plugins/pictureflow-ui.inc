@@ -67,7 +67,7 @@ static int context_menu(void)
     {
         case 0:
             if (!pf_append_current(PLAYLIST_INSERT_FIRST))
-                rb->splash(HZ, "Could not queue PictureFlow selection");
+                rb->splash(HZ, rb->str(LANG_ROCK_PF_QUEUE_ERROR));
             break;
         case 1:
         case 2:
@@ -106,7 +106,7 @@ static bool start_playback(bool return_to_wps)
     if (rb->playlist_create(NULL, NULL) < 0 ||
         !pf_append_current(PLAYLIST_INSERT_LAST))
     {
-        rb->splash(HZ, "Could not start PictureFlow album");
+        rb->splash(HZ, rb->str(LANG_ROCK_PF_PLAY_ERROR));
         return false;
     }
 

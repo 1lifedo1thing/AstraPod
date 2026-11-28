@@ -42,12 +42,14 @@ NATIVE(data_read)
     for (int32_t i = 0;; i++) {
         /* each length checked against what is left before it is used */
         if (end - p < 3 || (uint32_t)(end - p - 3) < rd16(p + 1) + 4u)
-            return vm_fail(vm, "this game file is damaged: data", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: data", "");
         uint32_t kind = p[0], nlen = rd16(p + 1);
         const uint8_t *name = p + 3, *body = name + nlen + 4;
         uint32_t len = rd32(name + nlen);
         if (len > (uint32_t)(end - body))
-            return vm_fail(vm, "this game file is damaged: data", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "this game file is damaged: data", "");
         if (i == a[0].v) {
             static char what[48];
             uint32_t k = nlen < 40 ? nlen : 40;

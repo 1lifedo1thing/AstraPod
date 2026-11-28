@@ -23,7 +23,7 @@ void quake_quit(enum plugin_status status)
 int quake_vsnprintf(char *dst, size_t bytes, const char *fmt, va_list args)
 {
     if (bytes == SIZE_MAX)
-        Sys_Error("Unknown Quake string capacity");
+        Sys_Error((char *)rb->str(LANG_PLUGIN_ERROR));
     return rb->vsnprintf(dst, bytes, fmt, args);
 }
 
@@ -59,12 +59,12 @@ static void show_message(const char *line1, const char *line2)
     rb->lcd_set_drawmode(DRMODE_SOLID);
     rb->lcd_set_foreground(LCD_WHITE);
     rb->lcd_set_background(LCD_BLACK);
-    rb->lcd_setfont(FONT_SYSFIXED);
+    rb->lcd_setfont(FONT_UI);
     rb->lcd_clear_display();
-    rb->lcd_putsxy(8, 8, "Quake");
-    rb->lcd_putsxy(8, 24, line1);
+    rb->lcd_puts(0, 0, "Quake");
+    rb->lcd_puts(0, 1, line1);
     if (line2)
-        rb->lcd_putsxy(8, 40, line2);
+        rb->lcd_puts(0, 2, line2);
     rb->lcd_update();
     long until = *rb->current_tick + 3 * HZ;
     bool menu = false;
@@ -131,11 +131,11 @@ enum plugin_status rock_quake_run(void)
             case QUAKE_DATA_OK:
                 break;
             case QUAKE_DATA_MISSING:
-                show_message("Game data not found. Put pak0.pak in",
+                show_message(rb->str(LANG_ROCK_QUAKE_PAK_MISSING),
                              QUAKE_DATA);
                 quake_quit(PLUGIN_OK);
             case QUAKE_DATA_INVALID:
-                show_message("Invalid or truncated pak file in",
+                show_message(rb->str(LANG_ROCK_QUAKE_PAK_INVALID),
                              QUAKE_DATA);
                 quake_quit(PLUGIN_OK);
         }
@@ -143,15 +143,15 @@ enum plugin_status rock_quake_run(void)
          * stopping it, so "paused" is the usual case, not a full heap. */
         if (rb->audio_status() & AUDIO_STATUS_PAUSE)
         {
-            show_message("Music is paused, which holds its memory.",
-                         "Stop it and try again.");
+            show_message(rb->str(LANG_ROCK_QUAKE_PAUSED),
+                         rb->str(LANG_ROCK_QUAKE_STOP_AUDIO));
             quake_quit(PLUGIN_OK);
         }
         parms.membase = rb->quake_heap_acquire();
         if (!parms.membase)
         {
-            show_message("Quake needs 12 MiB of free memory.",
-                         "Stop music playback and try again.");
+            show_message(rb->str(LANG_ROCK_QUAKE_MEMORY),
+                         rb->str(LANG_ROCK_QUAKE_STOP_AUDIO));
             quake_quit(PLUGIN_OK);
         }
 

@@ -76,13 +76,13 @@ def sudoku(source):
             save_sudoku(state);
             break;""", """        case SM_SAVE:
             if (!save_sudoku(state))
-                rb->splash(2 * HZ, "Save failed");
+                rb->splash(2 * HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
             break;""")
     source = replace(source, """        case SM_QUIT:
             save_sudoku(state);
             break;""", """        case SM_QUIT:
             if (!save_sudoku(state))
-                rb->splash(2 * HZ, "Save failed");
+                rb->splash(2 * HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));
             break;""")
     source = replace(source, "            rb->kbd_input(state->filename,MAX_PATH, NULL);",
                      """            if (rb->kbd_input(state->filename, MAX_PATH, NULL) < 0)
@@ -93,7 +93,7 @@ def sudoku(source):
         }""", """        if (!rb->file_exists(GAME_FILE)) {
             default_state(&state);
         } else if (!load_sudoku(&state, GAME_FILE)) {
-            rb->splash(HZ * 2, "Cannot load saved game");
+            rb->splash(HZ * 2, rb->str(LANG_ROCK_LOAD_GAME_ERROR));
             return PLUGIN_ERROR;
         }""")
     source = replace(source, "    while(!exit) {", "    while (!exit && !rb->plugin_usb_taken()) {")
@@ -143,8 +143,10 @@ def solo(source):
                      "    if (params->c < 2 || params->r < 1)")
     return replace(source, """    if ((params->c * params->r) > 31)
         return "Unable to support more than 31 distinct symbols in a puzzle";""",
-                   """    if ((params->c * params->r) > 16)
-        return "This player supports Solo boards up to 16 by 16";""")
+                   """    if ((params->c * params->r) > 16) {
+        extern const char *astrapod_solo_limit_text(void);
+        return astrapod_solo_limit_text();
+    }""")
 
 
 def tatham_allocator(source):
@@ -160,6 +162,12 @@ def tatham_allocator(source):
 
 
 def tatham_frontend(source):
+    source += """
+const char *astrapod_solo_limit_text(void)
+{
+    return rb->str(LANG_ROCK_SOLO_BOARD_LIMIT);
+}
+"""
     source = replace(source, "#define FONT_CACHING\n", "")
     source = replace(source, "static int thread = -1;\n", "")
     source = replace(source, "    rb->splash(HZ * 2, buf);",
@@ -197,13 +205,13 @@ def tatham_frontend(source):
 
     zoom_fb = smalloc(zoom_w * zoom_h * sizeof(fb_data));""",
                      """    if (zoom_w < LCD_WIDTH || zoom_h < LCD_HEIGHT) {
-        rb->splash(HZ, "This board does not fill the zoom display.");
+        rb->splash(HZ, rb->str(LANG_ROCK_PUZZLE_ZOOM_SIZE));
         fix_size();
         return;
     }
     zoom_fb = tlsf_malloc((size_t)zoom_w * zoom_h * sizeof(fb_data));""")
     source = replace(source, """        rb->splash(HZ, "Out of memory. Cannot zoom in.");
-        return;""", """        rb->splash(HZ, "Out of memory. Cannot zoom in.");
+        return;""", """        rb->splash(HZ, rb->str(LANG_OUT_OF_MEMORY));
         fix_size();
         return;""")
     source = replace(source, """    int fd = (int) ptr;
@@ -226,7 +234,7 @@ def tatham_frontend(source):
     source = replace(source, 'rb->splash(HZ, msg);', 'rb->splashf(HZ, "%s", msg);')
     source = replace(source, 'rb->splash(HZ, err);', 'rb->splashf(HZ, "%s", err);')
     source = replace(source, """    rb->splash(0, quick_help_text);
-    rb->button_get(true);""", """    int result = rb->view_text("Quick Help", quick_help_text);
+    rb->button_get(true);""", """    int result = rb->view_text(rb->str(LANG_GAME_HELP), quick_help_text);
     if (result == PLUGIN_USB_CONNECTED)
         exit(PLUGIN_USB_CONNECTED);""")
     source = replace(source, """    display_text(help_text_words, word_ptrs, help_text_style, NULL, true);""",

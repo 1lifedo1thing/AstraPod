@@ -120,7 +120,7 @@ replace('''static void metronome_unpause(void)
         timer_failed = true;
         trigger_display(0);
         if (track_mode)
-            rb->splash(HZ, "Timer unavailable. Retry Select.");
+            rb->splash(HZ, rb->str(LANG_ROCK_METRONOME_TIMER));
         return false;
     }
     timer_failed = false;
@@ -146,7 +146,7 @@ replace('''    rb->audio_stop();
     rb->pcmbuf_fade(false, true); /* Be sure channel is audible */''', '''    unsigned int rate = rb->click_begin();
     if (!rate || rate > SAMPR_192)
     {
-        rb->splash(HZ, "Click playback unavailable");
+        rb->splash(HZ, rb->str(LANG_ROCK_METRONOME_AUDIO));
         return PLUGIN_ERROR;
     }
     click_volume = rb->global_status->volume;

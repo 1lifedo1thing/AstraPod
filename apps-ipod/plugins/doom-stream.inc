@@ -38,5 +38,5 @@ void I_InitSound(void)
         samplerate = 44100;
     vol_lookup = malloc(128 * 256 * sizeof(*vol_lookup));
     if (!vol_lookup)
-        I_Error("Not enough memory for sound");
+        I_Error("%s", rb->str(LANG_OUT_OF_MEMORY));
 }

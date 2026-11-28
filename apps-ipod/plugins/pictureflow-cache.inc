@@ -39,7 +39,7 @@ static void draw_splashscreen(void)
     rb->lcd_clear_display();
     rb->lcd_bitmap(pictureflow_logo, (LCD_WIDTH - BMPWIDTH_pictureflow_logo) / 2,
                    10, BMPWIDTH_pictureflow_logo, BMPHEIGHT_pictureflow_logo);
-    rb->lcd_putsxy(10, 55, "Reading music database...");
+    rb->lcd_putsxy(10, 55, rb->str(LANG_ROCK_READING_MUSIC_DB));
     rb->lcd_update();
 }
 

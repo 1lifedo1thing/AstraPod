@@ -1,6 +1,8 @@
 /* Remote Control SDK binding. GNU GPL version 2 or later. */
 #include "config.h"
 #include "kernel.h"
+#include "lang.h"
+#include "settings/settings.h"
 #include "plugins/rock_compat.h"
 #include "plugins/rock_hid.h"
 #include "plugins/rock_widgets.h"
@@ -38,6 +40,6 @@ void rock_hid_send(usage_page_t page, int id)
     (void)id;
 #endif
     struct rock_native_scope scope = rock_modal_begin();
-    splash(HZ, "USB HID is disconnected or unavailable");
+    splash(HZ, ID2P(LANG_ROCK_USB_HID_UNAVAILABLE));
     rock_modal_end(&scope);
 }

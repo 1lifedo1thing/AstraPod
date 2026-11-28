@@ -78,7 +78,7 @@ def file_picker(source):
 
     if (pfp->return_plugin[0])
         return rb->queue_handoff(pfp->return_plugin, path);
-    return rb->view_text("Selected file", path);
+    return rb->view_text(rb->str(LANG_ROCK_SELECTED_FILE), path);
 }
 
 ''')

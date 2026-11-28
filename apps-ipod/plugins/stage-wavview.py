@@ -22,7 +22,7 @@ enum plugin_status plugin_start(const void *parameter)
 {
     if (!parameter)
     {
-        rb->splash(HZ * 2, "Hold Select on a WAV file and choose View waveform");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_WAVE_HOWTO));
         return PLUGIN_OK;
     }
 
@@ -34,7 +34,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (rb->plugin_usb_taken())
         return PLUGIN_USB_CONNECTED;
     if (result == WAVE_INVALID)
-        rb->splash(HZ * 2, "Requires a mono or stereo 16-bit PCM WAV");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_MP3_WAV_REQUIRED));
     if (result != WAVE_READY)
         return PLUGIN_OK;
 
@@ -62,7 +62,7 @@ enum plugin_status plugin_start(const void *parameter)
             case ACTION_KBD_SELECT:
                 break;
             case ACTION_KBD_DONE:
-                rb->splash(HZ * 3, "Wheel: zoom   Left/Right: pan   Menu: exit");
+                rb->splash(HZ * 3, rb->str(LANG_ROCK_WAVE_CONTROLS));
                 if (rb->plugin_usb_taken())
                     return PLUGIN_USB_CONNECTED;
                 break;

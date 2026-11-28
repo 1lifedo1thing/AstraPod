@@ -151,12 +151,12 @@ def stage_lrc(text, reader, adapter):
          "        ret = handle_button();"),
         ("    if (AUDIO_PLAY && prefs.display_title)", "    if (current.id3 && prefs.display_title)"),
         ("                usb = rb->set_color(NULL, \"Inactive Colour\",",
-         "                usb = rb->set_color(\"Inactive Colour\","),
+         "                usb = rb->set_color(rb->str(LANG_ROCK_LRC_COLOR_INACTIVE),"),
         ("        configfile_load(config_file, config, ARRAYLEN(config), 0);",
          "        lrc_config_load(config_file, config, ARRAYLEN(config));"),
         ("        configfile_save(config_file, config, ARRAYLEN(config), 0);",
          "        if (!lrc_config_save(config_file, config, ARRAYLEN(config)))\n"
-         "            rb->splash(HZ, \"Could not save settings\");"),
+         "            rb->splash(HZ, rb->str(LANG_ROCK_LRC_SAVE_SETTINGS_ERROR));"),
         ("                    save_changes();\n                    if (current.type < NUM_TYPES)",
          "                    if (current.type < NUM_TYPES)"),
         ("    rb->audio_ff_rewind(time);", "    rb->audio_seek_now(time);"),
@@ -185,15 +185,19 @@ def stage_lrc(text, reader, adapter):
         ("    if (parameter && check_audio_status())\n    {",
          "    if (parameter)\n    {\n        check_audio_status();\n"
          "        if (!current.id3 || AUDIO_STOP)\n        {\n"
-         "            rb->splash(HZ * 2, \"Play a track before opening lyrics\");\n"
+         "            rb->splash(HZ * 2, rb->str(LANG_ROCK_LRC_PLAY_TRACK_FIRST));\n"
          "            return PLUGIN_OK;\n        }"),
         ("        rb->strcpy(current.lrc_file, parameter);",
          "        if (rb->strlcpy(current.lrc_file, parameter, sizeof(current.lrc_file))\n"
          "            >= sizeof(current.lrc_file))\n            return PLUGIN_ERROR;"),
         ("    load_or_save_settings(true);",
          "    if (!rb->plugin_usb_taken())\n        load_or_save_settings(true);"),
-        ("                            \"Yes\", \"No (save later)\", \"Discard All Changes\")",
-         "                            \"Yes\", \"Keep in memory\", \"Discard All Changes\");"),
+        ("MENUITEM_STRINGLIST(save_menu, \"Save Changes?\", NULL,\n"
+         "                            \"Yes\", \"No (save later)\", \"Discard All Changes\")",
+         "MENUITEM_STRINGLIST(save_menu, ID2P(LANG_SAVE_CHANGES), NULL,\n"
+         "                            ID2P(LANG_SET_BOOL_YES),\n"
+         "                            ID2P(LANG_ROCK_LRC_KEEP_IN_MEMORY),\n"
+         "                            ID2P(LANG_ROCK_LRC_DISCARD_ALL));"),
         ("                case 1:\n                    sort_lrcs();",
          "                case GO_TO_PREVIOUS:\n                case 1:\n                    sort_lrcs();"),
         ("            case ACTION_TREE_STOP:\n            case ACTION_STD_CANCEL:",

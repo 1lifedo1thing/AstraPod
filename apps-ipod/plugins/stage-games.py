@@ -63,7 +63,7 @@ if src.stem == "chip8":
         "        rb->close(fd);\n"
         "        if (complete)\n"
         "            memcpy(chip8_keymap, map, sizeof(map));\n"
-        '        rb->lcd_puts(0, 6, complete ? "File&Keymap OK." : "File OK.");',
+        '        rb->lcd_puts(0, 6, complete ? rb->str(LANG_ROCK_CHIP8_KEYMAP_LOADED) : rb->str(LANG_ROCK_CHIP8_FILE_LOADED));',
     )
 
     # Service native events during the upstream credits and load-error screen.
@@ -105,7 +105,7 @@ if src.stem == "chip8":
         "    if (len < 4 || len >= MAX_PATH ||\n"
         '        rb->strcasecmp(filename + len - 4, ".ch8"))\n'
         "    {\n"
-        '        rb->splash(HZ, "Open a .ch8 file in Files.");\n'
+        '        rb->splash(HZ, rb->str(LANG_ROCK_CHIP8_OPEN_IN_FILES));\n'
         "        return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;\n"
         "    }",
     )
@@ -143,7 +143,7 @@ elif src.stem == "bubbles":
     replace(
         "                rb->set_int(\"Choose start level\", \"\", UNIT_INT, &startlevel,\n"
         "                            NULL, 1, 1, highlevel+1, NULL);",
-        "                if (rb->set_int(\"Choose start level\", \"\", UNIT_INT, &startlevel,\n"
+        "                if (rb->set_int(ID2P(LANG_ROCK_GAME_START_LEVEL), \"\", UNIT_INT, &startlevel,\n"
         "                                NULL, 1, 1, highlevel+1, NULL)) {\n"
         "                    startlevel--;\n"
         "                    return BB_USB;\n"
@@ -184,7 +184,7 @@ elif src.stem == "invadrox":
 elif src.stem == "jewels":
     replace("    unsigned int tmp_type;", "    int tmp_type;")
     replace('                rb->set_option("Mode", &bj->tmp_type, RB_INT, mode, 2, NULL);',
-            '                if (rb->set_option("Mode", &bj->tmp_type, RB_INT, mode, 2, NULL))\n'
+            '                if (rb->set_option(ID2P(LANG_MODE), &bj->tmp_type, RB_INT, mode, 2, NULL))\n'
             '                    return 1;')
     replace("                playback_control(NULL);",
             "                if (playback_control(NULL))\n"
@@ -306,7 +306,7 @@ elif src.stem == "superdom":
             '    if (rb->ffilesize(fd) < save_size || rb->read(fd, buf, 5) != 5 ||\n'
             '        rb->memcmp(buf, "SSGv3", 5) != 0)\n'
             '    {\n        rb->close(fd);\n'
-            '        rb->splash(HZ, "Invalid/incompatible savegame");')
+            '        rb->splash(HZ, rb->str(LANG_ROCK_LOAD_GAME_ERROR));')
     replace("            static int sel=1;", "            int sel = superdom_settings.compdiff - 1;")
     replace("        case 4:\n            return RET_VAL_QUIT_ERR;\n            break;",
             "        case MENU_ATTACHED_USB:\n            return RET_VAL_USB;\n"
@@ -317,9 +317,9 @@ elif src.stem == "superdom":
             '    {\n'
             '        int result = save_game();\n'
             '        if (rb->plugin_usb_taken())\n            return RET_VAL_USB;\n'
-            '        if (!result)\n            rb->splash(HZ, "Game saved");')
+            '        if (!result)\n            rb->splash(HZ, rb->str(LANG_ROCK_GAME_SAVED));')
     replace('            rb->splash(HZ, "Error in save");\n        break;',
-            '            rb->splash(HZ, "Error in save");\n        break;\n    }')
+            '            rb->splash(HZ, rb->str(LANG_ROCK_SAVE_GAME_ERROR));\n        break;\n    }')
     replace("        case 1:\n            return RET_VAL_OK;\n            break;\n"
             "        case 2:\n            if((temp = ingame_menu()) != RET_VAL_OK)",
             "        case MENU_ATTACHED_USB:\n            return RET_VAL_USB;\n"

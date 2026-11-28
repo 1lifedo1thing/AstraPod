@@ -302,10 +302,10 @@ static enum plugin_status play(const struct midi_event *events, int count,
     bool paused = false;
     init_instruments(rate);
     rb->lcd_clear_display();
-    rb->lcd_puts(0, 0, "MIDI Player");
-    rb->lcd_puts(0, 1, "Playing");
-    rb->lcd_puts(0, 2, "Play: pause or resume");
-    rb->lcd_puts(0, 3, "Menu: return");
+    rb->lcd_puts(0, 0, rb->str(LANG_APP_MIDI));
+    rb->lcd_puts(0, 1, rb->str(LANG_ROCK_PLAYING));
+    rb->lcd_puts(0, 2, rb->str(LANG_ROCK_MOD_PLAY_HINT));
+    rb->lcd_puts(0, 3, rb->str(LANG_ROCK_MOD_MENU_HINT));
     rb->lcd_update();
     duration += rate / 4;
     while (true)
@@ -341,7 +341,7 @@ static enum plugin_status play(const struct midi_event *events, int count,
                 paused = !paused;
                 if (!rb->rock_stream_pause(paused))
                     return PLUGIN_OK;
-                rb->lcd_puts(0, 1, paused ? "Paused" : "Playing");
+                rb->lcd_puts(0, 1, paused ? rb->str(LANG_QUIZ_PAUSED) : rb->str(LANG_ROCK_PLAYING));
                 rb->lcd_update();
                 break;
             case ACTION_WPS_VOLUP:
@@ -365,7 +365,7 @@ enum plugin_status plugin_start(const void *parameter)
     const char *path = parameter;
     if (!path)
     {
-        if (rb->pick_file(choice, sizeof(choice), "/", "Choose MIDI file",
+        if (rb->pick_file(choice, sizeof(choice), "/", rb->str(LANG_ROCK_CHOOSE_MIDI),
                           ".mid,.midi", 0, false) <= 0)
             return rb->plugin_usb_taken() ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
         path = choice;
@@ -389,7 +389,7 @@ enum plugin_status plugin_start(const void *parameter)
     unsigned int rate = rb->rock_stream_open();
     if (!rate)
     {
-        rb->splash(2 * HZ, "Stop playback before opening MIDI Player");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MIDI_STOP_PLAYBACK));
         return PLUGIN_OK;
     }
     struct midi_event *events = (void *)(data + MIDI_BYTES);
@@ -399,7 +399,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (count >= 0)
         result = play(events, count, duration, rate);
     else if (!rb->plugin_usb_taken())
-        rb->splash(2 * HZ, "Unsupported or incomplete MIDI file");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_MIDI_UNSUPPORTED));
     rb->rock_stream_close();
     return result;
 }

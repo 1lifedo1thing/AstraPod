@@ -68,7 +68,7 @@ static bool poll_scan(void)
         return false;
     if (!TIME_BEFORE(*rb->current_tick, scan.next_progress))
     {
-        rb->splash_progress(0, 1, "MD5Sum - Menu to cancel\n%u files",
+        rb->splash_progress(0, 1, rb->str(LANG_ROCK_MD5_SCANNING),
                             scan.files);
         scan.next_progress = *rb->current_tick + HZ / 8;
     }
@@ -362,8 +362,8 @@ enum plugin_status plugin_start(const void *parameter)
     else
     {
         static const char *lines[] = {
-            "Compute checksums for all files?",
-            "Write /everything.md5sum"
+            ID2P(LANG_ROCK_MD5_ALL_FILES),
+            ID2P(LANG_ROCK_MD5_WRITE)
         };
         const struct text_message prompt = { lines, ARRAYLEN(lines) };
         enum yesno_res answer = rb->gui_syncyesno_run(&prompt, NULL, NULL);
@@ -400,10 +400,10 @@ enum plugin_status plugin_start(const void *parameter)
     if (scan.stop == SCAN_ACTIVE)
     {
         if (ok)
-            rb->splashf(2 * HZ, "Saved %u results\n%s", scan.files,
+            rb->splashf(2 * HZ, rb->str(LANG_ROCK_MD5_SAVED), scan.files,
                         scan.result);
         else
-            rb->splash(2 * HZ, "MD5Sum could not read or save checksums");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_MD5_ERROR));
     }
     return ok || scan.stop == SCAN_CANCEL ? PLUGIN_OK : PLUGIN_ERROR;
 }

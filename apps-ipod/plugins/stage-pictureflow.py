@@ -167,7 +167,7 @@ section("    /* Only change sorting once artwork", "    return_to_idle_state();"
 section("    /* Empty cache and restart cover loading thread */", "\n#ifdef USEGSLIB", """\
     reselect(hash_album, hash_artist);
     if (!create_pf_thread())
-        rb->splash(HZ, "Could not restart the PictureFlow worker");
+        rb->splash(HZ, rb->str(LANG_ROCK_PF_THREAD_ERROR));
 
 """)
 replace("        rb->queue_post(&thread_q, EV_WAKEUP, 0);", "        pf_requested_slide = center_index;")
@@ -211,7 +211,7 @@ static bool init(void)
 {
     if (!rb->dir_exists(CACHE_PREFIX) && rb->mkdir(CACHE_PREFIX) < 0)
     {
-        rb->splash(HZ, "Could not create the PictureFlow cache");
+        rb->splash(HZ, rb->str(LANG_ROCK_PF_CACHE_CREATE));
         return false;
     }
 
@@ -227,15 +227,15 @@ static bool init(void)
     int ret = create_album_index(arena, bytes);
     if (ret < 0)
     {
-        const char *error = ret == ERROR_BUFFER_FULL ? "PictureFlow library exceeds memory" :
-            ret == ROCK_PF_DB_BUSY ? "Music database is not ready" :
-            "No albums. Update the Music database.";
+        const char *error = ret == ERROR_BUFFER_FULL ? (const char *)rb->str(LANG_OUT_OF_MEMORY) :
+            ret == ROCK_PF_DB_BUSY ? (const char *)rb->str(LANG_DB_BUSY) :
+            (const char *)rb->str(LANG_CAROUSEL_NO_ALBUMS);
         rb->splash(HZ * 2, error);
         return false;
     }
     if (!pf_cache_init())
     {
-        rb->splash(HZ, "Not enough memory for PictureFlow");
+        rb->splash(HZ, rb->str(LANG_OUT_OF_MEMORY));
         return false;
     }
 
@@ -253,7 +253,7 @@ static bool init(void)
     rb->lcd_set_drawmode(DRMODE_FG);
     if (create_pf_thread())
         return true;
-    rb->splash(HZ, "Could not start the PictureFlow worker");
+    rb->splash(HZ, rb->str(LANG_ROCK_PF_THREAD_ERROR));
     return false;
 }
 
@@ -264,7 +264,7 @@ static bool reinit(bool rebuild)
     unsigned int artist = mfnv(get_album_artist(center_index));
     end_pf_thread();
     if (rebuild && !pf_cache_clear())
-        rb->splash(HZ, "Could not clear all PictureFlow covers");
+        rb->splash(HZ, rb->str(LANG_ROCK_PF_CACHE_CLEAR));
 
     if (!init())
         return false;
@@ -290,7 +290,7 @@ section("            if(aa_cache.inspected >= pf_idx.album_ct)", "\n            
 replace("        current_update = *rb->current_tick;", """\
         if (!rb->rock_pf_db_current(&pf_idx.summary))
         {
-            rb->splash(HZ, "Music database changed. Reopen PictureFlow.");
+            rb->splash(HZ, rb->str(LANG_ROCK_PF_DATABASE_CHANGED));
             return PLUGIN_OK;
         }
         current_update = *rb->current_tick;""")

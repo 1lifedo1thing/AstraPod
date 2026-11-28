@@ -99,14 +99,14 @@ static int export_log(void)
             return PLUGIN_ERROR;
         if (status != SCROBBLER_LOG_SKIPTRACK)
             entries++;
-        rb->splash_progress(0, 1, "Exporting %u plays. Menu cancels.", entries);
+        rb->splash_progress(0, 1, rb->str(LANG_ROCK_LASTFM_EXPORT_PROGRESS), entries);
         rb->yield();
     }
 }
 
 static int export_history(void)
 {
-    static const char *lines[] = {"Write Last.fm export?",
+    static const char *lines[] = {ID2P(LANG_ROCK_LASTFM_EXPORT_CONFIRM),
                                   LASTFM_EXPORT};
     static const struct text_message message = {lines, ARRAYLEN(lines)};
     int answer = rb->gui_syncyesno_run(&message, NULL, NULL);
@@ -118,7 +118,7 @@ static int export_history(void)
     output = rb->open(EXPORT_TEMP, O_WRONLY | O_CREAT | O_EXCL, 0666);
     if (output < 0)
     {
-        rb->splash(2 * HZ, "Could not create Last.fm export");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_LASTFM_CREATE_ERROR));
         return PLUGIN_OK;
     }
     owns_temp = true;
@@ -152,7 +152,7 @@ static int export_history(void)
     }
     if (!entries)
     {
-        rb->splash(2 * HZ, "No matching plays");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_LASTFM_NO_MATCHES));
         result = PLUGIN_OK;
         goto done;
     }
@@ -168,14 +168,14 @@ static int export_history(void)
         goto done;
     }
     owns_temp = false;
-    rb->splashf(2 * HZ, "%u plays exported, %u invalid records",
+    rb->splashf(2 * HZ, rb->str(LANG_ROCK_LASTFM_EXPORT_COUNT),
                 entries, invalid);
     result = PLUGIN_OK;
 
 done:
     discard(NULL);
     if (result == PLUGIN_ERROR)
-        rb->splash(2 * HZ, "Last.fm export failed");
+        rb->splash(2 * HZ, rb->str(LANG_ROCK_LASTFM_EXPORT_ERROR));
     return result == PLUGIN_USB_CONNECTED ? result : PLUGIN_OK;
 }
 
@@ -184,11 +184,16 @@ enum plugin_status plugin_start(const void *parameter)
     (void)parameter;
     int selection = 0;
     static const struct opt_items metadata[] = {
-        {"Keep all", -1}, {"Skip untagged", -1}, {"Use filenames", -1},
+        { STR(LANG_ROCK_LASTFM_KEEP_ALL) },
+        { STR(LANG_ROCK_LASTFM_SKIP_UNTAGGED) },
+        { STR(LANG_ROCK_LASTFM_USE_FILENAMES) },
     };
-    MENUITEM_STRINGLIST(menu, "Last.fm exporter", NULL,
-                        "Export playback log", "Listened threshold",
-                        "Minimum elapsed", "Track information", "Exit");
+    MENUITEM_STRINGLIST(menu, ID2P(LANG_ROCK_LASTFM_EXPORTER), NULL,
+                        ID2P(LANG_ROCK_LASTFM_EXPORT_LOG),
+                        ID2P(LANG_ROCK_LASTFM_LISTENED_THRESHOLD),
+                        ID2P(LANG_ROCK_LASTFM_MIN_ELAPSED),
+                        ID2P(LANG_ROCK_LASTFM_TRACK_INFO),
+                        ID2P(LANG_MENU_QUIT));
     for (;;)
     {
         switch (rb->do_menu(&menu, &selection, NULL, false))
@@ -196,16 +201,16 @@ enum plugin_status plugin_start(const void *parameter)
             case 0:
                 return export_history();
             case 1:
-                rb->set_int("Listened threshold", "%", UNIT_PERCENT,
+                rb->set_int(ID2P(LANG_ROCK_LASTFM_LISTENED_THRESHOLD), "%", UNIT_PERCENT,
                             &gConfig.savepct, NULL, 10, 0, 100, NULL);
                 break;
             case 2:
-                rb->set_int("Minimum elapsed", "ms", UNIT_MS,
+                rb->set_int(ID2P(LANG_ROCK_LASTFM_MIN_ELAPSED), "ms", UNIT_MS,
                             &gConfig.minms, NULL, 500, MIN_ELAPSED_MS, 10000,
                             NULL);
                 break;
             case 3:
-                rb->set_option("Track information", &gConfig.tracknfo,
+                rb->set_option(ID2P(LANG_ROCK_LASTFM_TRACK_INFO), &gConfig.tracknfo,
                                RB_INT, metadata, ARRAYLEN(metadata), NULL);
                 break;
             case MENU_ATTACHED_USB:

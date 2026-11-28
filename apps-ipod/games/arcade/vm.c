@@ -29,7 +29,7 @@ static int fail5(struct vm *vm, const char *a, const char *b, const char *c,
 {
     if (vm->err)
         return 0;
-    vm->err = 1;
+    vm->err = ARCADE_ERROR_GENERIC;
     uint32_t n = 0, cap = sizeof(vm->msg) - 1;
     const char *parts[5] = { a, b, c, d, e };
     for (int i = 0; i < 5; i++)
@@ -42,6 +42,17 @@ static int fail5(struct vm *vm, const char *a, const char *b, const char *c,
 int vm_fail(struct vm *vm, const char *a, const char *b, const char *c)
 {
     return fail5(vm, a, b, c, "", "");
+}
+
+int vm_fail_kind(struct vm *vm, enum arcade_error_kind kind,
+                 const char *a, const char *b)
+{
+    if (!vm->err)
+    {
+        vm_fail(vm, a, b, "");
+        vm->err = kind;
+    }
+    return 0;
 }
 
 const char *vm_typename(uint32_t tag)
@@ -1257,7 +1268,8 @@ int vm_spend(struct vm *vm, uint32_t units)
 {
     vm_charge(vm, units);
     if (vm->units > vm->ceiling)
-        return vm_fail(vm, "The game stopped responding", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_STALLED,
+                            "The game stopped responding", "");
     return 1;
 }
 
@@ -1371,7 +1383,9 @@ slice:
     }
     if (vm->units > vm->ceiling) {
         pc++;
-        FAIL("The game stopped responding", "");
+        vm_fail_kind(vm, ARCADE_ERROR_STALLED,
+                     "The game stopped responding", "");
+        goto fail;
     }
     goto *labels[*pc++];
 
@@ -1736,7 +1750,10 @@ op_NEWU8: {
              is_num(sp[-1]) ? "negative number" : vm_typename(sp[-1].tag));
     n = (uint32_t)to_int(sp[-1]);
     if (n > (vm->heap_hi - vm->heap_lo) / (is32 ? 4 : 1))
-        FAIL("out of memory", "");
+    {
+        vm_fail_kind(vm, ARCADE_ERROR_MEMORY, "out of memory", "");
+        goto fail;
+    }
     SYNC();
     uint32_t off = gc_alloc(vm, is32 ? T_I32 : T_U8,
                             (uint32_t)(sizeof(struct i32) - sizeof(struct hdr))

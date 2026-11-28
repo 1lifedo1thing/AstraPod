@@ -317,7 +317,8 @@ enum plugin_status plugin_start(const void *parameter)
     const char *selected = parameter;
     if (!selected)
     {
-        if (rb->pick_file(choice, sizeof(choice), "/", "Choose PDBox patch",
+        if (rb->pick_file(choice, sizeof(choice), "/",
+                          rb->str(LANG_ROCK_PDBOX_CHOOSE),
                           ".pd", 0, false) <= 0)
             return pdbox_status(PLUGIN_OK);
         selected = choice;
@@ -325,7 +326,7 @@ enum plugin_status plugin_start(const void *parameter)
     if (!pdbox_load(selected))
     {
         if (!rb->plugin_usb_taken())
-            rb->splash(2 * HZ, "Unsupported or incomplete PDBox patch");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_PDBOX_BAD_PATCH));
         return pdbox_status(PLUGIN_ERROR);
     }
 
@@ -341,7 +342,7 @@ enum plugin_status plugin_start(const void *parameter)
         rb->rock_stream_close();
         destroy_memory_pool(pool);
         if (!rb->plugin_usb_taken())
-            rb->splash(HZ, "Stop other audio before opening PDBox");
+            rb->splash(HZ, rb->str(LANG_ROCK_PDBOX_STOP_AUDIO));
         return pdbox_status(PLUGIN_OK);
     }
 

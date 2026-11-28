@@ -51,8 +51,7 @@ static enum plugin_status scan(void)
     {
         if (!TIME_BEFORE(*rb->current_tick, next_update))
         {
-            rb->splash_progress(0, 1, "Scanning files - Menu to cancel\n"
-                                "%u files, %u directories",
+            rb->splash_progress(0, 1, rb->str(LANG_ROCK_STATS_SCANNING),
                                 stats.file_count, stats.dir_count);
             next_update = *rb->current_tick + HZ / 8;
         }
@@ -149,14 +148,14 @@ static const char *stat_row(int row, void *data, char *buf, size_t size)
         const char *label;
         unsigned long long count;
     } rows[] = {
-        { "Files", s->file_count },
-        { "Audio", s->audio_file_count },
-        { "Playlists", s->m3u_file_count },
-        { "Images", s->img_file_count },
-        { "Videos", s->vid_file_count },
-        { "Directories", s->dir_count },
-        { "Max files in a directory", s->max_files_in_dir },
-        { "Bytes", s->byte_count },
+        { rb->str(LANG_PROPERTIES_FILES), s->file_count },
+        { rb->str(LANG_ABOUT_AUDIO), s->audio_file_count },
+        { rb->str(LANG_PLAYLISTS), s->m3u_file_count },
+        { rb->str(LANG_IMAGES), s->img_file_count },
+        { rb->str(LANG_VIDEOS), s->vid_file_count },
+        { rb->str(LANG_SORT_DIR_SHORT), s->dir_count },
+        { rb->str(LANG_ROCK_MAX_FILES_DIR), s->max_files_in_dir },
+        { rb->str(LANG_ROCK_BYTES), s->byte_count },
     };
     rb->snprintf(buf, size, "%s: %llu", rows[row].label, rows[row].count);
     return buf;
@@ -175,12 +174,12 @@ enum plugin_status plugin_start(const void *parameter)
         return result;
     if (result == PLUGIN_ERROR)
     {
-        rb->splashf(3 * HZ, "Scan incomplete near %s", stats.dirname);
+        rb->splashf(3 * HZ, rb->str(LANG_ROCK_STATS_INCOMPLETE), stats.dirname);
         return PLUGIN_OK;
     }
 
     struct simplelist_info list;
-    rb->simplelist_info_init(&list, "Storage statistics", 8, &stats);
+    rb->simplelist_info_init(&list, rb->str(LANG_APP_STATS), 8, &stats);
     list.get_name = stat_row;
     return rb->simplelist_show_list(&list) ? PLUGIN_USB_CONNECTED : PLUGIN_OK;
 }

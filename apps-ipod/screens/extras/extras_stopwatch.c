@@ -244,7 +244,7 @@ static void sw_clock_text(const struct tm *tm, char *buf, size_t size)
         snprintf(buf, size, "%d:%02d", tm->tm_hour, tm->tm_min);
     else
         snprintf(buf, size, "%d:%02d %s", (tm->tm_hour + 11) % 12 + 1,
-                 tm->tm_min, tm->tm_hour < 12 ? "AM" : "PM");
+                 tm->tm_min, tm->tm_hour < 12 ? str(LANG_EXTRAS_ALARMS_AM) : str(LANG_EXTRAS_ALARMS_PM));
 }
 
 /* ---- the dial ---- */

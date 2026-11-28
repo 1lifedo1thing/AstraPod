@@ -98,14 +98,14 @@ byte *COM_LoadStackFile(char *path, void *buffer, int bufsize)
             "\tif (extent < 0)")
     replace("Sys_FileRead (packhandle, (void *)&header, sizeof(header));",
             "if (Sys_FileRead(packhandle, &header, sizeof(header)) != sizeof(header))\n"
-            "\t\tSys_Error(\"Truncated PACK header\");")
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_PAK));")
     replace("if (numpackfiles > MAX_FILES_IN_PACK)",
             "if (header.dirofs < sizeof(header) || header.dirofs > extent ||\n"
             "\t    header.dirlen <= 0 || header.dirlen > extent - header.dirofs ||\n"
             "\t    header.dirlen % sizeof(dpackfile_t) || numpackfiles > MAX_FILES_IN_PACK)")
     replace("Sys_FileRead (packhandle, (void *)info, header.dirlen);",
             "if (Sys_FileRead(packhandle, info, header.dirlen) != header.dirlen)\n"
-            "\t\tSys_Error(\"Truncated PACK directory\");")
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_PAK));")
     replace("strcpy (newfiles[i].name, info[i].name);", "")
     replace("newfiles[i].filelen = LittleLong(info[i].filelen);",
             "newfiles[i].filelen = LittleLong(info[i].filelen);\n"
@@ -116,44 +116,44 @@ byte *COM_LoadStackFile(char *path, void *buffer, int bufsize)
             "\t\t    (newfiles[i].filepos < header.dirofs + header.dirlen &&\n"
             "\t\t     newfiles[i].filepos + newfiles[i].filelen > header.dirofs) ||\n"
             "\t\t    !memchr(info[i].name, 0, sizeof(info[i].name)))\n"
-            "\t\t\tSys_Error(\"Invalid PACK entry\");\n"
+            "\t\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_PAK));\n"
             "\t\tstrcpy(newfiles[i].name, info[i].name);")
     replace("if (*file)\n\t\t\t\t\t\t\tfseek (*file, pak->files[i].filepos, SEEK_SET);",
             "if (quake_fslice(*file, pak->files[i].filepos, pak->files[i].filelen))"
             "\n\t\t\t\t\t\t\t(void)0;")
     replace("if(len < 1)\n            rb->splashf(HZ, \"suspicious length %d\", len);",
             "if (len < 0 || len > QUAKE_MAX_FILE)\n"
-            "\t\tSys_Error(\"Invalid asset size: %s\", path);")
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_ASSET), path);")
     replace("Sys_FileRead (h, buf, len);",
             "if (Sys_FileRead(h, buf, len) != len)\n"
-            "\t\tSys_Error(\"Truncated asset: %s\", path);")
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_ASSET), path);")
 elif source.name == "wad.c":
     replace("header = (wadinfo_t *)wad_base;",
             "if (com_filesize < (int)sizeof(*header))\n"
-            "\t\tSys_Error(\"Truncated gfx.wad header\");\n"
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));\n"
             "\theader = (wadinfo_t *)wad_base;")
     replace("wad_lumps = (lumpinfo_t *)(wad_base + infotableofs);",
             "if (infotableofs < (int)sizeof(*header) || infotableofs % 4 ||\n"
             "\t    infotableofs > com_filesize || wad_numlumps <= 0 ||\n"
             "\t    wad_numlumps > (com_filesize - infotableofs) / (int)sizeof(lumpinfo_t))\n"
-            "\t\tSys_Error(\"Invalid gfx.wad directory\");\n"
+            "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));\n"
             "\twad_lumps = (lumpinfo_t *)(wad_base + infotableofs);")
     replace("if (lump_p->type == TYP_QPIC)\n\t\t\tSwapPic ( (qpic_t *)(wad_base + lump_p->filepos));",
             """if (lump_p->filepos < (int)sizeof(*header) ||
             lump_p->filepos > infotableofs || lump_p->size < 0 ||
             lump_p->size > infotableofs - lump_p->filepos)
-            Sys_Error("Invalid gfx.wad lump");
+            Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));
         if (!strcmp(lump_p->name, "conchars") && lump_p->size < 128 * 128)
-            Sys_Error("Truncated gfx.wad font");
+            Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));
         if (lump_p->type == TYP_QPIC)
         {
             if (lump_p->filepos % 4 || lump_p->size <= 8)
-                Sys_Error("Invalid gfx.wad picture");
+                Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));
             qpic_t *pic = (qpic_t *)(wad_base + lump_p->filepos);
             SwapPic(pic);
             if (pic->width <= 0 || pic->height <= 0 ||
                 pic->width > (lump_p->size - 8) / pic->height)
-                Sys_Error("Truncated gfx.wad picture");
+                Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_WAD));
         }""")
 elif source.name == "net_main.c":
     for name in ("Slist_Send", "Slist_Poll"):
@@ -292,7 +292,7 @@ char *quake_pr_string(int value)
         return pr_strings + value;
     if (value < 0 && value >= -engine_strings_used)
         return (char *)engine_strings[-value - 1];
-    Sys_Error("Invalid QuakeC string");
+    Sys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_SCRIPT));
     return NULL;
 }
 
@@ -307,7 +307,7 @@ int quake_pr_string_id(const char *value)
             return -i - 1;
 
     if (engine_strings_used == ARRAYLEN(engine_strings))
-        Sys_Error("QuakeC string table exhausted");
+        Sys_Error((char *)rb->str(LANG_OUT_OF_MEMORY));
     engine_strings[engine_strings_used++] = value;
     return -engine_strings_used;
 }""")
@@ -318,7 +318,7 @@ int quake_pr_string_id(const char *value)
         replace("pr_edict_size = progs->entityfields * 4 + sizeof (edict_t) - sizeof(entvars_t);",
                 "if (progs->entityfields < (int)sizeof(entvars_t) / 4 ||"
                 " progs->entityfields > 4096)\n"
-                "\t\tSys_Error(\"Invalid QuakeC entity size\");\n"
+                "\t\tSys_Error((char *)rb->str(LANG_ROCK_QUAKE_BAD_SCRIPT));\n"
                 "\tpr_edict_size = ALIGN_UP(offsetof(edict_t, v) + progs->entityfields * 4,"
                 " __alignof__(edict_t));")
 

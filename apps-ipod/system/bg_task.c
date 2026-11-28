@@ -22,6 +22,7 @@
 #endif
 #include "ui/motion_schedule.h"
 #include "kernel.h"
+#include "lang.h"
 #include "thread.h"
 #include "file.h"
 #include "usb.h"
@@ -270,16 +271,16 @@ bool bg_task_should_stop(const struct bg_task *task)
 const char *bg_task_state(const struct bg_task *task)
 {
     if (task->running)
-        return "Running";
+        return str(LANG_BG_STATE_RUNNING);
     /* Stale and would start, but something it does not outrank is still in
      * the way -- another task's pass, or a database that is busy. */
     if (task->wants_run)
-        return "Waiting";
+        return str(LANG_BG_STATE_WAITING);
     if (task->failed)
-        return "Failed";
+        return str(LANG_BG_STATE_FAILED);
     if (task->retry_at != 0)
-        return "Backing off";
-    return "Idle";
+        return str(LANG_BG_STATE_BACKOFF);
+    return str(LANG_BG_STATE_IDLE);
 }
 
 /* ---------------------------------------------------------------------------

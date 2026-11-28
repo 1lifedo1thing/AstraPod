@@ -595,7 +595,7 @@ static void scan_alarm_file(const char *path)
                 if (ev.year > 0)
                 {
                     if (!ev.summary[0])
-                        strlcpy(ev.summary, "(No Title)", sizeof(ev.summary));
+                        strlcpy(ev.summary, str(LANG_EXTRAS_NO_TITLE), sizeof(ev.summary));
                     if (ev_alarm_valid &&
                         cal_reminder_count < CAL_MAX_REMINDERS)
                     {
@@ -746,21 +746,22 @@ bool extras_calendars_due_event(long minute, char *summary, size_t size,
     return false;
 }
 
-static const char *const repeat_labels[ICAL_REPEAT_COUNT] = {
-    "None", "Daily", "Weekly", "Monthly", "Yearly",
+static const int repeat_labels[ICAL_REPEAT_COUNT] = {
+    LANG_EXTRAS_CALENDARS_NONE, LANG_CALENDAR_REPEAT_DAILY, LANG_CALENDAR_REPEAT_WEEKLY, LANG_CALENDAR_REPEAT_MONTHLY, LANG_CALENDAR_REPEAT_YEARLY,
 };
 
-static const char *const alarm_labels[ICAL_ALARM_COUNT] = {
-    "None", "At time", "5 min before", "15 min before",
-    "30 min before", "1 hour before", "1 day before",
+static const int alarm_labels[ICAL_ALARM_COUNT] = {
+    LANG_EXTRAS_CALENDARS_NONE, LANG_CALENDAR_ALARM_AT_TIME, LANG_CALENDAR_ALARM_5_MIN_BEFORE, LANG_CALENDAR_ALARM_15_MIN_BEFORE,
+    LANG_CALENDAR_ALARM_30_MIN_BEFORE, LANG_CALENDAR_ALARM_HOUR_BEFORE, LANG_CALENDAR_ALARM_DAY_BEFORE,
 };
 
-static const char *const alarm_short_labels[ICAL_ALARM_COUNT] = {
-    "None", "At time", "5 min", "15 min", "30 min", "1 hour", "1 day",
+static const int alarm_short_labels[ICAL_ALARM_COUNT] = {
+    LANG_EXTRAS_CALENDARS_NONE, LANG_CALENDAR_ALARM_AT_TIME, LANG_CALENDAR_ALARM_5_MIN, LANG_CALENDAR_ALARM_15_MIN, LANG_CALENDAR_ALARM_30_MIN, LANG_CALENDAR_ALARM_HOUR, LANG_CALENDAR_ALARM_DAY,
 };
 
-static const char *const priority_labels[4] = {
-    "None", "Low", "Medium", "High",
+static const int priority_labels[4] = {
+    LANG_EXTRAS_FIELD_UNSET, LANG_CALENDAR_PRIORITY_LOW,
+    LANG_CALENDAR_PRIORITY_MEDIUM, LANG_CALENDAR_PRIORITY_HIGH,
 };
 
 static bool is_stock_look(void)
@@ -1003,6 +1004,16 @@ static int show_choice_list(const char *title, const char *const *items,
     return ret;
 }
 
+static int show_language_choice(const char *title, const int *ids,
+                                int count, int start)
+{
+    const char *labels[count];
+    for (int i = 0; i < count; i++)
+        labels[i] = str(ids[i]);
+    return show_choice_list(title, labels, count, start);
+}
+
+
 /* Returns 1 on confirm, 0 on cancel, -1 on USB. */
 static int confirm_prompt(const char *question, int yes_lang, int no_lang)
 {
@@ -1037,11 +1048,11 @@ static void event_pane_paint(struct stock_canvas *band)
     int font = pane_font();
     char top[32], bot[32];
     if (pane_ev->all_day)
-        strlcpy(top, "All Day", sizeof(top));
+        strlcpy(top, str(LANG_EXTRAS_CALENDARS_ALL_DAY), sizeof(top));
     else
         extras_format_time(top, sizeof(top), pane_ev->start_hour,
                            pane_ev->start_min);
-    strlcpy(bot, repeat_labels[pane_ev->repeat], sizeof(bot));
+    strlcpy(bot, str(repeat_labels[pane_ev->repeat]), sizeof(bot));
     put_centred(band, font, top, PANE_MID, TIME_BASE, WHITE);
     extras_calendars_icon_put(band, PANE_ICON_X, PANE_ICON_Y,
                               pane_ev->date.month, pane_ev->date.day);
@@ -1089,16 +1100,16 @@ static const char *ev_row_name(int i, void *data, char *buf, size_t size)
     struct ev_editor_ctx *ctx = data;
     switch (ctx->rows[i])
     {
-        case EVF_TITLE:   return "Title";
+        case EVF_TITLE:   return str(LANG_ID3_TITLE);
         case EVF_DATE:    return str(LANG_DATE);
-        case EVF_ALL_DAY: return "All Day";
-        case EVF_START:   return "Start";
-        case EVF_END:     return "End";
+        case EVF_ALL_DAY: return str(LANG_EXTRAS_CALENDARS_ALL_DAY);
+        case EVF_START:   return str(LANG_CALENDAR_START);
+        case EVF_END:     return str(LANG_CALENDAR_END);
         case EVF_REPEAT:  return str(LANG_REPEAT);
-        case EVF_ALARM:   return "Alarm";
-        case EVF_NOTES:   return "Notes";
+        case EVF_ALARM:   return str(LANG_EXTRAS_ALARMS_ALARM);
+        case EVF_NOTES:   return str(LANG_EXTRAS_CALENDARS_NOTES);
         case EVF_SAVE:    return str(LANG_SAVE);
-        case EVF_DELETE:  return "Delete Event";
+        case EVF_DELETE:  return str(LANG_CALENDAR_DELETE_EVENT);
         default:          return "";
     }
 }
@@ -1110,7 +1121,7 @@ static const char *ev_row_value(int i, void *data, char *buf, size_t size)
     switch (ctx->rows[i])
     {
         case EVF_TITLE:
-            return ev->summary[0] ? ev->summary : "Untitled";
+            return ev->summary[0] ? ev->summary : (const char *)str(LANG_EXTRAS_UNTITLED);
         case EVF_DATE:
             format_short_date(buf, size, &ev->date);
             return buf;
@@ -1123,11 +1134,11 @@ static const char *ev_row_value(int i, void *data, char *buf, size_t size)
             extras_format_time(buf, size, ev->end_hour, ev->end_min);
             return buf;
         case EVF_REPEAT:
-            return repeat_labels[ev->repeat];
+            return str(repeat_labels[ev->repeat]);
         case EVF_ALARM:
-            return alarm_short_labels[ev->alarm];
+            return str(alarm_short_labels[ev->alarm]);
         case EVF_NOTES:
-            return ev->notes[0] ? ev->notes : "None";
+            return ev->notes[0] ? ev->notes : (const char *)str(LANG_EXTRAS_FIELD_UNSET);
         default:
             return NULL;
     }
@@ -1151,7 +1162,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
     struct ev_editor_ctx ctx = { .ev = ev, .dirty = false };
     struct gui_synclist list;
     struct ui_scene scene = {0};
-    const char *title = ev->is_existing ? "Edit Event" : "New Event";
+    const char *title = ev->is_existing ? str(LANG_CALENDAR_EDIT_EVENT) : str(LANG_CALENDAR_NEW_EVENT);
     int sel = 0, action, ret = 0;
 
     ev_rebuild_rows(&ctx);
@@ -1187,7 +1198,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
             }
             else if (f == EVF_DATE)
             {
-                int r = extras_pick_date("Event Date", ev->summary,
+                int r = extras_pick_date(str(LANG_CALENDAR_EVENT_DATE), ev->summary,
                                          &ev->date, 2000, 2099);
                 if (r < 0) { ret = GO_TO_ROOT; break; }
                 if (r > 0) ctx.dirty = true;
@@ -1202,7 +1213,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
             }
             else if (f == EVF_START)
             {
-                int r = extras_pick_time("Start Time", ev->summary,
+                int r = extras_pick_time(str(LANG_CALENDAR_START_TIME), ev->summary,
                                          &ev->start_hour, &ev->start_min);
                 if (r < 0) { ret = GO_TO_ROOT; break; }
                 if (r > 0)
@@ -1220,21 +1231,21 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
             }
             else if (f == EVF_END)
             {
-                int r = extras_pick_time("End Time", ev->summary,
+                int r = extras_pick_time(str(LANG_CALENDAR_END_TIME), ev->summary,
                                          &ev->end_hour, &ev->end_min);
                 if (r < 0) { ret = GO_TO_ROOT; break; }
                 if (r > 0) ctx.dirty = true;
             }
             else if (f == EVF_REPEAT)
             {
-                int r = show_choice_list("Repeat", repeat_labels,
+                int r = show_language_choice(str(LANG_REPEAT), repeat_labels,
                                          ICAL_REPEAT_COUNT, ev->repeat);
                 if (r == -2) { ret = GO_TO_ROOT; break; }
                 if (r >= 0) { ev->repeat = (enum ical_repeat)r; ctx.dirty = true; }
             }
             else if (f == EVF_ALARM)
             {
-                int r = show_choice_list("Alarm", alarm_labels,
+                int r = show_language_choice(str(LANG_EXTRAS_ALARMS_ALARM), alarm_labels,
                                          ICAL_ALARM_COUNT, ev->alarm);
                 if (r == -2) { ret = GO_TO_ROOT; break; }
                 if (r >= 0) { ev->alarm = (enum ical_alarm)r; ctx.dirty = true; }
@@ -1256,11 +1267,11 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
                     *changed = true;
                     break;
                 }
-                splash(HZ, "Could not save event");
+                splash(HZ, str(LANG_CALENDAR_SAVE_EVENT_FAILED));
             }
             else if (f == EVF_DELETE)
             {
-                int c = confirm_prompt("Delete this event?",
+                int c = confirm_prompt(str(LANG_CALENDAR_DELETE_EVENT_CONFIRM),
                                        LANG_DELETE, LANG_DIAG_CANCEL);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 1)
@@ -1271,7 +1282,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
                         *changed = true;
                         break;
                     }
-                    splash(HZ, "Could not delete event");
+                    splash(HZ, str(LANG_CALENDAR_DELETE_EVENT_FAILED));
                 }
             }
             sb_set_persistent_title(title, Icon_NOICON, SCREEN_MAIN);
@@ -1281,7 +1292,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
         {
             if (ctx.dirty)
             {
-                int c = confirm_prompt("Save changes?",
+                int c = confirm_prompt(str(LANG_EXTRAS_SAVE_CHANGES),
                                        LANG_SAVE, LANG_EXTRAS_DISCARD);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 2) continue;
@@ -1289,7 +1300,7 @@ static int run_event_editor(struct ical_event *ev, bool *changed)
                 {
                     if (!ical_save_event(ICAL_DIR, ev))
                     {
-                        splash(HZ, "Could not save event");
+                        splash(HZ, str(LANG_CALENDAR_SAVE_EVENT_FAILED));
                         gui_synclist_draw(&list);
                         continue;
                     }
@@ -1347,7 +1358,7 @@ static const char *day_get_name(int row, void *data, char *buf, size_t size)
         return ctx->legacy[row - ctx->count];
     const struct ical_event_idx *e = &ctx->idx->events[ctx->events[row]];
     const char *s = ical_pool_str(ctx->idx, e->summary_off);
-    strlcpy(buf, *s ? s : "Untitled", size);
+    strlcpy(buf, *s ? s : (const char *)str(LANG_EXTRAS_UNTITLED), size);
     return buf;
 }
 
@@ -1361,7 +1372,7 @@ static void day_subtitle(const struct ical_event_idx *e, char *buf, size_t size)
 {
     char t0[16], t1[16];
     if (e->all_day)
-        strlcpy(buf, "All Day", size);
+        strlcpy(buf, str(LANG_EXTRAS_CALENDARS_ALL_DAY), size);
     else
     {
         extras_format_time(t0, sizeof(t0), e->start_hour, e->start_min);
@@ -1371,12 +1382,12 @@ static void day_subtitle(const struct ical_event_idx *e, char *buf, size_t size)
     if (e->repeat != ICAL_REPEAT_NONE)
     {
         size_t len = strlen(buf);
-        snprintf(buf + len, size - len, "  (%s)", repeat_labels[e->repeat]);
+        snprintf(buf + len, size - len, "  (%s)", str(repeat_labels[e->repeat]));
     }
     if (e->alarm != ICAL_ALARM_NONE)
     {
         size_t len = strlen(buf);
-        snprintf(buf + len, size - len, "  [Alarm]");
+        snprintf(buf + len, size - len, "  %s", str(LANG_CALENDAR_ALARM_MARKER));
     }
 }
 
@@ -1539,7 +1550,7 @@ static int day_page(struct ical_index *idx, int filter, struct extras_date *d)
         if (rows == 0)
         {
             paint_empty_page(str(LANG_EXTRAS_CALENDARS_NO_EVENTS),
-                             "SELECT: New Event", head_font, ctx->sub_font);
+                             str(LANG_CALENDAR_NEW_EVENT_HINT), head_font, ctx->sub_font);
             int action = get_action(CONTEXT_LIST, HZ);
             int step = calendar_button_step(action);
             if (step)
@@ -1585,8 +1596,8 @@ static int day_page(struct ical_index *idx, int filter, struct extras_date *d)
             }
             else if (action == ACTION_STD_CONTEXT && !select_wheeled)
             {
-                static const char *const menu_empty[] = {
-                    "New Event", "Next Day", "Previous Day", "Go to Today"
+                const char *const menu_empty[] = {
+                    str(LANG_CALENDAR_NEW_EVENT), str(LANG_CALENDAR_NEXT_DAY), str(LANG_CALENDAR_PREVIOUS_DAY), str(LANG_CALENDAR_GO_TODAY)
                 };
                 int choice = show_choice_list(title, menu_empty,
                                               ARRAYLEN(menu_empty), 0);
@@ -1687,14 +1698,14 @@ static int day_page(struct ical_index *idx, int filter, struct extras_date *d)
             }
             else if (action == ACTION_STD_CONTEXT && !select_wheeled)
             {
-                static const char *const menu_day[] = {
-                    "New Event", "Edit Event", "Delete Event",
-                    "Next Day", "Previous Day", "Go to Today"
+                const char *const menu_day[] = {
+                    str(LANG_CALENDAR_NEW_EVENT), str(LANG_CALENDAR_EDIT_EVENT), str(LANG_CALENDAR_DELETE_EVENT),
+                    str(LANG_CALENDAR_NEXT_DAY), str(LANG_CALENDAR_PREVIOUS_DAY), str(LANG_CALENDAR_GO_TODAY)
                 };
                 gui_synclist_scroll_stop(&list);
                 viewportmanager_theme_undo(SCREEN_MAIN, false);
-                static const char *const menu_legacy[] = {
-                    "New Event", "Next Day", "Previous Day", "Go to Today"
+                const char *const menu_legacy[] = {
+                    str(LANG_CALENDAR_NEW_EVENT), str(LANG_CALENDAR_NEXT_DAY), str(LANG_CALENDAR_PREVIOUS_DAY), str(LANG_CALENDAR_GO_TODAY)
                 };
                 bool legacy = sel >= ctx->count;
                 int choice = legacy
@@ -1737,7 +1748,7 @@ static int day_page(struct ical_index *idx, int filter, struct extras_date *d)
                 }
                 else if (choice == 2)
                 {
-                    int c = confirm_prompt("Delete this event?",
+                    int c = confirm_prompt(str(LANG_CALENDAR_DELETE_EVENT_CONFIRM),
                                            LANG_DELETE, LANG_DIAG_CANCEL);
                     if (c < 0) { ret = GO_TO_ROOT; goto finish; }
                     if (c == 1)
@@ -2024,8 +2035,8 @@ static int month_page(struct ical_index *idx, int filter)
         }
         else if (action == ACTION_STD_CONTEXT && !select_wheeled)
         {
-            static const char *const month_menu[] = {
-                "New Event", "Go to Today", "Next Month", "Previous Month"
+            const char *const month_menu[] = {
+                str(LANG_CALENDAR_NEW_EVENT), str(LANG_CALENDAR_GO_TODAY), str(LANG_CALENDAR_NEXT_MONTH), str(LANG_CALENDAR_PREVIOUS_MONTH)
             };
             char mtitle[32];
             format_short_date(mtitle, sizeof(mtitle), &p.shown);
@@ -2091,13 +2102,13 @@ static const char *td_row_name(int i, void *data, char *buf, size_t size)
     struct td_editor_ctx *ctx = data;
     switch (ctx->rows[i])
     {
-        case TDF_TITLE:  return "Title";
-        case TDF_DONE:   return "Completed";
-        case TDF_DUE:    return "Due Date";
-        case TDF_PRIO:   return "Priority";
-        case TDF_NOTES:  return "Notes";
+        case TDF_TITLE:  return str(LANG_ID3_TITLE);
+        case TDF_DONE:   return str(LANG_EXTRAS_CALENDARS_COMPLETED);
+        case TDF_DUE:    return str(LANG_CALENDAR_DUE_DATE);
+        case TDF_PRIO:   return str(LANG_EXTRAS_CALENDARS_PRIORITY);
+        case TDF_NOTES:  return str(LANG_EXTRAS_CALENDARS_NOTES);
         case TDF_SAVE:   return str(LANG_SAVE);
-        case TDF_DELETE: return "Delete To Do";
+        case TDF_DELETE: return str(LANG_CALENDAR_DELETE_TODO);
         default:         return "";
     }
 }
@@ -2109,18 +2120,18 @@ static const char *td_row_value(int i, void *data, char *buf, size_t size)
     switch (ctx->rows[i])
     {
         case TDF_TITLE:
-            return td->summary[0] ? td->summary : "Untitled";
+            return td->summary[0] ? td->summary : (const char *)str(LANG_EXTRAS_UNTITLED);
         case TDF_DONE:
             return str(td->completed ? LANG_ON : LANG_OFF);
         case TDF_DUE:
             if (!td->has_due)
-                return "None";
+                return str(LANG_EXTRAS_FIELD_UNSET);
             format_short_date(buf, size, &td->due_date);
             return buf;
         case TDF_PRIO:
-            return priority_labels[ical_priority_to_bucket(td->priority)];
+            return str(priority_labels[ical_priority_to_bucket(td->priority)]);
         case TDF_NOTES:
-            return td->notes[0] ? td->notes : "None";
+            return td->notes[0] ? td->notes : (const char *)str(LANG_EXTRAS_FIELD_UNSET);
         default:
             return NULL;
     }
@@ -2154,7 +2165,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
 
     struct gui_synclist list;
     struct ui_scene scene = {0};
-    const char *title = td->is_existing ? "Edit To Do" : "New To Do";
+    const char *title = td->is_existing ? str(LANG_CALENDAR_EDIT_TODO) : str(LANG_CALENDAR_NEW_TODO);
     int sel = 0, action, ret = 0;
 
     ui_scene_open_page(&scene, "cal-todo-edit-push");
@@ -2194,14 +2205,14 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
             {
                 if (td->has_due)
                 {
-                    static const char *const opts[] = {
-                        "Change Due Date", "Clear Due Date"
+                    const char *const opts[] = {
+                        str(LANG_CALENDAR_CHANGE_DUE), str(LANG_CALENDAR_CLEAR_DUE)
                     };
-                    int ch = show_choice_list("Due Date", opts, 2, 0);
+                    int ch = show_choice_list(str(LANG_CALENDAR_DUE_DATE), opts, 2, 0);
                     if (ch == -2) { ret = GO_TO_ROOT; break; }
                     if (ch == 0)
                     {
-                        int r = extras_pick_date("Due Date", td->summary,
+                        int r = extras_pick_date(str(LANG_CALENDAR_DUE_DATE), td->summary,
                                                  &td->due_date, 2000, 2099);
                         if (r < 0) { ret = GO_TO_ROOT; break; }
                         if (r > 0) ctx.dirty = true;
@@ -2215,7 +2226,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
                 else
                 {
                     td->due_date = extras_today();
-                    int r = extras_pick_date("Due Date", td->summary,
+                    int r = extras_pick_date(str(LANG_CALENDAR_DUE_DATE), td->summary,
                                              &td->due_date, 2000, 2099);
                     if (r < 0) { ret = GO_TO_ROOT; break; }
                     if (r > 0) { td->has_due = true; ctx.dirty = true; }
@@ -2224,7 +2235,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
             else if (f == TDF_PRIO)
             {
                 int cur = ical_priority_to_bucket(td->priority);
-                int r = show_choice_list("Priority", priority_labels, 4, cur);
+                int r = show_language_choice(str(LANG_EXTRAS_CALENDARS_PRIORITY), priority_labels, 4, cur);
                 if (r == -2) { ret = GO_TO_ROOT; break; }
                 if (r >= 0)
                 {
@@ -2249,11 +2260,11 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
                     *changed = true;
                     break;
                 }
-                splash(HZ, "Could not save To Do");
+                splash(HZ, str(LANG_CALENDAR_SAVE_TODO_FAILED));
             }
             else if (f == TDF_DELETE)
             {
-                int c = confirm_prompt("Delete this To Do?",
+                int c = confirm_prompt(str(LANG_CALENDAR_DELETE_TODO_CONFIRM),
                                        LANG_DELETE, LANG_DIAG_CANCEL);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 1)
@@ -2264,7 +2275,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
                         *changed = true;
                         break;
                     }
-                    splash(HZ, "Could not delete To Do");
+                    splash(HZ, str(LANG_CALENDAR_DELETE_TODO_FAILED));
                 }
             }
             sb_set_persistent_title(title, Icon_NOICON, SCREEN_MAIN);
@@ -2274,7 +2285,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
         {
             if (ctx.dirty)
             {
-                int c = confirm_prompt("Save changes?",
+                int c = confirm_prompt(str(LANG_EXTRAS_SAVE_CHANGES),
                                        LANG_SAVE, LANG_EXTRAS_DISCARD);
                 if (c < 0) { ret = GO_TO_ROOT; break; }
                 if (c == 2) continue;
@@ -2282,7 +2293,7 @@ static int run_todo_editor(struct ical_todo *td, bool *changed)
                 {
                     if (!ical_save_todo(ICAL_DIR, td))
                     {
-                        splash(HZ, "Could not save To Do");
+                        splash(HZ, str(LANG_CALENDAR_SAVE_TODO_FAILED));
                         gui_synclist_draw(&list);
                         continue;
                     }
@@ -2342,7 +2353,7 @@ static const char *todo_get_name(int row, void *data, char *buf, size_t size)
     struct todo_list_ctx *ctx = data;
     const struct ical_todo_idx *t = &ctx->idx->todos[ctx->order[row]];
     const char *s = ical_pool_str(ctx->idx, t->summary_off);
-    strlcpy(buf, *s ? s : "Untitled", size);
+    strlcpy(buf, *s ? s : (const char *)str(LANG_EXTRAS_UNTITLED), size);
     return buf;
 }
 
@@ -2414,23 +2425,26 @@ static void draw_todo_row(struct list_putlineinfo_t *info)
     {
         char sub[80];
         if (t->completed)
-            strlcpy(sub, "Completed", sizeof(sub));
+            strlcpy(sub, str(LANG_EXTRAS_CALENDARS_COMPLETED), sizeof(sub));
         else if (t->has_due)
         {
             char dbuf[24];
             format_short_date(dbuf, sizeof(dbuf), &t->due_date);
-            snprintf(sub, sizeof(sub), "Due %s", dbuf);
+            snprintf(sub, sizeof(sub), str(LANG_CALENDAR_DUE_ON), dbuf);
         }
         else
-            strlcpy(sub, "No due date", sizeof(sub));
+            strlcpy(sub, str(LANG_CALENDAR_NO_DUE), sizeof(sub));
 
         int b = ical_priority_to_bucket(t->priority);
         if (b > 0)
         {
-            static const char *const pb[4] = { "", "  ! Low", "  !! Med",
-                                               "  !!! High" };
+            static const int badges[] = {
+                0, LANG_CALENDAR_PRIORITY_LOW_BADGE,
+                LANG_CALENDAR_PRIORITY_MEDIUM_BADGE,
+                LANG_CALENDAR_PRIORITY_HIGH_BADGE,
+            };
             size_t len = strlen(sub);
-            snprintf(sub + len, sizeof(sub) - len, "%s", pb[b]);
+            snprintf(sub + len, sizeof(sub) - len, "  %s", str(badges[b]));
         }
 
         vp->font = ctx->sub_font;
@@ -2478,7 +2492,7 @@ static int todo_page(struct ical_index *idx)
 
         if (ctx.count == 0)
         {
-            paint_empty_page("No To Do's", "SELECT: New To Do",
+            paint_empty_page(str(LANG_CALENDAR_NO_TODOS), str(LANG_CALENDAR_NEW_TODO_HINT),
                              head_font, ctx.sub_font);
             int action = get_action(CONTEXT_LIST, HZ);
             if (action == ACTION_STD_CANCEL || action == ACTION_STD_MENU)
@@ -2538,13 +2552,13 @@ static int todo_page(struct ical_index *idx)
                         reload = true;
                     }
                     else
-                        splash(HZ, "Could not save To Do");
+                        splash(HZ, str(LANG_CALENDAR_SAVE_TODO_FAILED));
                 }
             }
             else if (action == ACTION_STD_CONTEXT)
             {
-                static const char *const menu_todo[] = {
-                    "New To Do", "Edit To Do", "Delete To Do"
+                const char *const menu_todo[] = {
+                    str(LANG_CALENDAR_NEW_TODO), str(LANG_CALENDAR_EDIT_TODO), str(LANG_CALENDAR_DELETE_TODO)
                 };
                 gui_synclist_scroll_stop(&list);
                 viewportmanager_theme_undo(SCREEN_MAIN, false);
@@ -2585,7 +2599,7 @@ static int todo_page(struct ical_index *idx)
                 }
                 else if (choice == 2)
                 {
-                    int c = confirm_prompt("Delete this To Do?",
+                    int c = confirm_prompt(str(LANG_CALENDAR_DELETE_TODO_CONFIRM),
                                            LANG_DELETE, LANG_DIAG_CANCEL);
                     if (c < 0) { ret = GO_TO_ROOT; goto finish; }
                     if (c == 1)

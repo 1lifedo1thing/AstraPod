@@ -91,7 +91,7 @@ section("    int fd = rb->creat(SETTINGS_FILENAME, 0666);",
             return;
         rb->remove(temp);
     }
-    rb->splash(HZ, "Unable to save tuner settings");
+    rb->splash(HZ, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));
 }
 """)
 replace('    backlight_use_settings();\n#ifdef HAVE_SCHEDULER_BOOSTCTRL\n    rb->cancel_cpu_boost();\n#endif\n',
@@ -111,15 +111,15 @@ replace("rb->lcd_set_foreground(LCD_RGBPACK(255,255,255)); /* Color screens */",
 replace("    rb->lcd_update();\n}\n\n#ifndef SIMULATOR", """#ifdef SIMULATOR
     rb->lcd_set_foreground(front_color);
     rb->lcd_putsxy(2, HZ_Y + (settings.display_hz ? font_h : 0),
-                  "Preview - no audio capture");
+                  rb->str(LANG_ROCK_TUNER_PREVIEW));
 #else
     if (fp_round(freq) == 0)
     {
         rb->lcd_set_foreground(front_color);
-        rb->lcd_putsxy(2, HZ_Y, "No pitch. Check mic or line input.");
+        rb->lcd_putsxy(2, HZ_Y, rb->str(LANG_ROCK_TUNER_NO_PITCH));
     }
     rb->lcd_set_foreground(front_color);
-    rb->lcd_putsxyf(2, LCD_HEIGHT - font_h, "In %lu  Skip %lu  Peak %u",
+    rb->lcd_putsxyf(2, LCD_HEIGHT - font_h, rb->str(LANG_ROCK_TUNER_STATS),
                    (unsigned long)captured_frames,
                    (unsigned long)(captured_frames - analyzed_frames),
                    input_peak);
@@ -249,7 +249,7 @@ static enum plugin_status record_and_get_pitch(void)
 
     if (!rb->pitch_start())
     {
-        rb->splash(HZ, "Tuner input unavailable");
+        rb->splash(HZ, rb->str(LANG_ROCK_TUNER_CAPTURE_UNAVAILABLE));
         result = PLUGIN_ERROR;
         goto out;
     }
@@ -282,7 +282,7 @@ static enum plugin_status record_and_get_pitch(void)
                     result = PLUGIN_USB_CONNECTED;
                 else
                 {
-                    rb->splash(HZ, "Tuner input unavailable");
+                    rb->splash(HZ, rb->str(LANG_ROCK_TUNER_CAPTURE_UNAVAILABLE));
                     result = PLUGIN_ERROR;
                 }
                 break;
@@ -309,13 +309,13 @@ static enum plugin_status record_and_get_pitch(void)
             break;
         if (capture == ROCK_PITCH_NO_INPUT)
         {
-            rb->splash(2 * HZ, "Tuner microphone unplugged");
+            rb->splash(2 * HZ, rb->str(LANG_ROCK_TUNER_MIC_DISCONNECTED));
             result = PLUGIN_ERROR;
             break;
         }
         if (capture == ROCK_PITCH_FAILED)
         {
-            rb->splash(HZ, "Tuner capture failed");
+            rb->splash(HZ, rb->str(LANG_ROCK_TUNER_CAPTURE_FAILED));
             result = PLUGIN_ERROR;
             break;
         }

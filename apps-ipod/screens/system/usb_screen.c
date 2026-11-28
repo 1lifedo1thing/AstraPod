@@ -262,7 +262,7 @@ void gui_usb_screen_run(bool early_usb, intptr_t seqnum)
 
 #ifdef HAVE_USB_PODLINK
     if (usb_disk_take_warning())
-        splash(2 * HZ, "Host flush unanswered: disk detached");
+        splash(2 * HZ, str(LANG_USB_FLUSH_TIMED_OUT));
 #endif
     pop_current_activity();
 }

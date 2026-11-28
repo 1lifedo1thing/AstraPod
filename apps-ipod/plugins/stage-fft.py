@@ -53,7 +53,7 @@ if source.name == "fft.c":
                         CFGFILE_VERSION);""",
                    """        if (configfile_save(cfg_filename, disk_config, ARRAYLEN(disk_config),
                             CFGFILE_VERSION) < 0)
-            rb->splash(HZ, "Could not save FFT settings");""")
+            rb->splash(HZ, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));""")
 elif source.name == "osd.c":
     text = replace(text, "rb->viewport_set_fullscreen(&osd->vp, SCREEN_MAIN);",
                    "rb->viewport_set_defaults(&osd->vp, SCREEN_MAIN);")

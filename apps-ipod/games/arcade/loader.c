@@ -216,7 +216,8 @@ static uint32_t c32(struct cur *c)
 
 static int bad(struct vm *vm, const char *what)
 {
-    return vm_fail(vm, "this game file is damaged: ", what, "");
+    return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                        "this game file is damaged: ", what);
 }
 
 static int load_header(struct vm *vm, const uint8_t *p, uint32_t n)
@@ -224,10 +225,12 @@ static int load_header(struct vm *vm, const uint8_t *p, uint32_t n)
     if (n < 20)
         return bad(vm, "header");
     if (rd16(p) != 1)
-        return vm_fail(vm, "This game needs a newer AstraPod", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_VERSION,
+                            "This game needs a newer AstraPod", "");
     vm->api = (uint16_t)rd16(p + 2);
     if (vm->api > ARCADE_API_VERSION)
-        return vm_fail(vm, "This game needs a newer AstraPod", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_VERSION,
+                            "This game needs a newer AstraPod", "");
     vm->rate = p[4];
     vm->menu_button = p[5];
     vm->music = p[6];
@@ -411,7 +414,8 @@ static int load_code(struct vm *vm, const uint8_t *p, uint32_t n)
         vm->entry[i] = c16(&c);
     uint32_t off = perm_alloc(vm, vm->nfns * sizeof(struct fninfo) + 8);
     if (!off)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->fns = MEM(vm, off);
     for (uint32_t i = 0; i < vm->nfns; i++) {
         struct fninfo *f = &vm->fns[i];
@@ -473,7 +477,8 @@ static int load_constants(struct vm *vm, const uint8_t *p, uint32_t n)
         hsize <<= 1;
     uint32_t hoff = perm_alloc(vm, hsize * 2);
     if (!off || !koff || !hoff)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->strings = MEM(vm, off);
     vm->keyoff = MEM(vm, koff);
     vm->keyhash = MEM(vm, hoff);
@@ -485,7 +490,8 @@ static int load_constants(struct vm *vm, const uint8_t *p, uint32_t n)
             return bad(vm, "strings");
         uint32_t s = perm_alloc(vm, sizeof(struct str) + len + 1);
         if (!s)
-            return vm_fail(vm, "not enough memory for this game", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                                "not enough memory for this game", "");
         struct str *st = MEM(vm, s);
         st->h.info = T_STR;
         st->h.size = (uint32_t)((sizeof(struct str) + len + 7) & ~7u);
@@ -499,13 +505,15 @@ static int load_constants(struct vm *vm, const uint8_t *p, uint32_t n)
 
     off = perm_alloc(vm, MAX_SHAPES * sizeof(struct shape));
     if (!off)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->shapes = MEM(vm, off);
     vm->nshapes = 1;
     vm->ncshapes = c16(&c);
     off = perm_alloc(vm, vm->ncshapes * 2 + 8);
     if (!off)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->cshape = MEM(vm, off);
     for (uint32_t i = 0; i < vm->ncshapes; i++) {
         uint32_t nk = c8(&c), s = 0;
@@ -533,7 +541,8 @@ static int load_globals(struct vm *vm, const uint8_t *p, uint32_t n)
     vm->nglobals = c16(&c);
     uint32_t off = perm_alloc(vm, vm->nglobals * sizeof(struct value) + 8);
     if (!off)
-        return vm_fail(vm, "not enough memory for this game", "", "");
+        return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                            "not enough memory for this game", "");
     vm->globals = MEM(vm, off);
     for (uint32_t i = 0; i < vm->nglobals; i++) {
         struct value *g = &vm->globals[i];
@@ -554,8 +563,8 @@ static int load_globals(struct vm *vm, const uint8_t *p, uint32_t n)
             if (!vm->img_globals) {
                 uint32_t at = perm_alloc(vm, vm->nglobals * 4 + 8);
                 if (!at)
-                    return vm_fail(vm, "not enough memory for this game", "",
-                                   "");
+                    return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                                        "not enough memory for this game", "");
                 vm->img_globals = MEM(vm, at);
             }
             vm->img_globals[vm->nimg_globals * 2] = (uint16_t)i;
@@ -641,7 +650,8 @@ static int read_chunks(struct vm *vm, arcade_read_fn read, void *ctx)
         if (len > vm->size - 4)
             return bad(vm, "chunk length");
         if (first && memcmp(hd, "PBG1", 4))
-            return vm_fail(vm, "not a game file", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_DAMAGED,
+                                "not a game file", "");
         first = 0;
         int want = -1;
         for (int i = 0; i < 15; i++)
@@ -655,7 +665,8 @@ static int read_chunks(struct vm *vm, arcade_read_fn read, void *ctx)
         }
         uint32_t off = perm_alloc(vm, len + 4);
         if (!off)
-            return vm_fail(vm, "not enough memory for this game", "", "");
+            return vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                                "not enough memory for this game", "");
         uint8_t *b = MEM(vm, off);
         if (read(ctx, b, len + 4) != len + 4)
             return bad(vm, "truncated");
@@ -717,19 +728,22 @@ struct vm *arcade_load(void *mem, uint32_t size, arcade_read_fn read,
     if (!read_chunks(vm, read, rctx))
         return vm;
     if (!load_runtime(vm)) {
-        vm_fail(vm, "not enough memory for this game", "", "");
+        vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                     "not enough memory for this game", "");
         return vm;
     }
     if (!verify_cart(vm))
         return vm;
     if (!core_draw_init(vm) || !sound_load(vm)) {
-        vm_fail(vm, "not enough memory for this game", "", "");
+        vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                     "not enough memory for this game", "");
         return vm;
     }
     vm->heap_lo = (vm->perm + 7) & ~7u;
     vm->heap_hi = vm->size & ~7u;
     if (vm->heap_hi < vm->heap_lo + 16384) {
-        vm_fail(vm, "not enough memory for this game", "", "");
+        vm_fail_kind(vm, ARCADE_ERROR_MEMORY,
+                     "not enough memory for this game", "");
         return vm;
     }
     gc_init(vm);
@@ -796,6 +810,11 @@ static int find_where(const struct vm *vm, struct where *w)
         return !c.bad;
     }
     return 0;
+}
+
+enum arcade_error_kind arcade_error_category(const struct vm *vm)
+{
+    return vm->err;
 }
 
 const char *arcade_error(const struct vm *vm, const char **file, int *line,

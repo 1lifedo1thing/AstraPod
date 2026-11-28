@@ -9857,7 +9857,7 @@ static int album_covers_loop(struct ui_motion *trace, bool restored_pixels,
             end_pf_thread();
             if (!carousel_save_resume())
             {
-                splash(HZ, "Not enough memory to keep covers");
+                splash(HZ, str(LANG_CAROUSEL_KEEP_COVERS_NO_MEMORY));
                 create_pf_thread();
                 break;
             }

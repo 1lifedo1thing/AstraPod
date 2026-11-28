@@ -32,40 +32,40 @@
 static const char *tagcache_state(const struct tagcache_stat *stat)
 {
     if (stat->commit_step > 0)
-        return "Committing";
+        return str(LANG_BG_DATABASE_COMMITTING);
     if (stat->scanning)
-        return "Scanning";
+        return str(LANG_BG_STATE_SCANNING);
     if (!stat->initialized)
-        return "Starting";
+        return str(LANG_BG_DATABASE_STARTING);
     if (!stat->ready)
-        return "No database";
-    return "Idle";
+        return str(LANG_BG_NO_DATABASE);
+    return str(LANG_BG_STATE_IDLE);
 }
 
 static void add_tagcache_lines(void)
 {
     struct tagcache_stat *stat = tagcache_get_stat();
 
-    simplelist_addline("Database: %s", tagcache_state(stat));
+    simplelist_addline(str(LANG_BG_DATABASE_STATUS), tagcache_state(stat));
 
     if (stat->commit_step > 0)
-        simplelist_addline("  Step %d of %d", stat->commit_step,
+        simplelist_addline(str(LANG_BG_DATABASE_STEP), stat->commit_step,
                            tagcache_get_max_commit_step());
 
-    simplelist_addline("  Tracks found: %d", stat->total_entries);
+    simplelist_addline(str(LANG_BG_DATABASE_TRACKS), stat->total_entries);
 
     /* Whether searches are answered from memory or the disk. It falls back
      * silently and everything merely gets slow, which is a bad way to find
      * out -- the database is under a megabyte for a normal library, so on
      * this player anything but "in RAM" means something is wrong. */
-    simplelist_addline("  Storage: %s",
-                       tagcache_is_in_ram() ? "in RAM" : "on disk");
+    simplelist_addline(str(LANG_BG_DATABASE_STORAGE),
+                       tagcache_is_in_ram() ? str(LANG_BG_DATABASE_IN_RAM) : str(LANG_BG_DATABASE_ON_DISK));
 
     /* Only meaningful mid-scan; processed_entries is left over otherwise. No
      * percentage: it is a count of every file and directory walked, against a
      * total that is the track count, so the two do not divide into anything. */
     if (tagcache_is_busy())
-        simplelist_addline("  Processed: %d", stat->processed_entries);
+        simplelist_addline(str(LANG_BG_DATABASE_PROCESSED), stat->processed_entries);
 }
 
 static void add_art_cache_lines(void)
@@ -75,17 +75,17 @@ static void add_art_cache_lines(void)
 
     art_cache_get_counts(&c);
 
-    simplelist_addline("Art cache: %s", bg_task_state(&art_cache_task));
-    simplelist_addline("  Covered: %d entries", art_cache_task.done_marks.entries);
+    simplelist_addline(str(LANG_BG_ART_STATUS), bg_task_state(&art_cache_task));
+    simplelist_addline(str(LANG_BG_ART_COVERED), art_cache_task.done_marks.entries);
 
     if (dir[0])
-        simplelist_addline("  Now: %s", dir);
+        simplelist_addline(str(LANG_BG_CURRENT_ITEM), dir);
 
     /* Zero until a pass has run this boot; the counts describe that pass. */
     if (c.albums || c.artists)
     {
-        simplelist_addline("  Albums: %d seen, %d art", c.albums, c.album_art);
-        simplelist_addline("  Artists: %d seen, %d art", c.artists,
+        simplelist_addline(str(LANG_BG_ALBUM_ART_COUNTS), c.albums, c.album_art);
+        simplelist_addline(str(LANG_BG_ARTIST_ART_COUNTS), c.artists,
                            c.artist_art);
     }
 }
@@ -100,18 +100,18 @@ static void add_file_index_lines(void)
     int images = file_index_count(FLAT_IMAGES);
     int videos = file_index_count(FLAT_VIDEOS);
 
-    simplelist_addline("Books, Documents, Images & Videos: %s",
+    simplelist_addline(str(LANG_BG_FILE_INDEX_STATUS),
                        file_index_state());
 
     /* Zero until a pass has run this boot; the lists on disk may be older. */
     if (docs || images || videos)
-        simplelist_addline("  Found: %d documents, %d images, %d videos",
+        simplelist_addline(str(LANG_BG_FILE_INDEX_COUNTS),
                            docs, images, videos);
 
     /* A whole-disk walk has no total to count against, so where it has got to
      * is the whole of the progress there is. */
     if (dir[0])
-        simplelist_addline("  Now: %s", dir);
+        simplelist_addline(str(LANG_BG_CURRENT_ITEM), dir);
 }
 
 static int bg_task_info_callback(int action, struct gui_synclist *lists)
@@ -134,7 +134,7 @@ bool bg_task_info_screen(void)
 {
     struct simplelist_info info;
 
-    simplelist_info_init(&info, "Background Tasks", 0, NULL);
+    simplelist_info_init(&info, str(LANG_BG_TASK_INFO), 0, NULL);
     info.action_callback = bg_task_info_callback;
     info.scroll_all = true;
     /* Twice a second. The tasks tick every five, so nothing here changes

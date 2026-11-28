@@ -889,12 +889,12 @@ int db_search_run(void)
      * which on a disk is not slow but unusable. */
     if (!tagcache_is_usable() || !tagcache_search_ready())
     {
-        splash(HZ * 2, "Database busy");
+        splash(HZ * 2, str(LANG_DB_BUSY));
         return GO_TO_PREVIOUS;
     }
     if (!tagcache_is_in_ram())
     {
-        splash(HZ * 2, "Needs the database in RAM");
+        splash(HZ * 2, str(LANG_DB_SEARCH_NEEDS_RAM));
         return GO_TO_PREVIOUS;
     }
 

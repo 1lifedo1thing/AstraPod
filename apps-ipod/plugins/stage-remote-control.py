@@ -11,5 +11,5 @@ if text.count(anchor) != 1:
     raise SystemExit(f"{source}: review the AstraPod Remote Control adapter")
 output.write_text(text.replace(anchor, anchor + """
     if (rb->usb_hid_open() == ROCK_HID_ARMED)
-        rb->splash(HZ, "Plug in USB to use Remote Control");
+        rb->splash(HZ, rb->str(LANG_ROCK_REMOTE_USB_REQUIRED));
 """))

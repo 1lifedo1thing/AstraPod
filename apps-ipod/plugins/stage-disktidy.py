@@ -142,11 +142,11 @@ def stage(source, adapter):
         stats_file_exists = true;
     else
     {
-        rb->splash(HZ * 2, "Unable to save last run stats");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));
         return PLUGIN_ERROR;
     }
     if (status == PLUGIN_ERROR)
-        rb->splashf(HZ * 2, "Cleaning stopped near %s", path);''')
+        rb->splashf(HZ * 2, rb->str(LANG_ROCK_TIDY_STOPPED_AT), path);''')
     source = replace(source, '''#ifdef HAVE_DIRCACHE
                     rb->splash(0, ID2P(LANG_WAIT));
                     rb->dircache_wait();
@@ -189,7 +189,7 @@ def stage(source, adapter):
         rb->fdprintf(fd, "%s%s%s: %s\\n",''',
                      '''    if (fd < 0)
     {
-        rb->splash(HZ * 2, "Unable to save cleaning rules");
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));
         return;
     }
 
@@ -200,7 +200,7 @@ def stage(source, adapter):
     rb->close(fd);''',
                      '''                     tidy_types[i].remove ? "yes" : "no") >= 0;
     if (!finish_file(fd, temp, CUSTOM_FILES, ok))
-        rb->splash(HZ * 2, "Unable to save cleaning rules");''')
+        rb->splash(HZ * 2, rb->str(LANG_ROCK_SETTINGS_SAVE_ERROR));''')
     source = replace(source, '''    tidy_load_file(DEFAULT_FILES);
     tidy_load_file(CUSTOM_FILES);
 
@@ -210,7 +210,7 @@ def stage(source, adapter):
                      '''    if (!tidy_load_file(DEFAULT_FILES, false) ||
         !tidy_load_file(CUSTOM_FILES, true) || tidy_type_count == 0)
     {
-        rb->splash(3 * HZ, "Missing or invalid Disk Tidy rules");''')
+        rb->splash(3 * HZ, rb->str(LANG_ROCK_TIDY_INVALID_RULES));''')
     return replace(source, "    if (tidy_loaded_and_changed) {",
                    "    if (tidy_loaded_and_changed && !rb->plugin_usb_taken()) {")
 

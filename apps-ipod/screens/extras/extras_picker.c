@@ -230,8 +230,8 @@ static void paint_scrim(const struct picker_state *s)
     int sx = (content.width - total_w) / 2;
     int sy = (content.height - bh) / 2 - 14;
 
-    static const char *const date_lbl[3] = { "Month", "Day", "Year" };
-    static const char *const time_lbl[3] = { "Hour", "Min", "AM/PM" };
+    const char *const date_lbl[3] = { str(LANG_PICKER_MONTH), str(LANG_PICKER_DAY), str(LANG_ID3_YEAR) };
+    const char *const time_lbl[3] = { str(LANG_PICKER_HOUR), str(LANG_PICKER_MINUTE), str(LANG_PICKER_AMPM) };
 
     for (int i = 0; i < slots; i++)
     {

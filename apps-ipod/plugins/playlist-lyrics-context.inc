@@ -54,9 +54,9 @@ static int open_lrcplayer_file_callback(int action,
 }
 
 MENUITEM_FUNCTION(export_playlist_cue_item, MENU_FUNC_CHECK_RETVAL,
-                  "Export CUE", export_playlist_cue,
+                  ID2P(LANG_ROCK_EXPORT_CUE), export_playlist_cue,
                   export_playlist_cue_callback, Icon_NOICON);
 
 MENUITEM_FUNCTION(open_lrcplayer_file_item, MENU_FUNC_CHECK_RETVAL,
-                  "Open in Lrcplayer", open_lrcplayer_file,
+                  ID2P(LANG_ROCK_OPEN_LRC), open_lrcplayer_file,
                   open_lrcplayer_file_callback, Icon_NOICON);

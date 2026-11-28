@@ -75,41 +75,41 @@ static int spk_info_screen(void)
      * cannot tell those apart. */
     if (state->bpm > 0)
     {
-        simplelist_addline("Track %d bpm", state->bpm);
-        simplelist_addline("Grid %d ms", state->beat_ms);
+        simplelist_addline(str(LANG_SPIKE_INFO_TRACK_BPM), state->bpm);
+        simplelist_addline(str(LANG_SPIKE_INFO_GRID), state->beat_ms);
     }
     else
-        simplelist_addline("No tempo lock");
+        simplelist_addline("%s", str(LANG_SPIKE_INFO_NO_LOCK));
 
     /* The downbeat's evidence rather than its verdict. Found or not found
      * is one word for a decision taken on a margin, and a margin of 11 and
      * a margin of 40 are very different things to be told. */
     spk_bar_working(&hits, &margin10);
     if (state->bar >= 0)
-        simplelist_addline("Bar %d of 4", state->bar + 1);
+        simplelist_addline(str(LANG_SPIKE_INFO_BAR), state->bar + 1);
     else
-        simplelist_addline("Bar unknown");
-    simplelist_addline("  from %d onsets, %d.%d x", hits, margin10 / 10,
+        simplelist_addline("%s", str(LANG_SPIKE_INFO_BAR_UNKNOWN));
+    simplelist_addline(str(LANG_SPIKE_INFO_ONSETS), hits, margin10 / 10,
                        margin10 % 10);
 
     if (state->waiting)
     {
-        simplelist_addline("Waiting: %d beats", state->listen_beats);
-        simplelist_addline("  confidence %d, %u windows",
+        simplelist_addline(str(LANG_SPIKE_INFO_WAITING), state->listen_beats);
+        simplelist_addline(str(LANG_SPIKE_INFO_CONFIDENCE),
                            state->listen_conf, state->listen_windows);
     }
 
-    simplelist_addline("Track time %lu.%lus", state->clock_ms / 1000,
+    simplelist_addline(str(LANG_SPIKE_INFO_TIME), state->clock_ms / 1000,
                        (state->clock_ms % 1000) / 100);
 
     if (state->presses > 0)
-        simplelist_addline("Your presses %+d ms (%d)", state->mean_ms,
+        simplelist_addline(str(LANG_SPIKE_INFO_PRESSES), state->mean_ms,
                            state->presses);
     else
-        simplelist_addline("Your presses --");
+        simplelist_addline("%s", str(LANG_SPIKE_INFO_NO_PRESSES));
 
     simplelist_addline("%d fps", state->fps);
-    simplelist_addline("Draw %d ms, flush %d ms", state->draw_ms,
+    simplelist_addline(str(LANG_SPIKE_INFO_RENDER), state->draw_ms,
                        state->flush_ms);
 
     simplelist_show_list(&info);
