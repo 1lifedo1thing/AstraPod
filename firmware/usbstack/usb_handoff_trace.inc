@@ -1,9 +1,9 @@
 /* Included by usb.c. GPL version 2 or later. */
-#include "usb_handoff_trace.h"
+#include "usb_handoff_bus.h"
 #ifdef HAVE_USB_HANDOFF_TRACE
 #include "string-extra.h"
 
-#define HANDOFF_TRACE_MAGIC 0x48544632u
+#define HANDOFF_TRACE_MAGIC 0x48544633u
 #define HANDOFF_TRACE_PENDING 4u
 
 /* As with the breadcrumbs, the uncached DRAM alias lets an interrupted
@@ -12,11 +12,16 @@ static struct
 {
     uint32_t magic, head, tail;
     struct usb_handoff_trace records[HANDOFF_TRACE_PENDING];
+    struct usb_handoff_bus bus[HANDOFF_TRACE_PENDING];
 } handoff_dram __attribute__((section(".persist"), aligned(32)));
 
 #define handoff (*(volatile __typeof__(handoff_dram) *)((uintptr_t)&handoff_dram + 0x40000000))
 
-static volatile struct usb_handoff_trace *active_handoff;
+static volatile struct usb_handoff_trace *volatile active_handoff;
+static volatile struct usb_handoff_bus *volatile active_bus;
+/* SET_CONFIGURATION and the initial CBW arm precede the queue broadcast. */
+static volatile struct usb_handoff_bus pending_bus;
+
 extern const char *thread_current_name(void);
 
 static void handoff_trace_init(void)
@@ -50,7 +55,12 @@ static void handoff_trace_begin(uint32_t seq)
     active_handoff->expected = active_handoff->ack_count = 0;
     active_handoff->recipient_count = active_handoff->unmatched_acks = 0;
     active_handoff->outcome = USB_HANDOFF_ACTIVE;
+    int irq = disable_irq_save();
+    unsigned int slot = handoff.head % HANDOFF_TRACE_PENDING;
+    handoff.bus[slot] = pending_bus;
+    active_bus = &handoff.bus[slot];
     ++handoff.head;
+    restore_irq(irq);
 }
 
 static void handoff_trace_asked(unsigned int expected)
@@ -145,11 +155,134 @@ void usb_handoff_trace_reply(unsigned int status)
 
 static void handoff_trace_end(void)
 {
+    /* Stop collecting IRQ observations before publishing the final record. */
+    active_bus = NULL;
     active_handoff->end_tick = current_tick;
     active_handoff->outcome =
         usb_disk_ejected ? USB_HANDOFF_EJECTED :
         active_handoff->ready_tick != -1 ? USB_HANDOFF_RELEASED : USB_HANDOFF_ABORTED;
     active_handoff = NULL;
+}
+
+void usb_handoff_bus_start(void)
+{
+    int irq = disable_irq_save();
+    pending_bus = (struct usb_handoff_bus) {
+        .config_tick = -1, .arm_tick = -1, .out_tick = -1, .irq_tick = -1,
+        .reset_tick = -1, .reset_done_tick = -1, .enum_tick = -1,
+        .address_tick = -1, .out_irq_tick = -1,
+        .sample = { { .tick = -1 }, { .tick = -1 } },
+    };
+    restore_irq(irq);
+}
+
+void usb_handoff_bus_config(unsigned int config)
+{
+    if (config)
+    {
+        pending_bus.config_tick = current_tick;
+        pending_bus.config = config;
+        pending_bus.arm_tick = -1;
+        pending_bus.ep = 0;
+        pending_bus.arm_result = 0;
+    }
+}
+
+void usb_handoff_bus_arm(unsigned int ep, int result)
+{
+    pending_bus.arm_tick = current_tick;
+    pending_bus.ep = ep;
+    pending_bus.arm_result = result;
+}
+
+void usb_handoff_bus_out_irq(unsigned int ep, uint32_t status)
+{
+    volatile struct usb_handoff_bus *bus = active_bus;
+    if (bus && bus->ep == ep && bus->out_irq_tick == -1)
+    {
+        bus->out_irq_status = status;
+        bus->out_irq_tick = current_tick;
+    }
+}
+
+void usb_handoff_bus_out(int status, int length, uint32_t signature)
+{
+    if (active_bus && active_bus->out_tick == -1)
+    {
+        active_bus->out_status = status;
+        active_bus->out_length = length;
+        active_bus->out_signature = signature;
+        active_bus->out_tick = current_tick;
+    }
+}
+
+void usb_handoff_bus_irq(uint32_t status, bool reset)
+{
+    volatile struct usb_handoff_bus *bus = active_bus;
+    if (!bus)
+        return;
+    if (active_handoff->first_command < 0)
+    {
+        bus->irq_status = status;
+        bus->irq_tick = current_tick;
+    }
+    if (reset)
+    {
+        bus->reset_tick = current_tick;
+        if (active_handoff->ready_tick != -1)
+            ++bus->resets_after_ready;
+    }
+}
+
+void usb_handoff_bus_wait(unsigned int stage, uint32_t value)
+{
+    volatile struct usb_handoff_bus *bus = active_bus;
+    if (!bus)
+        bus = &pending_bus;
+    bus->wait_stage = stage;
+    bus->wait_value = value;
+}
+
+void usb_handoff_bus_reset_done(void)
+{
+    if (active_bus)
+        active_bus->reset_done_tick = current_tick;
+}
+
+void usb_handoff_bus_enum(void)
+{
+    if (active_bus)
+        active_bus->enum_tick = current_tick;
+}
+
+void usb_handoff_bus_address(void)
+{
+    if (active_bus)
+        active_bus->address_tick = current_tick;
+}
+
+static void handoff_trace_poll(void)
+{
+    if (!active_bus || active_handoff->ready_tick == -1 ||
+        active_handoff->first_command >= 0 || !active_bus->ep)
+        return;
+
+    for (unsigned int i = 0; i < ARRAYLEN(active_bus->sample); ++i)
+    {
+        long deadline = active_handoff->ready_tick + (i == 0 ? HZ : 5 * HZ);
+        if (active_bus->sample[i].tick == -1 &&
+            !TIME_BEFORE(current_tick, deadline))
+        {
+            struct usb_handoff_bus_sample sample;
+            usb_handoff_bus_snapshot(active_bus->ep, &sample);
+            active_bus->sample[i] = sample;
+        }
+    }
+}
+
+void usb_handoff_bus_read(uint32_t cursor, struct usb_handoff_bus *bus)
+{
+    *bus = handoff.bus[cursor % HANDOFF_TRACE_PENDING];
 }
 
 bool usb_handoff_trace_peek(struct usb_handoff_trace *record, uint32_t *cursor)

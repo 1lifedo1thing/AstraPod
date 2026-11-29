@@ -28,6 +28,7 @@
 #include "usb.h"
 #include "usb_ch9.h"
 #include "usb_core.h"
+#include "usb_handoff_bus.h"
 #include "usb_profile.h"
 #include "usb_plugin_hid.h"
 #include "usb_class_driver.h"
@@ -534,6 +535,9 @@ void usb_core_init(void)
     if (initialized)
         return;
 
+#ifdef HAVE_USB_HANDOFF_TRACE
+    usb_handoff_bus_start();
+#endif
     usb_drv_init();
 
     /* class driver init functions should be safe to call even if the driver
@@ -1317,6 +1321,9 @@ static void request_handler_device(struct usb_ctrlrequest* req, uint8_t* reqdata
             usb_core_control_response(USB_CONTROL_ACK, reqdata, 1);
             break;
         case USB_REQ_SET_CONFIGURATION:
+#ifdef HAVE_USB_HANDOFF_TRACE
+            usb_handoff_bus_config(req->wValue);
+#endif
             usb_drv_cancel_all_transfers();
             if(usb_core_do_set_config(req->wValue) == 0) {
                 usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
@@ -1657,6 +1664,9 @@ static void do_bus_reset(void) {
     bus_reset_pending = false;
     set_ep0_state(EP0_READY);
     have_pending_request = false;
+#ifdef HAVE_USB_HANDOFF_TRACE
+    usb_handoff_bus_reset_done();
+#endif
 #ifdef HAVE_USB_CHARGING_ENABLE
     usb_suspended = false;
     usb_no_host = false;

@@ -37,6 +37,7 @@
 #include "usb_core.h"
 #include "usb_log.h"
 #include "crumbs.h"
+#include "../usbstack/usb_handoff_bus.h"
 
 /* Define LOGF_ENABLE to enable logf output in this file */
 /*#define LOGF_ENABLE*/
@@ -222,7 +223,11 @@ static bool usb_dw_wait_bits(volatile uint32_t *reg, uint32_t mask,
     {
         if (us >= USB_DW_WAIT_US)
         {
-            crumb(CR_USB_TIMEOUT, stage << 24 | (*reg & 0xffffff));
+            uint32_t value = *reg;
+            crumb(CR_USB_TIMEOUT, stage << 24 | (value & 0xffffff));
+#ifdef HAVE_USB_HANDOFF_TRACE
+            usb_handoff_bus_wait(stage, value);
+#endif
             return false;
         }
         udelay(1);
@@ -1293,15 +1298,44 @@ static void usb_dw_oepint(int ep)
     {
         if (epints & XFRC)
         {
+#ifdef HAVE_USB_HANDOFF_TRACE
+            usb_handoff_bus_out_irq(ep, epints);
+#endif
             usb_dw_handle_xfer_complete(ep, USB_DW_EPDIR_OUT);
         }
     }
 }
 
+#ifdef HAVE_USB_HANDOFF_TRACE
+/* Called by the USB thread during an exclusive storage handoff. */
+void usb_handoff_bus_snapshot(unsigned int ep, struct usb_handoff_bus_sample *s)
+{
+    int irq = disable_irq_save();
+    *s = (struct usb_handoff_bus_sample) {
+        .tick = current_tick,
+        .out_ctl = DWC_DOEPCTL(ep),
+        .out_size = DWC_DOEPTSIZ(ep),
+        .out_int = DWC_DOEPINT(ep),
+        .ep0_ctl = DWC_DOEPCTL(0),
+        .ep0_size = DWC_DOEPTSIZ(0),
+        .dctl = DWC_DCTL,
+        .dsts = DWC_DSTS,
+        .gintsts = DWC_GINTSTS,
+        .gintmsk = DWC_GINTMSK,
+        .gahbcfg = DWC_GAHBCFG,
+        .pcgcctl = DWC_PCGCCTL,
+    };
+    restore_irq(irq);
+}
+#endif
+
 static void usb_dw_irq(void)
 {
     int ep;
     uint32_t gintsts = DWC_GINTSTS & DWC_GINTMSK;
+#ifdef HAVE_USB_HANDOFF_TRACE
+    usb_handoff_bus_irq(gintsts, gintsts & USBRST);
+#endif
     crumb_status(CS_USB_GINTSTS, gintsts);
     crumb_status(CS_USB_STAGE, USB_STAGE_ISR);
 
@@ -1403,6 +1437,9 @@ static void usb_dw_irq(void)
     {
         DWC_GINTSTS = ENUMDNE;
         crumb(CR_USB_ENUM, usb_drv_port_speed());
+#ifdef HAVE_USB_HANDOFF_TRACE
+        usb_handoff_bus_enum();
+#endif
         usb_dw_ep0_recv();
     }
     crumb_status(CS_USB_STAGE, USB_STAGE_NONE);
@@ -2700,6 +2737,9 @@ static bool handle_set_address(struct usb_ctrlrequest *req)
     if(!usb_drv_is_set_address(req))
         return false;
 
+#ifdef HAVE_USB_HANDOFF_TRACE
+    usb_handoff_bus_address();
+#endif
     const uint8_t address = req->wValue & 0x7f;
     address_status = true;
     /* Already in the IRQ handler: avoid the public IRQ-mask wrappers. */

@@ -1063,6 +1063,9 @@ static void NORETURN_ATTR usb_thread(void)
     {
         crumb_status(CS_USB_THREAD, ++loops << 8 | 1);
 #ifdef HAVE_USB_PODLINK
+#ifdef HAVE_USB_HANDOFF_TRACE
+        handoff_trace_poll();
+#endif
         usb_disk_poll();
         if (usb_disk_needs_poll())
             queue_wait_w_tmo(&usb_queue, &ev, MAX(1, HZ / 20));

@@ -23,7 +23,7 @@
 #include "settings/settings.h"
 #include "system/debug_log.h"
 #include "usb_log_file.h"
-#include "usb_handoff_trace.h"
+#include "../../firmware/usbstack/usb_handoff_bus.h"
 
 #ifdef HAVE_USB_HANDOFF_TRACE
 #include <stdlib.h>
@@ -36,7 +36,8 @@
 
 /* Fixed-size text records bound the file without rewriting older handoffs.
  * The leading hex number gives chronological order after the ring wraps. */
-static bool handoff_log_write(const struct usb_handoff_trace *record)
+static bool handoff_log_write(const struct usb_handoff_trace *record,
+                              const struct usb_handoff_bus *bus)
 {
     static char line[HANDOFF_LOG_SLOT_SIZE];
     static const char *const outcomes[] = {
@@ -80,6 +81,42 @@ static bool handoff_log_write(const struct usb_handoff_trace *record)
              record->first_command, record->command_tick, record->first_reply,
              record->reply_tick, outcome ? outcome : "unknown",
              record->expected, record->ack_count);
+    size_t pos = strlen(line);
+    snprintf(line + pos, sizeof line - pos,
+             " set_config=%u@%ld cbw_arm=%u/%d@%ld"
+             " cbw_irq=%08lx@%ld cbw_out=%d/%d/%08lx@%ld"
+             " irq=%08lx@%ld reset=%u@%ld reset_done=%ld enum_done=%ld"
+             " set_addr=%ld wait=%u/%08lx",
+             bus->config, bus->config_tick, bus->ep, bus->arm_result,
+             bus->arm_tick, (unsigned long)bus->out_irq_status, bus->out_irq_tick,
+             bus->out_status, bus->out_length,
+             (unsigned long)bus->out_signature, bus->out_tick,
+             (unsigned long)bus->irq_status, bus->irq_tick,
+             bus->resets_after_ready, bus->reset_tick, bus->reset_done_tick,
+             bus->enum_tick, bus->address_tick, bus->wait_stage,
+             (unsigned long)bus->wait_value);
+    for (unsigned int i = 0; i < ARRAYLEN(bus->sample); ++i)
+    {
+        const struct usb_handoff_bus_sample *sample = &bus->sample[i];
+        if (sample->tick == -1)
+            continue;
+        pos = strlen(line);
+        snprintf(line + pos, sizeof line - pos,
+                 " dw%us@%ld=%08lx/%08lx/%08lx/%08lx/%08lx/%08lx"
+                 "/%08lx/%08lx/%08lx/%08lx/%08lx",
+                 i == 0 ? 1u : 5u, sample->tick,
+                 (unsigned long)sample->out_ctl,
+                 (unsigned long)sample->out_size,
+                 (unsigned long)sample->out_int,
+                 (unsigned long)sample->ep0_ctl,
+                 (unsigned long)sample->ep0_size,
+                 (unsigned long)sample->dctl,
+                 (unsigned long)sample->dsts,
+                 (unsigned long)sample->gintsts,
+                 (unsigned long)sample->gintmsk,
+                 (unsigned long)sample->gahbcfg,
+                 (unsigned long)sample->pcgcctl);
+    }
     for (unsigned int i = 0; i < MIN(record->ack_count, MAX_NUM_QUEUES); ++i)
     {
         const struct usb_handoff_ack *ack = &record->acks[i];
@@ -117,9 +154,15 @@ static bool handoff_log_write(const struct usb_handoff_trace *record)
 static void handoff_log_flush(void)
 {
     static struct usb_handoff_trace record;
+    static struct usb_handoff_bus bus;
     uint32_t cursor;
-    while (usb_handoff_trace_peek(&record, &cursor) && handoff_log_write(&record))
+    while (usb_handoff_trace_peek(&record, &cursor))
+    {
+        usb_handoff_bus_read(cursor, &bus);
+        if (!handoff_log_write(&record, &bus))
+            break;
         usb_handoff_trace_saved(cursor);
+    }
 }
 #else
 #define handoff_log_flush() do {} while (0)
