@@ -49,6 +49,10 @@
 #include "screens/extras/extras_bar.h"
 #include "screens/fruit_menu.h"
 #include "voice_memos.h"
+#if defined(IPOD_6G) && !defined(SIMULATOR)
+#include "backlight.h"
+#include "lcd-target.h"
+#endif
 
 #define MEMO_FONT       FONT_DIR "/25-helvetica-bold.pbf"
 #define DATE_FONT       FONT_DIR "/17-helvetica-bold.pbf"
@@ -305,6 +309,15 @@ static void memo_name_now(struct memo *m)
              tm->tm_year + 1900);
 }
 
+static void recorder_display(bool capturing)
+{
+#if defined(IPOD_6G) && !defined(SIMULATOR)
+    lcd_set_recording_idle(capturing && !is_backlight_on(true));
+#else
+    (void)capturing;
+#endif
+}
+
 static bool recorder_start(struct memo *m)
 {
     m->capture = recording_capture_available();
@@ -329,10 +342,12 @@ static bool recorder_start(struct memo *m)
     };
     rec_set_recording_options(&options);
     audio_set_recording_gain(global_settings.rec_mic_gain, 0, AUDIO_GAIN_MIC);
+    recorder_display(true);
     audio_record(m->path);
     if ((audio_status() & (AUDIO_STATUS_RECORD | AUDIO_STATUS_ERROR)) ==
         AUDIO_STATUS_RECORD)
         return true;
+    recorder_display(false);
     audio_close_recording();
     rec_set_source(AUDIO_SRC_PLAYBACK, SRCF_PLAYBACK);
     sound_settings_apply();
@@ -349,9 +364,15 @@ static void recorder_pause(const struct memo *m, bool pause)
     if (!m->capture)
         return;
     if (pause)
+    {
         audio_pause_recording();
+        recorder_display(false);
+    }
     else
+    {
+        recorder_display(true);
         audio_resume_recording();
+    }
 }
 
 /* Close the memo, and keep it or delete it */
@@ -360,6 +381,7 @@ static void recorder_finish(struct memo *m, bool keep)
     if (!m->capture)
         return;
     audio_stop_recording_sync();
+    recorder_display(false);
     audio_close_recording();
     rec_set_source(AUDIO_SRC_PLAYBACK, SRCF_PLAYBACK);
     sound_settings_apply();
@@ -552,6 +574,10 @@ static int record(void)
     bool keep = true;
     while (true)
     {
+#if defined(IPOD_6G) && !defined(SIMULATOR)
+        if (m.capture)
+            recorder_display(true);
+#endif
         unsigned long seconds = recorder_ticks(&m) / HZ;
         if (seconds != shown)
         {
