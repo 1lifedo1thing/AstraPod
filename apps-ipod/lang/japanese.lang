@@ -52188,3 +52188,18 @@
     *: "SGF ファイルを解析できません"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO_DATE
+  desc: Voice Memos date pattern. Y year, M month name, N month number, D day.
+  user: core
+  <source>
+    *: "M D, Y"
+  </source>
+  <dest>
+    *: "Y年 N月 D日"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>

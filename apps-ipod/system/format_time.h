@@ -68,6 +68,10 @@ const char *format_time_auto(char *buffer, int buf_len, long value,
  */
 void format_time(char* buf, int buf_size, long t);
 
+/* Localized date pattern: Y year, M month name, N month number, D day. */
+void format_date_text(char *buf, size_t size, const char *pattern,
+                      const char *month_name, int month, int day, int year);
+
 const char* format_sleeptimer(char* buffer, size_t buffer_size,
                               int value, const char* unit);
 

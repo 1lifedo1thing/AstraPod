@@ -11387,3 +11387,243 @@
     *: "瀏覽檔案"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_FRUIT_VOICE_MEMOS
+  desc: Stock main menu: Voice Memos, shown while a headset microphone is in
+  user: core
+  <source>
+    *: "Voice Memos"
+  </source>
+  <dest>
+    *: "語音備忘錄"
+  </dest>
+  <voice>
+    *: "語音備忘錄"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_START_RECORDING
+  desc: Stock Voice Memos menu
+  user: core
+  <source>
+    *: "Start Recording"
+  </source>
+  <dest>
+    *: "開始錄音"
+  </dest>
+  <voice>
+    *: "開始錄音"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY
+  desc: Stock Voice Memos menu: recording quality
+  user: core
+  <source>
+    *: "Quality"
+  </source>
+  <dest>
+    *: "音質"
+  </dest>
+  <voice>
+    *: "音質"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_LOW
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "Low"
+  </source>
+  <dest>
+    *: "低"
+  </dest>
+  <voice>
+    *: "低"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_HIGH
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "High"
+  </source>
+  <dest>
+    *: "高"
+  </dest>
+  <voice>
+    *: "高"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESUME
+  desc: Stock Voice Memos paused menu: resume recording
+  user: core
+  <source>
+    *: "Resume"
+  </source>
+  <dest>
+    *: "繼續"
+  </dest>
+  <voice>
+    *: "繼續"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_STOP_AND_SAVE
+  desc: Stock Voice Memos paused menu
+  user: core
+  <source>
+    *: "Stop and Save"
+  </source>
+  <dest>
+    *: "停止並儲存"
+  </dest>
+  <voice>
+    *: "停止並儲存"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_RECORDING
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recording"
+  </source>
+  <dest>
+    *: "%d 個語音備忘錄"
+  </dest>
+  <voice>
+    *: "%d 個語音備忘錄"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RECORDING_COUNT
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recordings"
+  </source>
+  <dest>
+    *: "%d 個語音備忘錄"
+  </dest>
+  <voice>
+    *: "%d 個語音備忘錄"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO
+  desc: Stock Voice Memos recording screen: the memo's number
+  user: core
+  <source>
+    *: "Memo %d"
+  </source>
+  <dest>
+    *: "備忘錄 %d"
+  </dest>
+  <voice>
+    *: "備忘錄 %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL
+  desc: Stock Voice Memos menu: the row that deletes every memo
+  user: core
+  <source>
+    *: "Delete All"
+  </source>
+  <dest>
+    *: "刪除全部"
+  </dest>
+  <voice>
+    *: "刪除全部"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS
+  desc: Stock Voice Memos: the title of Delete All's question
+  user: core
+  <source>
+    *: "Delete All Memos"
+  </source>
+  <dest>
+    *: "刪除所有的語音備忘錄"
+  </dest>
+  <voice>
+    *: "刪除所有的語音備忘錄"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_ASK
+  desc: Stock Voice Memos: Delete All's question
+  user: core
+  <source>
+    *: "Do you want to delete all of your previously recorded memos?"
+  </source>
+  <dest>
+    *: "您要刪除所有錄過的語音備忘錄？"
+  </dest>
+  <voice>
+    *: "您要刪除所有錄過的語音備忘錄？"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_DETAIL
+  desc: Stock Voice Memos: the line under Delete All's question
+  user: core
+  <source>
+    *: "This will permanently remove all recordings from your iPod."
+  </source>
+  <dest>
+    *: "這樣將會從 iPod 上永久移除所有的語音備忘錄。"
+  </dest>
+  <voice>
+    *: "這樣將會從 iPod 上永久移除所有的語音備忘錄。"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO_DATE
+  desc: Voice Memos date pattern. Y year, M month name, N month number, D day.
+  user: core
+  <source>
+    *: "M D, Y"
+  </source>
+  <dest>
+    *: "Y 年 N 月 D 日"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_CANCEL_0
+  desc: CANCEL.
+  user: core
+  <source>
+    *: "Cancel"
+  </source>
+  <dest>
+    *: "取消"
+  </dest>
+  <voice>
+    *: "取消"
+  </voice>
+</phrase>

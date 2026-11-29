@@ -53491,3 +53491,18 @@
     *: "Unable to parse SGF file"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO_DATE
+  desc: Voice Memos date pattern. Y year, M month name, N month number, D day.
+  user: core
+  <source>
+    *: "M D, Y"
+  </source>
+  <dest>
+    *: "M D, Y"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>

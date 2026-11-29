@@ -22,6 +22,28 @@
 #include "speech/language.h"
 #include "format_time.h"
 
+void format_date_text(char *buf, size_t size, const char *pattern,
+                      const char *month_name, int month, int day, int year)
+{
+    if (!size)
+        return;
+    size_t used = 0;
+    buf[0] = '\0';
+    for (const char *f = pattern; *f && used < size; f++)
+    {
+        if (*f == 'M')
+            used += snprintf(buf + used, size - used, "%s", month_name);
+        else if (*f == 'N')
+            used += snprintf(buf + used, size - used, "%d", month);
+        else if (*f == 'D')
+            used += snprintf(buf + used, size - used, "%d", day);
+        else if (*f == 'Y')
+            used += snprintf(buf + used, size - used, "%d", year);
+        else
+            used += snprintf(buf + used, size - used, "%c", *f);
+    }
+}
+
 /*  time_split_units()
     split time values depending on base unit
     unit_idx: UNIT_HOUR, UNIT_MIN, UNIT_SEC, UNIT_MS

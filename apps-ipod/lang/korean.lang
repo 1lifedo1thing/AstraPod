@@ -17016,3 +17016,228 @@
     *: "연결 해제하기 전에 추출하십시오"
   </voice>
 </phrase>
+
+<phrase>
+  id: LANG_FRUIT_VOICE_MEMOS
+  desc: Stock main menu: Voice Memos, shown while a headset microphone is in
+  user: core
+  <source>
+    *: "Voice Memos"
+  </source>
+  <dest>
+    *: "음성 메모"
+  </dest>
+  <voice>
+    *: "음성 메모"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_START_RECORDING
+  desc: Stock Voice Memos menu
+  user: core
+  <source>
+    *: "Start Recording"
+  </source>
+  <dest>
+    *: "녹음 시작"
+  </dest>
+  <voice>
+    *: "녹음 시작"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY
+  desc: Stock Voice Memos menu: recording quality
+  user: core
+  <source>
+    *: "Quality"
+  </source>
+  <dest>
+    *: "품질"
+  </dest>
+  <voice>
+    *: "품질"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_LOW
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "Low"
+  </source>
+  <dest>
+    *: "저"
+  </dest>
+  <voice>
+    *: "저"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_QUALITY_HIGH
+  desc: Stock Voice Memos menu: Quality value
+  user: core
+  <source>
+    *: "High"
+  </source>
+  <dest>
+    *: "고"
+  </dest>
+  <voice>
+    *: "고"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RESUME
+  desc: Stock Voice Memos paused menu: resume recording
+  user: core
+  <source>
+    *: "Resume"
+  </source>
+  <dest>
+    *: "다시 시작"
+  </dest>
+  <voice>
+    *: "다시 시작"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_STOP_AND_SAVE
+  desc: Stock Voice Memos paused menu
+  user: core
+  <source>
+    *: "Stop and Save"
+  </source>
+  <dest>
+    *: "중단 및 저장"
+  </dest>
+  <voice>
+    *: "중단 및 저장"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_ONE_RECORDING
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recording"
+  </source>
+  <dest>
+    *: "%d 개의 메모"
+  </dest>
+  <voice>
+    *: "%d 개의 메모"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_RECORDING_COUNT
+  desc: Stock Voice Memos pane caption
+  user: core
+  <source>
+    *: "%d Recordings"
+  </source>
+  <dest>
+    *: "%d 개의 메모"
+  </dest>
+  <voice>
+    *: "%d 개의 메모"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO
+  desc: Stock Voice Memos recording screen: the memo's number
+  user: core
+  <source>
+    *: "Memo %d"
+  </source>
+  <dest>
+    *: "메모 %d"
+  </dest>
+  <voice>
+    *: "메모 %d"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL
+  desc: Stock Voice Memos menu: the row that deletes every memo
+  user: core
+  <source>
+    *: "Delete All"
+  </source>
+  <dest>
+    *: "모두 삭제"
+  </dest>
+  <voice>
+    *: "모두 삭제"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS
+  desc: Stock Voice Memos: the title of Delete All's question
+  user: core
+  <source>
+    *: "Delete All Memos"
+  </source>
+  <dest>
+    *: "모든 메모 삭제"
+  </dest>
+  <voice>
+    *: "모든 메모 삭제"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_ASK
+  desc: Stock Voice Memos: Delete All's question
+  user: core
+  <source>
+    *: "Do you want to delete all of your previously recorded memos?"
+  </source>
+  <dest>
+    *: "이전에 녹음된 모든 음성 메모를 삭제하겠습니까?"
+  </dest>
+  <voice>
+    *: "이전에 녹음된 모든 음성 메모를 삭제하겠습니까?"
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_DELETE_ALL_MEMOS_DETAIL
+  desc: Stock Voice Memos: the line under Delete All's question
+  user: core
+  <source>
+    *: "This will permanently remove all recordings from your iPod."
+  </source>
+  <dest>
+    *: "이 작업은 iPod에 있는 모든 음성 메모를 영구적으로 제거합니다."
+  </dest>
+  <voice>
+    *: "이 작업은 iPod에 있는 모든 음성 메모를 영구적으로 제거합니다."
+  </voice>
+</phrase>
+
+<phrase>
+  id: LANG_FRUIT_MEMO_DATE
+  desc: Voice Memos date pattern. Y year, M month name, N month number, D day.
+  user: core
+  <source>
+    *: "M D, Y"
+  </source>
+  <dest>
+    *: "Y년 N월 D일"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>

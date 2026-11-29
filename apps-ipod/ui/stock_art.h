@@ -70,6 +70,10 @@ void stock_canvas_blend(struct stock_canvas *canvas, int x, int y,
  * blends text: d * (255 - a) / 255 + rgb * a / 255, rounded down. */
 void stock_canvas_text(struct stock_canvas *canvas, int font, const char *text,
                        int x, int y, uint32_t rgb);
+/* Use fallback for missing glyphs, on the primary font's baseline. */
+void stock_canvas_text_fallback(struct stock_canvas *canvas, int font,
+                                int fallback, const char *text,
+                                int x, int y, uint32_t rgb);
 /* Write the part of the canvas inside `clip` to the default framebuffer. */
 void stock_canvas_show(const struct stock_canvas *canvas, struct ui_rect clip);
 

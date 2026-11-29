@@ -232,19 +232,40 @@ static inline unsigned mix255(unsigned d, unsigned s, unsigned a)
     return ((d * (255 - a) + s * a + 1) * 257) >> 16;
 }
 
-void stock_canvas_text(struct stock_canvas *canvas, int font, const char *text,
-                       int x, int y, uint32_t rgb)
+void stock_canvas_text_fallback(struct stock_canvas *canvas, int font,
+                                int fallback, const char *text,
+                                int x, int y, uint32_t rgb)
 {
     if (font_prefetch_active() && !font_prefetch_text(font, text))
         return;
+    if (fallback >= 0 && font_prefetch_active() &&
+        !font_prefetch_text(fallback, text))
+        return;
     font_lock(font, true);
+    if (fallback >= 0)
+        font_lock(fallback, true);
     struct font *pf = font_get(font);
+    struct font *alt = fallback >= 0 ? font_get(fallback) : NULL;
+    bool last_alt = false;
     struct font_run run = { 0 };
     for (const ucschar_t *ucs = bidi_l2v((const unsigned char *)text, 1);
          pf->pbf.file_size && ucs && *ucs; ucs++)
     {
         struct font_glyph g;
+        struct font_run start = run;
+        if (last_alt)
+            run.kern_row = 0;
         font_run_next(pf, &run, *ucs, &g);
+        bool use_alt = g.missing && alt && alt->pbf.file_size;
+        if (use_alt)
+        {
+            run = start;
+            if (!last_alt)
+                run.kern_row = 0;
+            font_run_next(alt, &run, *ucs, &g);
+            g.y += pf->ascent - alt->ascent;
+        }
+        last_alt = use_alt;
         if (!g.bits)
             continue;
         for (int row = 0; row < g.height; row++)
@@ -267,7 +288,15 @@ void stock_canvas_text(struct stock_canvas *canvas, int font, const char *text,
             }
         }
     }
+    if (fallback >= 0)
+        font_lock(fallback, false);
     font_lock(font, false);
+}
+
+void stock_canvas_text(struct stock_canvas *canvas, int font, const char *text,
+                       int x, int y, uint32_t rgb)
+{
+    stock_canvas_text_fallback(canvas, font, -1, text, x, y, rgb);
 }
 
 void stock_canvas_show(const struct stock_canvas *canvas, struct ui_rect clip)
