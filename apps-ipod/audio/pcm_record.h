@@ -24,6 +24,9 @@
 #ifndef PCM_RECORD_H
 #define PCM_RECORD_H
 
+/* Recorder-only rec_source_flags bit. Strip it before configuring input. */
+#define PCMREC_SRCF_VOICE_MEMO 0x4000
+
 /** Warnings (recording may continue with possible data loss)
  ** Reset of recording clears, otherwise see notes below
  */

@@ -156,6 +156,7 @@ widgets/rating_dialog.c
 #ifdef HAVE_RECORDING
 audio/enc_config.c
 audio/pcm_record.c
+audio/voice_memo_filter.c
 screens/recording.c
 screens/settings/recording_settings.c
 #endif

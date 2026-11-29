@@ -320,6 +320,7 @@ static bool recorder_start(struct memo *m)
     }
     struct audio_recording_options options = {
         .rec_source = AUDIO_SRC_MIC,
+        .rec_source_flags = PCMREC_SRCF_VOICE_MEMO,
         .rec_frequency = global_settings.voice_memo_quality ?
                          REC_FREQ_44 : REC_FREQ_22,
         .rec_channels = 1,
