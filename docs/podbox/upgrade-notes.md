@@ -2,4 +2,4 @@
 - The USB connection dialog and more built-in screens now use the selected language. Install the language files from the same firmware package.
 - Voice Memos reduces the high-pitched whine some players pick up from the screen.
 - Holding **Play** for one second now opens Lyrics without waiting for the release.
-- On iPod Classic, **Piezo Without Headphones** now plays music, video and voice with less distortion.
+- On iPod Classic, **Piezo Without Headphones** uses the click-wheel piezo at full swing for music, video and voice. Minimum volume mutes it.
