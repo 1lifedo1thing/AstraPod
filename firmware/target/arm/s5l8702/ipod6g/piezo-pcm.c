@@ -9,15 +9,19 @@
 #include "piezo.h"
 #include "piezo-pcm.h"
 
-/* Timer A paces 1-bit samples. GPIO drives the same pin and mode as the
- * Classic bootloader's square-wave tones in piezo-6g.c. */
+/* Timer A generates full-span PWM and interrupts once per period. */
 #define SAMPLE_RATE 12500
 #define SAMPLE_US (1000000 / SAMPLE_RATE)
 #define TIMER_PERIOD (TIMER_FREQ / 2 / SAMPLE_RATE)
-#define TIMER_MATCH0_EN (1 << 12)
+#define TIMER_MATCH1_EN (1 << 13)
+#define TIMER_PWM (1 << 4)
 #define TIMER_ECLK_DIV2 (1 << 6)
 #define TIMER_ACK_ALL (7 << 16)
 #define PIEZO_GPIO_LOW 0x0060e
+#define PIEZO_PIN_MASK 0xff000000
+#define PIEZO_PIN_TIMER 0x53000000
+#define DUTY_CENTER (TIMER_PERIOD / 2)
+#define DUTY_SWING (DUTY_CENTER - 1)
 #define PIEZO_THRESHOLD (24 * 16) /* Q4, about -63 dBFS */
 #define QUIET_SAMPLES (SAMPLE_RATE / 100)
 
@@ -25,7 +29,7 @@ static volatile bool enabled;
 static volatile bool active;
 static volatile bool locked;
 static volatile bool muted;
-static bool output_high;
+static bool output_enabled;
 static unsigned int quiet_samples;
 static unsigned int step, alpha;
 static unsigned int phase, next_sample;
@@ -38,6 +42,7 @@ uint32_t piezo_pcm_played_bytes(void)
 }
 #endif
 static int low1, low2, dc;
+static int prev, prev2;
 static const int16_t *input, *end;
 
 void piezo_pcm_enable(bool on)
@@ -62,7 +67,7 @@ void piezo_pcm_lock(bool lock)
 
 void piezo_pcm_set_volume(int tenth_db)
 {
-    /* This path uses full GPIO swing at every non-muted volume. */
+    /* Piezo gain is independent of headphone volume. */
     muted = tenth_db <= -600;
 }
 
@@ -89,15 +94,16 @@ void piezo_pcm_start(const void *addr, size_t size)
     active = true;
     set_input(addr, size);
     phase = SAMPLE_RATE - 1;
-    low1 = low2 = dc = 0;
-    quiet_samples = 0;
-    output_high = false;
+    low1 = low2 = dc = prev = prev2 = 0;
+    quiet_samples = QUIET_SAMPLES;
+    output_enabled = false;
     GPIOCMD = PIEZO_GPIO_LOW;
 
     TACMD = 0;
-    TACON = TIMER_ECLK_DIV2 | TIMER_MATCH0_EN | TIMER_ACK_ALL;
+    TACON = TIMER_ECLK_DIV2 | TIMER_PWM | TIMER_MATCH1_EN | TIMER_ACK_ALL;
     TAPRE = 0;
-    TADATA0 = TIMER_PERIOD;
+    TADATA0 = DUTY_CENTER;
+    TADATA1 = TIMER_PERIOD;
     TACMD = 2; /* Clear and load the compare buffer */
     next_sample = USEC_TIMER + SAMPLE_US;
     TACMD = 1;
@@ -167,26 +173,45 @@ void piezo_pcm_irq(void)
 #endif
     }
 
-    /* Favor speech and other midrange content before hard limiting. A
-     * Schmitt trigger gives full swing for quiet signals and holds its
-     * last level across zero until the signal crosses the other threshold. */
     dc += ((low2 - dc) * 13) >> 6;
     int signal = low2 - dc;
-    bool high = output_high;
+
+    /* Raise the upper midrange with a symmetric three-tap high shelf.
+     * The low-frequency gain is one and the gain at Nyquist is three. */
+    int equalized = 2 * prev - ((signal + prev2) >> 1);
+    prev2 = prev;
+    prev = signal;
 
     if (!selected || muted)
-        high = false;
-    else if (signal > PIEZO_THRESHOLD || signal < -PIEZO_THRESHOLD)
-    {
+        quiet_samples = QUIET_SAMPLES;
+    else if (equalized > PIEZO_THRESHOLD || equalized < -PIEZO_THRESHOLD)
         quiet_samples = 0;
-        high = signal > 0;
-    }
-    else if (quiet_samples < QUIET_SAMPLES && ++quiet_samples == QUIET_SAMPLES)
-        high = false;
+    else if (quiet_samples < QUIET_SAMPLES)
+        quiet_samples++;
 
-    if (high != output_high)
+    if (quiet_samples == QUIET_SAMPLES)
     {
-        output_high = high;
-        GPIOCMD = PIEZO_GPIO_LOW | high;
+        if (output_enabled)
+        {
+            GPIOCMD = PIEZO_GPIO_LOW;
+            output_enabled = false;
+        }
+        TADATA0 = DUTY_CENTER;
+        return;
+    }
+
+    /* Fixed makeup gain (Q4 to Q15), with two slopes above the knee. */
+    unsigned int level = equalized < 0 ? -equalized : equalized;
+    if (level > 16384)
+        level = 16384 + ((level - 16384) >> 2);
+    if (level > 28672)
+        level = MIN(32768u, 28672 + ((level - 28672) >> 3));
+
+    int duty = (level * DUTY_SWING) >> 15;
+    TADATA0 = DUTY_CENTER + (equalized < 0 ? -duty : duty);
+    if (!output_enabled)
+    {
+        PCON0 = (PCON0 & ~PIEZO_PIN_MASK) | PIEZO_PIN_TIMER;
+        output_enabled = true;
     }
 }
