@@ -27,8 +27,8 @@
 #define DUTY_CENTER (TIMER_PERIOD / 2)
 #define DUTY_SWING (DUTY_CENTER * 7 / 8)
 #define GAIN_INTERVAL 32
-#define GAIN_PEAK 28000
-#define MAX_GAIN 10
+#define GAIN_PEAK 29200
+#define MAX_GAIN 12
 
 static volatile bool enabled;
 static volatile bool active;
@@ -194,13 +194,14 @@ void piezo_pcm_irq(void)
 #endif
     }
 
-    /* Keep low bass out of the duty range. Track peaks with instant attack
-     * and an 82 ms release. Hold the gain between updates to keep division
-     * out of the per-sample path. The knee catches peaks between updates. */
-    dc += (low2 - dc) >> 3;
+    /* Reduce low frequencies before the peak detector so the piezo's
+     * measured 2–6 kHz band gets more of the available duty range. */
+    dc += ((low2 - dc) * 5) >> 4;
     int signal = (low2 - dc) >> 4;
     unsigned int magnitude = signal < 0 ? -signal : signal;
-    peak = MAX(magnitude, peak - ((peak + 2047) >> 11));
+    /* Track peaks with instant attack and a 55 ms release. Hold gain
+     * between updates to keep division out of the per-sample path. */
+    peak = MAX(magnitude, peak - ((3 * peak + 4095) >> 12));
     if (gain_count == 0)
     {
         gain_count = GAIN_INTERVAL;
@@ -224,7 +225,8 @@ void piezo_pcm_irq(void)
         return;
     }
 
-    const unsigned int knee = 30000;
+    /* Catch peaks that arrive between gain updates. */
+    const unsigned int knee = 30800;
     unsigned int level = magnitude * gain >> 8;
     if (level > knee)
         level = MIN(32767u, knee + ((level - knee) >> 3));
