@@ -22,6 +22,7 @@
 #define PIEZO_PIN_TIMER 0x53000000
 #define DUTY_CENTER (TIMER_PERIOD / 2)
 #define DUTY_SWING (DUTY_CENTER - 1)
+#define DUTY_FLOOR (DUTY_SWING * 4 / 5)
 #define PIEZO_THRESHOLD (24 * 16) /* Q4, about -63 dBFS */
 #define QUIET_SAMPLES (SAMPLE_RATE / 100)
 
@@ -30,6 +31,7 @@ static volatile bool active;
 static volatile bool locked;
 static volatile bool muted;
 static bool output_enabled;
+static bool output_positive;
 static unsigned int quiet_samples;
 static unsigned int step, alpha;
 static unsigned int phase, next_sample;
@@ -97,6 +99,7 @@ void piezo_pcm_start(const void *addr, size_t size)
     low1 = low2 = dc = prev = prev2 = 0;
     quiet_samples = QUIET_SAMPLES;
     output_enabled = false;
+    output_positive = false;
     GPIOCMD = PIEZO_GPIO_LOW;
 
     TACMD = 0;
@@ -177,15 +180,18 @@ void piezo_pcm_irq(void)
     int signal = low2 - dc;
 
     /* Raise the upper midrange with a symmetric three-tap high shelf.
-     * The low-frequency gain is one and the gain at Nyquist is three. */
-    int equalized = 2 * prev - ((signal + prev2) >> 1);
+     * The low-frequency gain is one and the gain at Nyquist is five. */
+    int equalized = 3 * prev - signal - prev2;
     prev2 = prev;
     prev = signal;
 
     if (!selected || muted)
         quiet_samples = QUIET_SAMPLES;
     else if (equalized > PIEZO_THRESHOLD || equalized < -PIEZO_THRESHOLD)
+    {
+        output_positive = equalized > 0;
         quiet_samples = 0;
+    }
     else if (quiet_samples < QUIET_SAMPLES)
         quiet_samples++;
 
@@ -207,8 +213,9 @@ void piezo_pcm_irq(void)
     if (level > 28672)
         level = MIN(32768u, 28672 + ((level - 28672) >> 3));
 
-    int duty = (level * DUTY_SWING) >> 15;
-    TADATA0 = DUTY_CENTER + (equalized < 0 ? -duty : duty);
+    /* Keep a minimum pulse-width swing for quiet passages. */
+    int duty = DUTY_FLOOR + ((level * (DUTY_SWING - DUTY_FLOOR)) >> 15);
+    TADATA0 = DUTY_CENTER + (output_positive ? duty : -duty);
     if (!output_enabled)
     {
         PCON0 = (PCON0 & ~PIEZO_PIN_MASK) | PIEZO_PIN_TIMER;
