@@ -1,9 +1,8 @@
 # Animated Now Playing lyrics (FU57)
 
 On Now Playing, hold the click-wheel PLAY button for one second to open
-Lyrics; it opens while the button is still down, one second after the
-press. Local lyrics load while the button is held, so the page starts to
-open at once. Use the same gesture in
+Lyrics; it starts to open while the button is still down, one second after
+the press. Releasing just short of the second, after 0.85 s, opens it too. Use the same gesture in
 Lyrics to return to Now Playing. A shorter press pauses or resumes on
 release. Keep holding to power off.
 The gesture works in every theme with local playback, Rufin and Cider.

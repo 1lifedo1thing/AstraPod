@@ -964,14 +964,6 @@ static long wps_run(bool return_agents, struct ui_scene *lyrics_scene)
                  get_action(CONTEXT_WPS | ALLOW_SOFTLOCK, native_wps_timeout());
         lyrics_requested = false;
         uint32_t action_us = USEC_TIMER;
-        if (button == ACTION_WPS_LYRICS_PREPARE)
-        {
-            lyric_viewer_prepare();
-            continue;
-        }
-        /* Anything but the hold that opens Lyrics gives its lyrics back. */
-        if (button != ACTION_NONE && button != ACTION_WPS_LYRICS)
-            lyric_viewer_unprepare();
 
 #ifdef HAVE_USB_PODLINK
         if (button == ACTION_NONE && cider_active())

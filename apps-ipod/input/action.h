@@ -360,9 +360,6 @@ enum {
     ACTION_AGENTS_COVERS,
     ACTION_AGENTS_REMOTE_COVERS,
     ACTION_REMOTE_WPS,
-    /* Play held on Now Playing long enough to be no tap: Lyrics may load
-     * what it needs before the hold opens it. */
-    ACTION_WPS_LYRICS_PREPARE,
 
     ACTION_REC_PAUSE,
     ACTION_REC_NEWFILE,

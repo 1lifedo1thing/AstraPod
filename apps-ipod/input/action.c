@@ -1338,16 +1338,19 @@ static inline int do_backlight(action_last_t *last, action_cur_t *cur, int actio
 */
 static enum current_activity wps_play_origin;
 
+/* The player takes about 0.15 s from the Lyrics action to the page's first
+ * moving frame, so the hold opens it that much early and it moves at one
+ * second. Play's repeats then deliver it at 0.89 s. */
+#define WPS_LYRICS_HOLD (HZ - 15 * HZ / 100)
+
 static int wps_play_action(int button, enum current_activity activity)
 {
     static long down_at;
-    static bool prepared;
 
     if (button == BUTTON_PLAY)
     {
         /* The press time, not this event's: a busy page reads it late. */
         down_at = button_down_tick();
-        prepared = false;
         wps_play_origin = activity;
         return ACTION_NONE;
     }
@@ -1355,23 +1358,18 @@ static int wps_play_action(int button, enum current_activity activity)
     unsigned long held = (unsigned long)current_tick - down_at;
     if (button == (BUTTON_PLAY | BUTTON_REPEAT))
     {
-        /* Lyrics opens while Play is still held, once it has been down for
-         * a second; the release that follows is then ignored. The first
-         * repeat lets Now Playing load the lyrics meanwhile. */
-        if (pressed && held < HZ && !prepared && activity == ACTIVITY_WPS)
-        {
-            prepared = true;
-            return ACTION_WPS_LYRICS_PREPARE;
-        }
-        if (!pressed || held < HZ)
+        /* Lyrics opens while Play is still held; the release that follows
+         * is then ignored. */
+        if (!pressed || held < WPS_LYRICS_HOLD)
             return ACTION_NONE;
         wps_play_origin = ACTIVITY_UNKNOWN;
         return ACTION_WPS_LYRICS;
     }
     wps_play_origin = ACTIVITY_UNKNOWN;
-    if (pressed && held < HZ)
-        return ACTION_WPS_PLAY;
-    return ACTION_NONE;
+    if (!pressed)
+        return ACTION_NONE;
+    /* A release past the hold whose repeat has not arrived is still one. */
+    return held < WPS_LYRICS_HOLD ? ACTION_WPS_PLAY : ACTION_WPS_LYRICS;
 }
 
 static int get_action_worker(action_last_t *last, action_cur_t *cur)
