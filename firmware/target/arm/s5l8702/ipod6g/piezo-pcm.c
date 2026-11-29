@@ -21,18 +21,23 @@
 #define PIEZO_GPIO_LOW 0x0060e
 #define PIEZO_PIN_MASK 0xff000000
 #define PIEZO_PIN_TIMER 0x53000000
-#define PIEZO_THRESHOLD (24 * 16) /* Q4, about -63 dBFS */
+#define PIEZO_THRESHOLD 24 /* About -63 dBFS */
 #define QUIET_SAMPLES (SAMPLE_RATE / 100)
 #define FADE_SAMPLES 128
 #define DUTY_CENTER (TIMER_PERIOD / 2)
 #define DUTY_SWING (DUTY_CENTER * 7 / 8)
+#define GAIN_INTERVAL 32
+#define GAIN_PEAK 28000
+#define MAX_GAIN 10
 
 static volatile bool enabled;
 static volatile bool active;
 static volatile bool locked;
 static volatile bool muted;
 static bool output_enabled;
-static unsigned int fade;
+static bool output_selected;
+static unsigned int fade, gain_count, gain;
+static unsigned int peak;
 static unsigned int quiet_samples;
 static unsigned int step, alpha;
 static unsigned int phase, next_sample;
@@ -110,7 +115,9 @@ void piezo_pcm_start(const void *addr, size_t size)
     phase = SAMPLE_RATE - 1;
     low1 = low2 = dc = 0;
     quiet_samples = QUIET_SAMPLES;
-    fade = 0;
+    fade = gain_count = peak = 0;
+    gain = MAX_GAIN << 8;
+    output_selected = true;
     output_enabled = false;
     GPIOCMD = PIEZO_GPIO_LOW;
 
@@ -187,12 +194,22 @@ void piezo_pcm_irq(void)
 #endif
     }
 
-    /* Keep low bass out of the duty range. The soft knee gives quiet
-     * midrange more gain without turning loud peaks into a square wave. */
+    /* Keep low bass out of the duty range. Track peaks with instant attack
+     * and an 82 ms release. Hold the gain between updates to keep division
+     * out of the per-sample path. The knee catches peaks between updates. */
     dc += (low2 - dc) >> 3;
-    int signal = low2 - dc;
-    int magnitude = signal < 0 ? -signal : signal;
-    if (muted || !piezo_pcm_selected())
+    int signal = (low2 - dc) >> 4;
+    unsigned int magnitude = signal < 0 ? -signal : signal;
+    peak = MAX(magnitude, peak - ((peak + 2047) >> 11));
+    if (gain_count == 0)
+    {
+        gain_count = GAIN_INTERVAL;
+        gain = (GAIN_PEAK << 8) / MAX(GAIN_PEAK / MAX_GAIN, peak);
+        output_selected = piezo_pcm_selected();
+    }
+    gain_count--;
+
+    if (muted || !output_selected)
         quiet_samples = QUIET_SAMPLES;
     else if (magnitude > PIEZO_THRESHOLD)
         quiet_samples = 0;
@@ -207,11 +224,12 @@ void piezo_pcm_irq(void)
         return;
     }
 
-    const int knee = 1 << 17;
-    int level = magnitude < knee ? magnitude * 3 :
-                MIN(1 << 19, 3 * knee + ((magnitude - knee) >> 2));
+    const unsigned int knee = 30000;
+    unsigned int level = magnitude * gain >> 8;
+    if (level > knee)
+        level = MIN(32767u, knee + ((level - knee) >> 3));
     fade = MIN(fade + 1, FADE_SAMPLES);
-    int duty = ((level * DUTY_SWING) >> 12) * (int)fade >> 14;
+    int duty = ((level * DUTY_SWING) >> 8) * fade >> 14;
     TADATA0 = DUTY_CENTER + (signal < 0 ? -duty : duty);
     set_output(true);
 }
