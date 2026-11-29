@@ -1,8 +1,9 @@
 # Animated Now Playing lyrics (FU57)
 
-On Now Playing, hold the click-wheel PLAY button for one second, then release
-it to open Lyrics. Use the same gesture in Lyrics to return to Now Playing.
-A shorter press pauses or resumes on release. Keep holding to power off.
+On Now Playing, hold the click-wheel PLAY button for one second to open
+Lyrics; it opens while the button is still down. Use the same gesture in
+Lyrics to return to Now Playing. A shorter press pauses or resumes on
+release. Keep holding to power off.
 The gesture works in every theme with local playback, Rufin and Cider.
 
 SELECT+PLAY switches between Agents and Now Playing. MENU also returns from

@@ -1352,20 +1352,20 @@ static int wps_play_action(int button, enum current_activity activity)
         wps_play_origin = activity;
         return ACTION_NONE;
     }
-    if (button == (BUTTON_PLAY | BUTTON_REPEAT))
-        return ACTION_NONE;
     bool pressed = wps_play_origin == activity;
-    wps_play_origin = ACTIVITY_UNKNOWN;
-    if (pressed)
+    unsigned long held = (unsigned long)current_tick - down_at;
+    if (button == (BUTTON_PLAY | BUTTON_REPEAT))
     {
-        unsigned long held = (unsigned long)current_tick - down_at;
-        /* Both iPod targets shut down after the initial repeat at tick 31
-         * and 41 more repeats (16 through 6 ticks, then 30 at 5 ticks). */
-        if (held < HZ)
-            return ACTION_WPS_PLAY;
-        if (held < 302 * HZ / 100)
-            return ACTION_WPS_LYRICS;
+        /* Lyrics opens while Play is still held, once it has been down for
+         * a second; the release that follows is then ignored. */
+        if (!pressed || held < HZ)
+            return ACTION_NONE;
+        wps_play_origin = ACTIVITY_UNKNOWN;
+        return ACTION_WPS_LYRICS;
     }
+    wps_play_origin = ACTIVITY_UNKNOWN;
+    if (pressed && held < HZ)
+        return ACTION_WPS_PLAY;
     return ACTION_NONE;
 }
 

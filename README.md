@@ -99,7 +99,7 @@ For the full mappings, see the [default button map](apps-ipod/input/keymap_ipod.
 | Where | Buttons | Action |
 | --- | --- | --- |
 | Standard screens | Hold `Menu` or `Select` | Hold `Menu` for Quick Settings in Scrim or Control Centre in Classic and the Fruit Company family. Hold `Select` for the context menu. |
-| Now Playing or Lyrics | Hold `Play` for one second and release | Switch between Now Playing and Lyrics. |
+| Now Playing or Lyrics | Hold `Play` for one second | Switch between Now Playing and Lyrics. |
 | Lists with multiple selection | Hold `Select` and turn the wheel | Tick consecutive items. Turn back to untick them. To open the batch actions menu, tap `Play` in Scrim and Classic or hold `Menu` in the Fruit Company family. |
 | Text entry | Hold `Left`, `Right` or `Menu` | In Scrim and Classic, use `Left` or `Right` to delete in that direction. In the Fruit Company family, hold `Menu` to delete to the left. |
 | Cover Flow | Hold `Play` | Spin to a random album cover. |
