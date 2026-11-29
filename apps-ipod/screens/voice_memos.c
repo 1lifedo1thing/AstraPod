@@ -33,11 +33,13 @@
 #include "timefuncs.h"
 #include "events.h"
 #include "audio/pcm_record.h"
+#include "draw/text_wrap.h"
 #include "draw/viewport.h"
 #include "input/action.h"
 #include "playlist/playlist.h"
 #include "settings/settings.h"
 #include "speech/talk.h"
+#include "system/format_time.h"
 #include "system/shutdown.h"
 #include "ui/statusbar.h"
 #include "ui/menu_pane.h"
@@ -304,9 +306,9 @@ static void memo_name_now(struct memo *m)
              tm->tm_hour, tm->tm_min, tm->tm_sec);
     snprintf(m->title, sizeof(m->title), str(LANG_FRUIT_MEMO),
              memo_count() + 1);
-    snprintf(m->date, sizeof(m->date), "%s %d, %d",
-             str(LANG_EXTRAS_CALENDARS_JANUARY + tm->tm_mon), tm->tm_mday,
-             tm->tm_year + 1900);
+    format_date_text(m->date, sizeof(m->date), str(LANG_FRUIT_MEMO_DATE),
+                     str(LANG_EXTRAS_CALENDARS_JANUARY + tm->tm_mon),
+                     tm->tm_mon + 1, tm->tm_mday, tm->tm_year + 1900);
 }
 
 static void recorder_display(bool capturing)
@@ -424,7 +426,14 @@ static void compose(struct stock_canvas *c, const struct memo *m,
 {
     stock_art_put(c, STOCK_ART_BACKGROUND_LIGHTBLUE, 0, 0);
     stock_art_put(c, STOCK_ART_VOICEMEMOSIMAGE_MICROPHONE, MIC_X, MIC_Y);
-    put_text(c, m->memo_font, m->title, TEXT_X, MEMO_BASELINE);
+    /* The date face already bundles the stock 16 px CJK strike. */
+    if (m->memo_font >= 0)
+        stock_canvas_text_fallback(c, m->memo_font, m->date_font, m->title,
+                                   TEXT_X,
+                                   MEMO_BASELINE - font_get(m->memo_font)->ascent,
+                                   0x000000);
+    else
+        put_text(c, m->date_font, m->title, TEXT_X, MEMO_BASELINE);
     put_text(c, m->date_font, m->date, TEXT_X, DATE_BASELINE);
     put_length(c, seconds);
     extras_bar_put_ex(c, str(LANG_FRUIT_VOICE_MEMOS), true, false);
@@ -728,38 +737,22 @@ struct ask {
     bool yes;
 };
 
-static int line_width(const char *text, int len, int font)
-{
-    char buf[128];
-    int w;
-    snprintf(buf, sizeof(buf), "%.*s", len, text);
-    font_getstringsize((const unsigned char *)buf, &w, NULL, font);
-    return w;
-}
-
-/* Break `text` into lines `width` wide at spaces */
+/* Wrap at spaces, CJK punctuation or a UTF-8 glyph boundary. */
 static int wrap(const char *text, int font, int width, const char **lines,
                 int *lens, int most)
 {
     int n = 0;
+    font_lock(font, true);
+    struct font *pf = font_get(font);
     while (*text && n < most)
     {
-        int fit = strlen(text);
-        while (line_width(text, fit, font) > width)
-        {
-            int cut = fit - 1;
-            while (cut > 0 && text[cut] != ' ')
-                cut--;
-            if (cut <= 0)
-                break;      /* one word wider than the line */
-            fit = cut;
-        }
+        const char *end;
         lines[n] = text;
-        lens[n++] = fit;
-        text += fit;
-        while (*text == ' ')
-            text++;
+        text = text_wrap_next_punct(text, width, pf, &end);
+        lens[n] = end - lines[n];
+        n++;
     }
+    font_lock(font, false);
     return n;
 }
 

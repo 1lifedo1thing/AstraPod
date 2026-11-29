@@ -30,6 +30,7 @@
 #include "draw/text_wrap.h"
 #include "draw/viewport.h"
 #include "settings/settings.h"
+#include "system/format_time.h"
 #include "system/shutdown.h"
 #include "system/strutil.h"
 #include "ui/menu_pane.h"
@@ -776,24 +777,6 @@ static uint32_t theme_rgb24(enum ui_color_role role)
     return ui_theme_color(&theme, role, NULL);
 }
 
-static void format_date_lang(char *buf, size_t size, int lang,
-                             const char *month, int day, int year)
-{
-    size_t used = 0;
-    buf[0] = '\0';
-    for (const char *f = str(lang); *f && used < size; f++)
-    {
-        if (*f == 'M')
-            used += snprintf(buf + used, size - used, "%s", month);
-        else if (*f == 'D')
-            used += snprintf(buf + used, size - used, "%d", day);
-        else if (*f == 'Y')
-            used += snprintf(buf + used, size - used, "%d", year);
-        else
-            used += snprintf(buf + used, size - used, "%c", *f);
-    }
-}
-
 static void format_short_date(char *buf, size_t size,
                               const struct extras_date *d)
 {
@@ -1347,8 +1330,8 @@ static void day_title(const struct extras_date *d, char *buf, size_t size)
     char month[24];
     strlcpy(month, str(LANG_EXTRAS_CALENDARS_JANUARY + d->month - 1),
             sizeof(month));
-    format_date_lang(buf, size, LANG_EXTRAS_CALENDARS_DAY_TITLE,
-                     month, d->day, d->year);
+    format_date_text(buf, size, str(LANG_EXTRAS_CALENDARS_DAY_TITLE),
+                     month, d->month, d->day, d->year);
 }
 
 static const char *day_get_name(int row, void *data, char *buf, size_t size)
@@ -1811,8 +1794,9 @@ struct month_page_ctx {
 
 static void month_title(const struct extras_date *d, char *buf, size_t size)
 {
-    format_date_lang(buf, size, LANG_EXTRAS_CALENDARS_MONTH_TITLE,
-                     str(LANG_MONTH_JANUARY + d->month - 1), d->day, d->year);
+    format_date_text(buf, size, str(LANG_EXTRAS_CALENDARS_MONTH_TITLE),
+                     str(LANG_MONTH_JANUARY + d->month - 1),
+                     d->month, d->day, d->year);
 }
 
 static void fill_band_rect(struct stock_canvas *band, int rx, int ry,
