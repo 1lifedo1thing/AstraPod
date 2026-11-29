@@ -7,8 +7,9 @@ BUILD is a bundled simulator build directory (build-sim.sh): rockboxui and a
 rockbox.zip carrying the native fonts and stock-art.bin. For each theme the
 page is opened on three tracks -- timed LRC, plain text and no lyrics -- and
 OUT receives screenshots, frame dumps of entry, exit, line changes and
-wheel scrolling, and the lyrics-perf.txt and ui-perf.txt traces. The stock
-themes must keep the status bar and progress strip in place. In the
+wheel scrolling, and the lyrics-perf.txt and ui-perf.txt traces. In the
+stock themes the status bar rises out of the screen as the page opens and
+falls back on return, so only the progress strip is compared. In the
 paused round trip, both strips must match pixel for pixel and the moving
 body must retrace its steps. During playback, only the times and bar fill
 may change in the progress strip. The run fails if a line change or wheel scroll takes over 33 ms at p95, if more than one frame
@@ -402,7 +403,7 @@ def check(theme, case, result):
             elif trace["work_p99_ms"] > 33:
                 problems.append(f"{route} work p99 {trace['work_p99_ms']} ms")
         for name, frames in result["transition_frames"].items():
-            for region in ("status", "progress"):
+            for region in ("progress",):
                 changed = frames[f"{region}_changed"]
                 if changed:
                     problems.append(f"{name} changed the {region} strip in {changed}")

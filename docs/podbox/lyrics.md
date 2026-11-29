@@ -66,20 +66,22 @@ app_buffer, the ready frame replaces the loading frame directly. Exit fades
 through the fallback colour in two halves, track changes fade out/in in two
 100 ms halves, and glyphs use interpolated colours.
 
-Under `style.lyrics=classic` (Classic and Fruit Company) the page keeps the
-status bar in place. Now Playing's progress row slides down as the page
-opens, until the bar ends 4 px above the bottom of the screen, and slides
-back on return; its reflection fades out on the way. The lyrics fill the
-space between them and zoom in over Now Playing with soft edges. Lines sit
-on 24 px rows in 16 px Helvetica. The current line and anything scrolling
-through it take the list's selection bar, fixed at 42% of the lyrics area;
-its height follows the lines there. Untimed lyrics start below the status
-bar as a page of black text without the bar. With no lyrics, embossed grey
-text sits in the middle. The page background is `gradient.lyrics`, one
-colour per row, so a frame costs what the solid fill costs. Its last 16
-rows fade into the progress row's paper. The status bar redraws only when
-it changes; the progress row redraws when the bar gains a pixel or either
-time changes.
+Under `style.lyrics=classic` (Classic and Fruit Company) the page has no
+status bar. As the page opens from Now Playing, the status bar rises out
+of the top of the screen while Now Playing's progress row slides down,
+until the bar ends 4 px above the bottom of the screen; both take the same
+eased 333 ms. On return the status bar falls back into place, showing the
+current time and battery, while the progress row slides back up; its
+reflection fades out on the way. The lyrics fill the screen above the
+progress row and zoom in over Now Playing with soft edges. Lines sit on
+24 px rows in 16 px Helvetica. The current line, at 42% of the lyrics
+area, is drawn at full strength; the lines around it are lighter, as set by
+the previous and next line opacity. Untimed lyrics start at the top of the
+screen as a page of black text. With no lyrics, embossed grey text sits in
+the middle. The page background is `gradient.lyrics`, one colour per row,
+so a frame costs what the solid fill costs. Its last 16 rows fade into the
+progress row's paper. The progress row redraws when the bar gains a pixel
+or either time changes.
 
 The lyrics background uses the scrim theme's 320 px picture, shifted up by
 40 px, with radius 12 on the decimated cover. The page copies a compatible

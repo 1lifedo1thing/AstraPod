@@ -2,4 +2,5 @@
 - The USB connection dialog and more built-in screens now use the selected language. Install the language files from the same firmware package.
 - Voice Memos reduces the high-pitched whine some players pick up from the screen.
 - Holding **Play** for one second now opens Lyrics without waiting for the release.
+- In Classic and Fruit Company, the Lyrics page has no status bar and no blue bar behind the current line; the current line is the strongest one.
 - On iPod Classic, **Piezo Without Headphones** plays louder and clearer on the click-wheel piezo. Minimum volume mutes it.

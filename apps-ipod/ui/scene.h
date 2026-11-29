@@ -71,8 +71,7 @@ void ui_scene_boot(struct ui_scene *scene);
 void ui_scene_open_modal(struct ui_scene *scene, const char *route);
 bool ui_scene_capture_modal(struct ui_scene *scene);
 void ui_scene_open_transform(struct ui_scene *scene, const char *route,
-                             unsigned frames, int status_height,
-                             ui_scene_transform transform,
+                             unsigned frames, ui_scene_transform transform,
                              void (*refresh_chrome)(void));
 /* Why the last capture failed: "motion-off", "lcd-off", "busy" or
  * "no-memory"; "-" after one that worked. */

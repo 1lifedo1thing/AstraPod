@@ -308,12 +308,12 @@ static void native_wps_lyrics_departure(fb_data *out, const fb_data *back,
                                         int top, int progress)
 { (void)out; (void)back; (void)top; (void)progress; abort(); }
 static void ui_scene_open_transform(struct ui_scene *scene, const char *route,
-                                    unsigned frames, int status_height,
+                                    unsigned frames,
                                     void (*compose)(fb_data *, const fb_data *,
                                                     const fb_data *, const fb_data *, int),
                                     void (*refresh)(void))
 {
-    (void)scene; (void)route; (void)frames; (void)status_height;
+    (void)scene; (void)route; (void)frames;
     (void)compose; (void)refresh; abort();
 }
 static bool ui_scene_close_modal(struct ui_scene *scene, bool animate,

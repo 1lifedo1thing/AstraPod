@@ -160,12 +160,12 @@ struct lv_state {
     struct viewport vp, mask_vp;
     struct frame_buffer_t mask_fb;
     struct ui_page page;
-    struct ui_view backdrop, body, progress, status;
-    /* style.lyrics=classic: the chrome, and the selection bar's rows. */
+    struct ui_view backdrop, body, progress;
+    /* style.lyrics=classic: the progress row, and the status bar it hands
+     * back to Now Playing. */
     struct lyrics_chrome chrome;
-    bool classic, status_dirty;
-    int body_top, body_bottom, anchor, band_top, band_bottom;
-    unsigned band_fg;
+    bool classic;
+    int body_top, body_bottom, anchor;
     fb_data *snapshot, *layer, *background, *raster;
     unsigned char *masks;
     struct lv_layout *layouts;
@@ -535,7 +535,6 @@ static void lv_background_build(int handle)
     lv.bg = lv_color(&theme, &palette, UI_COLOR_BACKGROUND);
     lv.fg = lv_color(&theme, &palette, UI_COLOR_FOREGROUND);
     lv.accent = lv_color(&theme, &palette, UI_COLOR_ACCENT);
-    lv.band_fg = lv_color(&theme, &palette, UI_COLOR_SELECTED_TEXT);
 
     switch (global_settings.lyric_colour_mode)
     {
@@ -750,9 +749,7 @@ static LV_PIXELS_ARM void lv_text(const char *text, int key, int font, int heigh
         struct viewport *previous = lcd_set_viewport(&clip);
         lcd_setfont(font);
         lcd_set_drawmode(DRMODE_FG);
-        bool band = y + height / 2 >= lv.band_top && y + height / 2 < lv.band_bottom;
-        lcd_set_foreground(band ? lv.band_fg :
-                           color_blend(lv_background(MAX(0, y)), lv.fg, opacity));
+        lcd_set_foreground(color_blend(lv_background(MAX(0, y)), lv.fg, opacity));
         lcd_putsxy(lv_text_x(width, align), y + ink_above - top, text);
         lcd_set_viewport(previous);
         return;
@@ -766,15 +763,11 @@ static LV_PIXELS_ARM void lv_text(const char *text, int key, int font, int heigh
     if (sweep >= 0) sweep = MAX(0, sweep - first);
     if (levels) levels += first;
     fb_data *frame = lv_frame() + lv_text_x(width, align);
-    uint32_t ink = lv_expand(lv.fg), band = lv_expand(lv.band_fg);
+    uint32_t fg = lv_expand(lv.fg);
     for (int r = top; r < bottom; r++)
     {
         int edge = MIN(r - LV_BODY_TOP, LV_BODY_BOTTOM - r);
         int a = key >= 0 ? opacity * MAX(0, MIN(LV_EDGE_FADE, edge)) / LV_EDGE_FADE : opacity;
-        /* Whatever passes through the selection bar reads as selected. */
-        bool selected = r >= lv.band_top && r < lv.band_bottom;
-        uint32_t fg = selected ? band : ink;
-        if (selected && a) a = 256;
         if (!a) continue;
         const unsigned char *row = mask + (r - y) * LV_STRIP_WIDTH;
         fb_data *dst = frame + r * LCD_WIDTH;
@@ -1395,8 +1388,7 @@ static void lv_dots(int center, int opacity, int top, int bottom)
         { 0, 11, 45, 62, 62, 45, 11,  0},
     };
     fb_data *frame = lv_frame();
-    uint32_t fg = lv_expand(center >= lv.band_top && center < lv.band_bottom ?
-                            lv.band_fg : lv.fg);
+    uint32_t fg = lv_expand(lv.fg);
     const int center_x = lv_text_x(36, global_settings.lyric_align) + 18;
     for (int i = -1; i <= 1; i++)
     {
@@ -1432,64 +1424,6 @@ static void lv_gap_body(int top, int bottom)
         lv_dots(MAX(lo + 4, MIN(hi - 4, LV_ANCHOR)), lv.old_gap_opacity, top, bottom);
 }
 
-struct lv_band_pick { int above_y, above_h, below_y, below_h; };
-
-static void lv_band_take(struct lv_band_pick *pick, int y, int h)
-{
-    if (y <= LV_ANCHOR && y > pick->above_y)
-    {
-        pick->above_y = y;
-        pick->above_h = h;
-    }
-    else if (y > LV_ANCHOR && y < pick->below_y)
-    {
-        pick->below_y = y;
-        pick->below_h = h;
-    }
-}
-
-/* The selection bar stays on the anchor row. Its height follows the lines
- * there, blended by how near each centre is, so it grows and shrinks as a
- * wrapped line scrolls through it. */
-static void lv_band(void)
-{
-    lv.band_top = lv.band_bottom = 0;
-    if (!lv.classic || !lyrics_loaded() || !lyrics_timed() || !lyrics_count())
-        return;
-    /* The bar waits for its line's glyphs, so the two appear together. */
-    const char *focus = lyrics_text(lv.mode.focus);
-    if (focus && !font_prefetch_text(lv_face(false, false), focus))
-        return;
-    struct lv_band_pick pick = { INT_MIN, 0, INT_MAX, 0 };
-    if (lv.mode.manual)
-    {
-        int count = lyrics_count();
-        for (int direction = -1; direction <= 1; direction += 2)
-        {
-            int center = LV_ANCHOR + lv.wheel_offset, i = lv.mode.focus;
-            for (;;)
-            {
-                int h = lv_height(i), next = i + direction;
-                lv_band_take(&pick, center, h);
-                if (next < 0 || next >= count || (center - LV_ANCHOR) * direction > 0)
-                    break;
-                center += direction * ((h + lv_height(next)) / 2);
-                i = next;
-            }
-        }
-    }
-    else
-        for (int slot = 0; slot < lv.pose_count; slot++)
-            lv_band_take(&pick, lv_pose_at(slot, lv.motion_frame).from_y,
-                         lv_height(lv.pose_first + slot));
-    int height = pick.above_y == INT_MIN ? pick.below_h :
-                 pick.below_y == INT_MAX ? pick.above_h :
-                 lyrics_lerp(pick.above_h, pick.below_h,
-                             (LV_ANCHOR - pick.above_y) * 256 / (pick.below_y - pick.above_y));
-    lv.band_top = LV_ANCHOR - height / 2;
-    lv.band_bottom = lv.band_top + height;
-}
-
 static const char *lv_status(void)
 {
     return str(lv.track[0] ? LANG_LYRICS_NONE : LANG_NOTHING_PLAYING);
@@ -1507,10 +1441,6 @@ static LV_PIXELS_ARM void lv_restore(int top, int bottom)
 
 static void lv_body(int top, int bottom)
 {
-    lv_band();
-    if (lv.band_bottom > lv.band_top)
-        lyrics_chrome_band(&lv.chrome, lv.band_top, lv.band_bottom - lv.band_top,
-                           top, bottom);
     if (lv.mode.manual)
     {
         lv_browse_body(top, bottom);
@@ -1577,14 +1507,7 @@ static void lv_paint_progress(const struct ui_view *view, const struct ui_view_f
 
 static const struct ui_view_ops lv_backdrop_ops = { .paint = lv_paint_backdrop };
 static const struct ui_view_ops lv_body_ops = { .paint = lv_paint_body };
-static void lv_paint_status(const struct ui_view *view, const struct ui_view_frame *frame)
-{
-    (void)view;
-    lyrics_chrome_status(&lv.chrome, frame->clip);
-}
-
 static const struct ui_view_ops lv_progress_ops = { .paint = lv_paint_progress };
-static const struct ui_view_ops lv_status_ops = { .paint = lv_paint_status };
 
 /* The layout comes from style.lyrics, and the anchor also from the document. */
 static void lv_geometry(void)
@@ -1596,7 +1519,7 @@ static void lv_geometry(void)
         lv.anchor = LCD_HEIGHT * 42 / 100;
         return;
     }
-    lv.body_top = lv.chrome.status_height;
+    lv.body_top = 0;
     lv.body_bottom = LYRICS_STRIP_TOP;
     int span = lv.body_bottom - lv.body_top;
     lv.anchor = !lyrics_loaded() ? lv.body_top + span / 2 :
@@ -1616,12 +1539,6 @@ static void lv_page_init(void)
                  &lv_progress_ops, NULL);
     ui_view_append(&lv.backdrop, &lv.body);
     ui_view_append(&lv.backdrop, &lv.progress);
-    if (lv.classic)
-    {
-        ui_view_init(&lv.status, (struct ui_rect){0, 0, LCD_WIDTH, lv.chrome.status_height},
-                     &lv_status_ops, NULL);
-        ui_view_append(&lv.backdrop, &lv.status);
-    }
     ui_page_init(&lv.page, &lv.backdrop);
 }
 
@@ -1652,7 +1569,6 @@ static bool lv_draw_pixels(bool force, enum lv_output output, fb_data *layer)
     int progress = lv.classic ? lyrics_chrome_fill(lv.elapsed, lv.length) :
                    lv.length > 0 ? (int)((int64_t)MAX(0, MIN(lv.elapsed, lv.length)) * LCD_WIDTH / lv.length) : 0;
     bool times = lv.classic && lyrics_chrome_times(&lv.chrome, lv.elapsed, lv.length);
-    bool status = lv.status_dirty;
     lv.vocal_elapsed = lv_lyric_elapsed();
     lv.sweep = lv.gap ? -1 : lyrics_ttml() ?
                (lv_vocal_active(lv.vocal_elapsed) ? lv.vocal_elapsed : -1) :
@@ -1664,9 +1580,8 @@ static bool lv_draw_pixels(bool force, enum lv_output output, fb_data *layer)
                 dots != lv.old_gap_opacity || manual_changed;
     bool bar = full || progress != lv.old_progress || times;
     bool sung = lv.sweep != lv.old_words;
-    if (!body && !bar && !sung && !status)
+    if (!body && !bar && !sung)
         return false;
-    lv.status_dirty = false;
 
     lv.old_gap_opacity = dots;
     int top = LV_BODY_TOP, bottom = LV_BODY_BOTTOM;
@@ -1725,15 +1640,6 @@ static bool lv_draw_pixels(bool force, enum lv_output output, fb_data *layer)
             ui_page_paint(&lv.page);
             top = !(body || sung) ? strip : top;
             bottom = LCD_HEIGHT;
-        }
-        if (status)
-        {
-            int height = lv.chrome.status_height;
-            ui_page_invalidate(&lv.page, (struct ui_rect){0, 0, LCD_WIDTH, height});
-            ui_page_paint(&lv.page);
-            if (!(body || sung || bar))
-                bottom = height;
-            top = 0;
         }
     }
     if (output == LV_UPDATE)
@@ -2429,8 +2335,7 @@ static void lv_warm_transform_text(void)
     }
 }
 
-/* The status bar and progress row are on the first frame, where the page
- * keeps them. */
+/* The progress row is on the first frame, where the page keeps it. */
 static void __attribute__((noinline)) lv_first_chrome(void)
 {
     const struct mp3entry *id3 = cider_active() ? get_wps_state()->id3 :
@@ -2440,7 +2345,6 @@ static void __attribute__((noinline)) lv_first_chrome(void)
     lyrics_chrome_times(&lv.chrome, elapsed, length);
     lyrics_chrome_strip(&lv.chrome, lyrics_chrome_fill(elapsed, length),
                         LYRICS_STRIP_TOP, all);
-    lyrics_chrome_status(&lv.chrome, all);
 }
 
 static void lv_first_frame(uint32_t started)
@@ -2467,15 +2371,51 @@ static void lv_feather_ramp(uint16_t *ramp, int width)
     }
 }
 
+/* Keep the zoom centred within the body and never sample the progress row. */
+static void lv_zoom_body(fb_data *out, const fb_data *front, int body,
+                         int arrive)
+{
+    int scale = 96 + arrive * 160 / 256;
+    int width = LCD_WIDTH * scale / 256;
+    int height = body * scale / 256;
+    int left = (LCD_WIDTH - width) / 2;
+    int first = (body - height) / 2;
+    int across = MIN(LV_FEATHER, left);
+    int down = MIN(MIN(LV_FEATHER, first), height / 2);
+    uint16_t ramp_x[LV_FEATHER], ramp_y[LV_FEATHER];
+    lv_feather_ramp(ramp_x, across);
+    lv_feather_ramp(ramp_y, down);
+    unsigned step_x = (LCD_WIDTH << 16) / width;
+    unsigned step_y = (body << 16) / height;
+    unsigned sy = step_y / 2;
+    for (int y = 0; y < height; ++y, sy += step_y)
+    {
+        const fb_data *src = front + (sy >> 16) * LCD_WIDTH;
+        fb_data *dst = out + (first + y) * LCD_WIDTH + left;
+        int edge = MIN(y, height - 1 - y);
+        int alpha = edge < down ? arrive * ramp_y[edge] >> 8 : arrive;
+        unsigned sx = step_x / 2;
+        int x = 0;
+        for (; x < across; ++x, sx += step_x)
+            dst[x] = lv_mix(dst[x], src[sx >> 16], alpha * ramp_x[x] >> 8);
+        for (; x < width - across; ++x, sx += step_x)
+            dst[x] = lv_mix(dst[x], src[sx >> 16], alpha);
+        for (; x < width; ++x, sx += step_x)
+            dst[x] = lv_mix(dst[x], src[sx >> 16],
+                            alpha * ramp_x[width - 1 - x] >> 8);
+    }
+    lv_first_painted(lv_clock());
+}
+
 /* The same eased position is sampled in reverse when returning to WPS. The
- * progress row slides down from Now Playing's place to the page's. */
+ * progress row slides down from Now Playing's place to the page's, and the
+ * status bar rises out of the top of the screen by the same eased amount. */
 static void lv_compose_transform(fb_data *out, const fb_data *back,
                                  const fb_data *front, const fb_data *live,
                                  int phase)
 {
-    int top = lv.chrome.status_height;
-    int bottom = LYRICS_STRIP_TOP;
-    int body = bottom - top;
+    int status = lv.chrome.status_height;
+    int body = LYRICS_STRIP_TOP;
     const struct ui_tween ease = {
         .to = 256, .frames = 256, .easing = UI_EASE_QUAD,
     };
@@ -2483,9 +2423,13 @@ static void lv_compose_transform(fb_data *out, const fb_data *back,
     int leave = MIN(256, progress * 4 / 3);
     int arrive = MAX(0, progress - 32) * 256 / 224;
     int drop = (LYRICS_STRIP_DROP * progress + 128) >> 8;
+    int rise = (status * progress + 128) >> 8;
     fb_data paper = lyrics_chrome_row(&lv.chrome, LCD_HEIGHT - 1);
-    memcpy(out, back, top * LCD_WIDTH * sizeof(*out));
-    native_wps_lyrics_departure(out, back, top, leave);
+    native_wps_lyrics_departure(out, back, status, leave);
+    /* Now Playing's first row under the bar fills the rows the bar leaves. */
+    for (int y = status - rise; y < status; ++y)
+        memcpy(out + y * LCD_WIDTH, out + status * LCD_WIDTH,
+               LCD_WIDTH * sizeof(*out));
     for (int y = 0; y < drop; ++y)
         memset16(out + (WPS_CLASSIC_PROGRESS_TOP + y) * LCD_WIDTH, paper,
                  LCD_WIDTH);
@@ -2511,40 +2455,13 @@ static void lv_compose_transform(fb_data *out, const fb_data *back,
             for (int x = 0; x < LCD_WIDTH; ++x)
                 dst[x] = lv_mix(a[x], paper, progress);
     }
-    if (!arrive)
-        return;
-
-    /* Keep the zoom centred within the body and never sample the chrome. */
-    int scale = 96 + arrive * 160 / 256;
-    int width = LCD_WIDTH * scale / 256;
-    int height = body * scale / 256;
-    int left = (LCD_WIDTH - width) / 2;
-    int first = top + (body - height) / 2;
-    int across = MIN(LV_FEATHER, left);
-    int down = MIN(MIN(LV_FEATHER, first - top), height / 2);
-    uint16_t ramp_x[LV_FEATHER], ramp_y[LV_FEATHER];
-    lv_feather_ramp(ramp_x, across);
-    lv_feather_ramp(ramp_y, down);
-    unsigned step_x = (LCD_WIDTH << 16) / width;
-    unsigned step_y = (body << 16) / height;
-    unsigned sy = step_y / 2;
-    for (int y = 0; y < height; ++y, sy += step_y)
-    {
-        const fb_data *src = front + (top + (sy >> 16)) * LCD_WIDTH;
-        fb_data *dst = out + (first + y) * LCD_WIDTH + left;
-        int edge = MIN(y, height - 1 - y);
-        int alpha = edge < down ? arrive * ramp_y[edge] >> 8 : arrive;
-        unsigned sx = step_x / 2;
-        int x = 0;
-        for (; x < across; ++x, sx += step_x)
-            dst[x] = lv_mix(dst[x], src[sx >> 16], alpha * ramp_x[x] >> 8);
-        for (; x < width - across; ++x, sx += step_x)
-            dst[x] = lv_mix(dst[x], src[sx >> 16], alpha);
-        for (; x < width; ++x, sx += step_x)
-            dst[x] = lv_mix(dst[x], src[sx >> 16],
-                            alpha * ramp_x[width - 1 - x] >> 8);
-    }
-    lv_first_painted(lv_clock());
+    /* Entering, the bar is Now Playing's; leaving, the live frame holds a
+     * current one. */
+    const fb_data *bar = entering ? back : live;
+    if (arrive)
+        lv_zoom_body(out, front, body, arrive);
+    memcpy(out, bar + rise * LCD_WIDTH,
+           (status - rise) * LCD_WIDTH * sizeof(*out));
 }
 
 /* The input pump advances playback on entry. On exit the scene owns the
@@ -2564,9 +2481,14 @@ static void lv_exit_progress(void)
     long length = id3 ? id3->length : 0;
     int fill = lyrics_chrome_fill(elapsed, length);
     bool times = lyrics_chrome_times(&lv.chrome, elapsed, length);
-    if (fill == lv.fill && !times && lv.exit_progress_ready)
-        return;
+    bool first = !lv.exit_progress_ready;
     lv.exit_progress_ready = true;
+    /* The status bar falls back into Now Playing as it is now. */
+    if (lyrics_chrome_poll(&lv.chrome) || first)
+        lyrics_chrome_status(&lv.chrome,
+                             (struct ui_rect){0, 0, LCD_WIDTH, LCD_HEIGHT});
+    if (fill == lv.fill && !times && !first)
+        return;
     lv.fill = fill;
     const struct ui_rect strip = {
         0, WPS_CLASSIC_PROGRESS_TOP,
@@ -2647,8 +2569,7 @@ static int lyric_viewer_run(struct ui_scene *transform)
     if (transform)
         ui_scene_open_transform(transform, "lyrics-up",
                                 ui_theme_duration(ANIM_F(20)),
-                                lv.chrome.status_height, lv_compose_transform,
-                                lv_exit_progress);
+                                lv_compose_transform, lv_exit_progress);
     lv_page_init();
     perf.seek_frame_us = -1;
     lv_boost(true);
@@ -2768,8 +2689,6 @@ static int lyric_viewer_run(struct ui_scene *transform)
             }
             lv.art_gen = art_gen;
         }
-        if (lv.classic && lyrics_chrome_poll(&lv.chrome))
-            lv.status_dirty = true;
         long lyric_at = lv_lyric_elapsed();
         if (lv.returning && lv.painted_frame == lv.motion_frames)
             lv.returning = false;

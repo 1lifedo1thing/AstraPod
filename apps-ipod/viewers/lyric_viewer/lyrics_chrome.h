@@ -1,8 +1,8 @@
 /* The chrome of the lyrics page under style.lyrics=classic. GPL version 2+.
- * The status bar sits above the lyrics at Now Playing's own place. Now
- * Playing's progress bar and times sit below them, LYRICS_STRIP_DROP rows
- * lower than on Now Playing, so the bar ends 4 px above the bottom of the
- * screen. The current line sits in the list's selection bar. */
+ * The lyrics run from the top of the screen; the status bar is drawn only
+ * while it slides between the page and Now Playing. Now Playing's progress
+ * bar and times sit below the lyrics, LYRICS_STRIP_DROP rows lower than on
+ * Now Playing, so the bar ends 4 px above the bottom of the screen. */
 #ifndef LYRICS_CHROME_H
 #define LYRICS_CHROME_H
 
@@ -24,7 +24,6 @@ struct lyrics_chrome {
     struct ui_theme theme;
     struct native_chrome status;
     fb_data rows[LCD_HEIGHT];
-    fb_data band_fallback;
     unsigned time_fg;
     int time_font, status_height;
     char elapsed[16], remaining[16];
@@ -56,9 +55,5 @@ long lyrics_chrome_next_ms(long elapsed, long length);
  * to rows of `clip` above LYRICS_STRIP_FLOOR. */
 void lyrics_chrome_strip(struct lyrics_chrome *chrome, int fill, int top,
                          struct ui_rect clip);
-/* The selection bar `height` rows tall from screen row `top`, only between
- * rows `from` and `to`. */
-void lyrics_chrome_band(const struct lyrics_chrome *chrome, int top,
-                        int height, int from, int to);
 
 #endif

@@ -1236,8 +1236,7 @@ void ui_scene_open_modal(struct ui_scene *scene, const char *route)
 }
 
 void ui_scene_open_transform(struct ui_scene *scene, const char *route,
-                             unsigned frames, int status_height,
-                             ui_scene_transform transform,
+                             unsigned frames, ui_scene_transform transform,
                              void (*refresh_chrome)(void))
 {
     if (!frames || !capture_panel(scene, true, frames))
@@ -1245,7 +1244,6 @@ void ui_scene_open_transform(struct ui_scene *scene, const char *route,
     scene->transform = transform;
     scene->refresh_chrome = refresh_chrome;
     scene->transform_frames = frames;
-    scene->status_height = status_height;
     scene->tween.from = 0;
     scene->tween.to = frames;
     ui_scene_show_modal(scene, route);
@@ -1302,9 +1300,6 @@ bool ui_scene_close_modal(struct ui_scene *scene, bool animate, const char *rout
     fb_data *front = core_get_data_pinned(scene->handle);
     fb_data *backdrop = core_get_data_pinned(scene->backdrop_handle);
     memcpy(front, lcd_framebuffer_default.fb_ptr, FRAMEBUFFER_SIZE);
-    if (scene->transform && !was_opening)
-        memcpy(backdrop, front,
-               scene->status_height * LCD_WIDTH * sizeof(*backdrop));
     if (!scene->vertical)
         scene->still_backdrop = pages_on_backdrop(backdrop, front);
     memcpy(lcd_framebuffer_default.fb_ptr, backdrop, FRAMEBUFFER_SIZE);

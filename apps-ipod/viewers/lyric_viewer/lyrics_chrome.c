@@ -40,11 +40,10 @@ void lyrics_chrome_open(struct lyrics_chrome *chrome,
                            NULL, NULL, chrome->time_font);
     }
     chrome->time_fg = pack(t->color[UI_COLOR_WPS_FG]);
-    chrome->band_fallback = pack(t->color[UI_COLOR_SELECTION]);
     chrome->elapsed[0] = chrome->remaining[0] = '\0';
     /* The body owns its gradient. The playback strip shares WPS's paper,
      * and the gradient eases into it so the two meet without an edge. */
-    int top = chrome->status_height, height = LYRICS_STRIP_TOP - top;
+    int height = LYRICS_STRIP_TOP;
     fb_data paper = ui_theme_rgb565(UI_COLOR_WPS_BG);
     for (int y = 0; y < LCD_HEIGHT; y++)
     {
@@ -55,7 +54,7 @@ void lyrics_chrome_open(struct lyrics_chrome *chrome,
             continue;
         }
         fb_data row = pack(ui_theme_gradient_at(
-            &t->gradient[UI_GRADIENT_LYRICS], MAX(0, y - top), height,
+            &t->gradient[UI_GRADIENT_LYRICS], y, height,
             t->color[UI_COLOR_BACKGROUND]));
         if (left <= BLEND_ROWS)
         {
@@ -220,23 +219,4 @@ void lyrics_chrome_strip(struct lyrics_chrome *chrome, int fill, int top,
         lcd_set_glyph_layer(false);
     }
     lcd_set_viewport(previous);
-}
-
-void lyrics_chrome_band(const struct lyrics_chrome *chrome, int top,
-                        int height, int from, int to)
-{
-    const struct ui_theme_gradient *gradient =
-        &chrome->theme.gradient[UI_GRADIENT_SELECTION];
-    /* Stock's own rows for the heights a list draws. */
-    const uint32_t *rows = ui_theme_art(&chrome->theme) ?
-                           ui_art_selection(height) : NULL;
-    fb_data *frame = FBADDR(0, 0);
-    for (int y = MAX(top, from); y < MIN(top + height, to); y++)
-    {
-        int row = y - top;
-        fb_data colour = rows ? pack(rows[row]) : !gradient->stops ?
-            chrome->band_fallback :
-            pack(ui_theme_gradient_at(gradient, row, height, 0));
-        memset16(frame + y * LCD_WIDTH, colour, LCD_WIDTH);
-    }
 }
