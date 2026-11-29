@@ -1341,14 +1341,13 @@ static enum current_activity wps_play_origin;
 static int wps_play_action(int button, enum current_activity activity)
 {
     static long down_at;
+    static bool prepared;
 
     if (button == BUTTON_PLAY)
     {
-        down_at = current_tick;
-#ifdef HAVE_WHEEL_WPS_CHORD
-        /* button_tick waits 60 ms before posting an unchorded PLAY down. */
-        down_at -= 6 * HZ / 100;
-#endif
+        /* The press time, not this event's: a busy page reads it late. */
+        down_at = button_down_tick();
+        prepared = false;
         wps_play_origin = activity;
         return ACTION_NONE;
     }
@@ -1357,7 +1356,13 @@ static int wps_play_action(int button, enum current_activity activity)
     if (button == (BUTTON_PLAY | BUTTON_REPEAT))
     {
         /* Lyrics opens while Play is still held, once it has been down for
-         * a second; the release that follows is then ignored. */
+         * a second; the release that follows is then ignored. The first
+         * repeat lets Now Playing load the lyrics meanwhile. */
+        if (pressed && held < HZ && !prepared && activity == ACTIVITY_WPS)
+        {
+            prepared = true;
+            return ACTION_WPS_LYRICS_PREPARE;
+        }
         if (!pressed || held < HZ)
             return ACTION_NONE;
         wps_play_origin = ACTIVITY_UNKNOWN;

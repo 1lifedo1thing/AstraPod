@@ -151,7 +151,7 @@ struct lv_perf {
     unsigned cpu_low, cpu_high, boosted, audio, remote_audio;
     unsigned lcd_updates, raster_rows, animated_frames, boosted_animations, entry_prep_us;
     uint32_t entry_fonts_us, entry_document_us, entry_art_us;
-    long seek_issue_us, seek_frame_us, seek_clock_us;
+    long seek_issue_us, seek_frame_us, seek_clock_us, press_ms;
     bool seek_remote;
 };
 struct lv_state {
@@ -228,6 +228,9 @@ static struct {
     bool done, first_ready;
 } remote_doc;
 #endif
+
+/* The local track whose lyrics Now Playing has loaded for the page. */
+static char prepared_track[MAX_PATH];
 
 static uint32_t lv_clock(void)
 {
@@ -443,6 +446,7 @@ static void __attribute__((noinline)) lv_perf_save(void)
              (lv_p95(all) + 999) / 1000, (unsigned long)((all->maximum + 999) / 1000));
     fdprintf(fd, "dropped (30 fps): %lu\nSELECT to first ms: %lu\n",
              (unsigned long)perf.dropped, (unsigned long)((perf.first + 999) / 1000));
+    fdprintf(fd, "press to entry ms: %ld\n", perf.press_ms);
     if (perf.seek_frame_us >= 0)
         fdprintf(fd, "SELECT seek %s (issue/frame/clock us): %ld/%ld/%ld\n",
                  perf.seek_remote ? "remote" : "local",
@@ -2095,9 +2099,13 @@ static void lv_reload(struct mp3entry *id3, bool remote)
 #ifdef HAVE_USB_PODLINK
         lyrics_remote_cancel();
 #endif
-        if (id3) lyrics_load(id3);
-        else lyrics_close();
+        if (!lv.initial || !id3 || strcmp(prepared_track, id3->path))
+        {
+            if (id3) lyrics_load(id3);
+            else lyrics_close();
+        }
     }
+    prepared_track[0] = '\0';
     if (lv.initial) perf.entry_document_us = lv_clock() - document_at;
     lv.seek_pending = false;
     lv.sample_valid = false;
@@ -2500,6 +2508,28 @@ static void lv_exit_progress(void)
     lyrics_chrome_strip(&lv.chrome, fill, strip.y, strip);
 }
 
+void lyric_viewer_prepare(void)
+{
+    struct mp3entry *id3 = audio_current_track();
+    if (lv_state || cider_active() || !(audio_status() & AUDIO_STATUS_PLAY) ||
+        !id3 || !id3->path[0])
+        return;
+#ifdef HAVE_USB_PODLINK
+    lyrics_remote_cancel();
+#endif
+    lyrics_load(id3);
+    strlcpy(prepared_track, id3->path, sizeof prepared_track);
+}
+
+void lyric_viewer_unprepare(void)
+{
+    if (!prepared_track[0])
+        return;
+    prepared_track[0] = '\0';
+    if (!cider_active())
+        lyrics_close();
+}
+
 bool lyrics_classic_layout(void)
 {
     return ui_theme_style(UI_STYLE_LYRICS) == UI_LYRICS_CLASSIC &&
@@ -2565,6 +2595,9 @@ static int lyric_viewer_run(struct ui_scene *transform)
     lv.initial = lv.first_pending = true;
     lv.entry_at = entry_at;
     lv.entry_tick = current_tick;
+    /* Held keys opened the page: how long after they went down. */
+    perf.press_ms = button_status() ?
+        (long)((uint32_t)current_tick - button_down_tick()) * (1000 / HZ) : -1;
     lv_open_layout();
     if (transform)
         ui_scene_open_transform(transform, "lyrics-up",

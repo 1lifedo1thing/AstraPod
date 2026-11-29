@@ -1,7 +1,9 @@
 # Animated Now Playing lyrics (FU57)
 
 On Now Playing, hold the click-wheel PLAY button for one second to open
-Lyrics; it opens while the button is still down. Use the same gesture in
+Lyrics; it opens while the button is still down, one second after the
+press. Local lyrics load while the button is held, so the page starts to
+open at once. Use the same gesture in
 Lyrics to return to Now Playing. A shorter press pauses or resumes on
 release. Keep holding to power off.
 The gesture works in every theme with local playback, Rufin and Cider.
@@ -103,6 +105,8 @@ records the session number, uptime at entry, source, timing mode and time
 spent on the page. Source and timing mode describe the track at exit.
 When the active file has little room for another session, it replaces
 `/.rockbox/lyrics-perf.1.txt`. The two files use at most 64 KiB together.
+`press to entry ms` is the time from pressing the button that opened the
+page to the page starting, or −1 when no button was held.
 Frame times cover rendering and
 LCD submission. The file reports sample counts and average, p95 and maximum
 times per phase and per animation. P95 is a histogram upper bound. Wait is

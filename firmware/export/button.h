@@ -49,6 +49,9 @@ void button_init (void) INIT_ATTR;
 void button_close(void);
 
 int button_status(void);
+/* The tick at which the buttons button_status() reports were first read
+ * down, before any chord window delays their event. */
+long button_down_tick(void);
 #ifdef HAVE_BUTTON_DATA
 int button_status_wdata(int *pdata);
 #endif

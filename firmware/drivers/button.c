@@ -60,6 +60,7 @@
 #endif
 
 static long lastbtn;   /* Last valid button status */
+static long down_tick; /* When the buttons in lastbtn were first read down */
 static long last_read; /* Last button status, for debouncing/filtering */
 static bool flipped;  /* buttons can be flipped to match the LCD flip */
 
@@ -298,6 +299,7 @@ static void button_tick(void)
             /* normal keypress */
             if ( btn != lastbtn )
             {
+                down_tick = current_tick;
 #ifdef HAVE_WHEEL_WPS_CHORD
                 /* Give the other key 60 ms from the debounced first down.
                  * A chord can otherwise commit an action on its first key. */
@@ -675,6 +677,11 @@ static int button_read(int *data)
 int button_status(void)
 {
     return lastbtn;
+}
+
+long button_down_tick(void)
+{
+    return down_tick;
 }
 
 #ifdef HAVE_BUTTON_DATA

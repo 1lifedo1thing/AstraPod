@@ -18,6 +18,10 @@ int lyric_viewer(void);
 struct ui_scene;
 int lyric_viewer_from_wps(struct ui_scene *scene);
 bool lyrics_classic_layout(void);
+/* Load the playing local track's lyrics ahead of the page, while Play is
+ * held on Now Playing; the page takes them over, or unprepare frees them. */
+void lyric_viewer_prepare(void);
+void lyric_viewer_unprepare(void);
 #define LYRICS_PERF_PATH ROCKBOX_DIR "/lyrics-perf.txt"
 #define LYRICS_PERF_ARCHIVE ROCKBOX_DIR "/lyrics-perf.1.txt"
 #define LYRICS_PERF_FILE_LIMIT (32 * 1024)
