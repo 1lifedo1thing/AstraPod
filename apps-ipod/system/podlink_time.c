@@ -15,6 +15,8 @@
 
 #define CLOCK_DRIFT_SECONDS 2
 #define CLOCK_RECORD_MAX_AGE (5 * HZ)
+#define CLOCK_WRITE_ATTEMPTS 3
+#define CLOCK_WRITE_RETRY_TICKS (HZ / 4)
 
 static bool clock_date_valid(const struct tm *t)
 {
@@ -107,6 +109,24 @@ bool podlink_time_parse(char *record, struct podlink_clock *clock)
     return true;
 }
 
+static bool clock_set_verified(time_t target)
+{
+    for (int attempt = 0; attempt < CLOCK_WRITE_ATTEMPTS; attempt++)
+    {
+        if (attempt)
+            sleep(CLOCK_WRITE_RETRY_TICKS);
+        if (set_time_utc(target) != 0)
+            continue;
+
+        /* The RTC driver can report success when a write did not stick. */
+        time_t actual = get_time_utc_fresh();
+        if (actual >= target - CLOCK_DRIFT_SECONDS &&
+            actual <= target + CLOCK_DRIFT_SECONDS)
+            return true;
+    }
+    return false;
+}
+
 void podlink_time_sync(void)
 {
     char record[PODLINK_TIME_RECORD], note[REMOTE_LOG_DATA];
@@ -132,7 +152,7 @@ void podlink_time_sync(void)
         {
             bool stable = old_valid && drift >= -CLOCK_DRIFT_SECONDS &&
                           drift <= CLOCK_DRIFT_SECONDS;
-            if (!stable && set_time_utc(target) != 0)
+            if (!stable && !clock_set_verified(target))
                 decision = "ignored-rtc-error";
             else
             {
