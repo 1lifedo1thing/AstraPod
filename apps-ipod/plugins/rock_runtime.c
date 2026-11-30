@@ -39,6 +39,9 @@
 #include "widgets/splash.h"
 #include "system/core_map.h"
 #include "ui/native_theme_runtime.h"
+#ifdef HAVE_USB_PODLINK
+#include "system/podlink_time.h"
+#endif
 
 #ifdef ROCK_COMPAT_GENERATED
 #include "rock_compat_sync.h"
@@ -486,37 +489,42 @@ void rock_usb_takeover(void)
     rock_close_files();
 }
 
-static long rock_iram_button_event(long event)
+static long rock_input_event(long event)
 {
     if (event == SYS_USB_CONNECTED)
         rock_iram_defer_usb(button_get_data());
+#ifdef HAVE_USB_PODLINK
+    /* Raw plugin input bypasses the native UI clock poll. */
+    else if (thread_self() == foreground_owner && rock_ui_raw())
+        podlink_time_sync();
+#endif
     return event;
 }
 
 static long rock_button_get(bool block)
 {
     return usb_taken ? SYS_USB_CONNECTED :
-                       rock_iram_button_event(button_get(block));
+                       rock_input_event(button_get(block));
 }
 
 static long rock_button_get_w_tmo(int timeout)
 {
     return usb_taken ? SYS_USB_CONNECTED :
-                       rock_iram_button_event(button_get_w_tmo(timeout));
+                       rock_input_event(button_get_w_tmo(timeout));
 }
 
 static int rock_get_action(int context, int timeout)
 {
     if (usb_taken)
         return SYS_USB_CONNECTED;
-    return rock_iram_button_event(get_action(context, timeout));
+    return rock_input_event(get_action(context, timeout));
 }
 
 static int rock_get_custom_action(int context, int timeout,
                                   const struct button_mapping *(*map)(int))
 {
     return usb_taken ? SYS_USB_CONNECTED :
-                       rock_iram_button_event(get_custom_action(context, timeout, map));
+                       rock_input_event(get_custom_action(context, timeout, map));
 }
 
 #ifdef HAVE_SW_POWEROFF
