@@ -1,6 +1,7 @@
 /* UTC RTC synchronization; the resident transport only queues records.
  * GPL version 2 or later. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include "config.h"
@@ -40,16 +41,17 @@ bool podlink_time_decode(const char *record, struct tm *local, int *offset)
             i == 24 || i == 25) continue;
         if (record[i] < '0' || record[i] > '9') return false;
     }
-    int end = 0;
+    /* The separators and digit widths above bound every conversion. */
     memset(local, 0, sizeof(*local));
-    if (sscanf(record + 5, "%d-%d-%dT%d:%d:%d\t%d%n", &local->tm_year,
-               &local->tm_mon, &local->tm_mday, &local->tm_hour,
-               &local->tm_min, &local->tm_sec, offset, &end) != 7 ||
-        end != (int)n - 5 || *offset < -50400 || *offset > 50400)
+    local->tm_year = atoi(record + 5) - 1900;
+    local->tm_mon = atoi(record + 10) - 1;
+    local->tm_mday = atoi(record + 13);
+    local->tm_hour = atoi(record + 16);
+    local->tm_min = atoi(record + 19);
+    local->tm_sec = atoi(record + 22);
+    *offset = atoi(record + 25);
+    if (*offset < -50400 || *offset > 50400 || !clock_date_valid(local))
         return false;
-    local->tm_year -= 1900;
-    local->tm_mon--;
-    if (!clock_date_valid(local)) return false;
     time_t civil = clock_civil_seconds(local);
     gmtime_r(&civil, local);
     local->tm_isdst = -1;
