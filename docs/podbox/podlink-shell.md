@@ -23,6 +23,25 @@ python3 podlink_shell.py --serial USB_SERIAL open-bench
 `record-stop` 直接交给录音器。录音器关闭文件并更新录音状态后确认完成。
 其他命令的计数表示界面处理进度。PCM 等测试结果由相应诊断功能提供。
 
+## 远程 Hold
+
+```sh
+python3 podlink_shell.py --serial USB_SERIAL hold on
+python3 podlink_shell.py --serial USB_SERIAL --json hold get
+python3 podlink_shell.py --serial USB_SERIAL hold off
+```
+
+`hold on` 启用虚拟 Hold，沿用实体 Hold 的背光设置和屏幕休眠延时。
+`hold off` 解除虚拟 Hold。实体开关仍可锁定播放器。点击实体按键、
+USB 取消配置或重启会清除虚拟 Hold。转盘忽略触摸和滚动，同时保留实体按键的
+检测。比较两种 Hold 的耗电时，实体开关还会切断转盘电源并停止控制器时钟。
+`hold get` 返回虚拟 Hold、有效 Hold、背光及 LCD 的当前状态。背光和 LCD
+在各自的线程切换，提交命令后可以再次查询。
+
+协议使用 EP0 请求 `0x5d`、索引 `0x4956`。OUT 值 0 和 1 分别解除和启用
+虚拟 Hold，负载为空。IN 值 0 返回一字节，位 0 至 3 分别表示虚拟 Hold、
+有效 Hold、背光点亮和 LCD 唤醒。
+
 ## 视频诊断
 
 在 AstraPod-Desktop 目录运行以下命令。把 `USB_SERIAL` 换成设备序列号。

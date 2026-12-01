@@ -34,13 +34,16 @@
 #include "usb_class_driver.h"
 #include "usb_log.h"
 #if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+#include "backlight.h"
 #include "button.h"
+#include "lcd.h"
 #include "sm1-test-control.h"
 #include "podlink-shell-settings.h"
 #include "podlink-shell-playback.h"
 #include "podlink-shell-lcd.h"
 #include "podlink-plugin-test.h"
 #include "podlink.h"
+#define SHELL_HOLD_INDEX 0x4956
 #endif
 #include "button_usb_remote.h"
 
@@ -620,6 +623,31 @@ void usb_core_exit(void)
     logf("usb_core_exit() finished");
 }
 
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+static void shell_hold_request(const struct usb_ctrlrequest *req,
+                               uint8_t *buffer, bool allowed)
+{
+    if (allowed && req->bRequestType == 0x40 &&
+        req->wLength == 0 && req->wValue <= 1)
+    {
+        button_set_virtual_hold(req->wValue != 0);
+        usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
+        return;
+    }
+    if (allowed && req->bRequestType == 0xc0 &&
+        req->wLength == 1 && req->wValue == 0)
+    {
+        int level = disable_irq_save();
+        buffer[0] = button_virtual_hold() | (button_hold() << 1) |
+                    (is_backlight_on(true) << 2) | (lcd_active() << 3);
+        restore_irq(level);
+        usb_core_control_response(USB_CONTROL_ACK, buffer, 1);
+        return;
+    }
+    usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
+}
+#endif
+
 /* for sending/receiving control data */
 #if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
 static uint8_t usb_control_data[SHELL_SETTINGS_OUT_SIZE] USB_DEVBSS_ATTR;
@@ -655,7 +683,8 @@ void usb_core_handle_transfer_completion(
         if (event->req->bRequest == SM1_TEST_USB_REQUEST &&
             (event->req->wIndex == SHELL_SETTINGS_INDEX ||
              event->req->wIndex == SHELL_PLAYBACK_INDEX ||
-             event->req->wIndex == SHELL_LCD_INDEX))
+             event->req->wIndex == SHELL_LCD_INDEX ||
+             event->req->wIndex == SHELL_HOLD_INDEX))
         {
             bool allowed = usb_state == CONFIGURED && usb_podlink_active() &&
                 !usb_exclusive_storage() && !bus_reset_pending &&
@@ -668,8 +697,10 @@ void usb_core_handle_transfer_completion(
             else if (event->req->wIndex == SHELL_PLAYBACK_INDEX)
                 shell_playback_request(event->req, usb_control_data,
                                        sizeof(usb_control_data), allowed);
-            else
+            else if (event->req->wIndex == SHELL_LCD_INDEX)
                 shell_lcd_request(event->req, usb_control_data, allowed);
+            else
+                shell_hold_request(event->req, usb_control_data, allowed);
             return;
         }
 #endif
@@ -1173,6 +1204,10 @@ static int usb_core_do_set_config(uint8_t new_config)
         logf("usb_core: invalid config number");
         return -1;
     }
+
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+    button_set_virtual_hold(false);
+#endif
 
     /* deactivate old config */
     if(usb_config != 0) {

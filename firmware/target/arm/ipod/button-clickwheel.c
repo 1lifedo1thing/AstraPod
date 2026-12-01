@@ -104,6 +104,21 @@ static struct semaphore button_init_wakeup;
 #include "button-clickwheel-detent.inc"
 #endif
 
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+/* Written by the USB thread and cleared by the physical button scan. */
+static volatile bool virtual_hold;
+
+bool button_virtual_hold(void)
+{
+    return virtual_hold;
+}
+
+void button_set_virtual_hold(bool enabled)
+{
+    virtual_hold = enabled;
+}
+#endif
+
 #ifdef CPU_PP
 static void opto_i2c_init(void)
 {
@@ -156,6 +171,16 @@ static inline int ipod_4g_button_read(void)
                 btn |= BUTTON_PLAY;
             if (status & 0x00001000)
                 btn |= BUTTON_MENU;
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+            if (virtual_hold)
+            {
+                /* Keep click detection available while ignoring wheel touch. */
+                wheel_position = -1;
+                wheel_is_touched = false;
+                old_wheel_value = -1;
+                return btn;
+            }
+#endif
             if (status & 0x40000000) 
             {
                 unsigned long usec = USEC_TIMER;
@@ -526,7 +551,11 @@ bool button_hold(void)
     else PCON15 = (PCON15 & ~0xffff0000) | 0x22220000;
     return value;
 #elif CONFIG_CPU==S5L8702 || CONFIG_CPU==S5L8720
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+    return virtual_hold || pmu_holdswitch_locked();
+#else
     return pmu_holdswitch_locked();
+#endif
 #endif
 }
 
@@ -560,19 +589,33 @@ int button_read_device(void)
         return 0;
 #endif
     static bool hold_button = false;
-    bool hold_button_old;
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+    static bool wheel_hold = false;
+    bool wheel_hold_old = wheel_hold;
+    wheel_hold = pmu_holdswitch_locked();
+    if (!wheel_hold && int_btn != BUTTON_NONE)
+        virtual_hold = false;
+#endif
 
     /* normal buttons */
-    hold_button_old = hold_button;
+    bool hold_button_old = hold_button;
     hold_button = button_hold();
 
-    if (hold_button != hold_button_old)
-    {
 #ifndef BOOTLOADER
+    if (hold_button != hold_button_old)
         backlight_hold_changed(hold_button);
 #endif
-        
-        if (hold_button)
+
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+    /* The physical switch also cuts the wheel's supply. Keep the
+     * controller running during virtual Hold to detect the unlock press. */
+    if (wheel_hold != wheel_hold_old)
+#else
+    bool wheel_hold = hold_button;
+    if (hold_button != hold_button_old)
+#endif
+    {
+        if (wheel_hold)
         {
 #ifdef CPU_PP
             /* lock -> disable wheel sensor */
@@ -621,6 +664,14 @@ int button_read_device(void)
      * into a code that means neither. */
     if (remote)
         btn = (btn & ~BUTTON_MAIN) | remote;
+#endif
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+    if (btn & BUTTON_REMOTE
+#ifdef HAVE_MIKEY_REMOTE
+        || remote
+#endif
+        )
+        virtual_hold = false;
 #endif
     return btn;
 }
