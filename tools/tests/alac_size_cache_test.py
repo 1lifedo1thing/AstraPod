@@ -32,7 +32,23 @@ static struct {
 } api, *ci = &api;
 
 static int ring_fd;
-static unsigned ring_seeks;
+static unsigned ring_seeks, side_reads;
+static unsigned char heap[FRAMES * 4 + 16];
+static size_t heap_room = sizeof(heap);
+
+#define MEM_ALIGN_DOWN(size) ((size) & ~(size_t)15)
+
+static void *codec_malloc_spare(size_t *size)
+{
+    *size = heap_room;
+    return heap;
+}
+
+static void *codec_malloc(size_t size)
+{
+    assert(size <= heap_room);
+    return heap;
+}
 
 static bool ring_seek(off_t pos)
 {
@@ -51,6 +67,12 @@ static size_t ring_read(void *buffer, size_t size)
 '''
 
 CHECKS = r'''
+static size_t counted_read(off_t offset, void *buffer, size_t size)
+{
+    ++side_reads;
+    return SIDE_READ(offset, buffer, size);
+}
+
 int main(int argc, char **argv)
 {
     assert(argc == 2);
@@ -70,9 +92,12 @@ int main(int argc, char **argv)
     ci->filesize = 0x2000000;
     ci->seek_buffer = ring_seek;
     ci->read_filebuf = ring_read;
-    ci->alac_read_at = SIDE_READ;
+    ci->alac_read_at = counted_read;
     const demux_res_t demux = { FRAMES, TABLE };
     struct alac_sizes cache = { 0 };
+    ci->curpos = 0x9b710;
+    assert(alac_preload_sizes(&cache, &demux));
+    assert(ci->curpos == 0x9b710 && side_reads == 1);
     for (unsigned frame = 0; frame < FRAMES; frame++)
     {
         off_t expected = 0x9b710 + 0x5000 * frame;
@@ -84,11 +109,24 @@ int main(int argc, char **argv)
         fprintf(stderr, "Sample table moved the playback cursor %u times\n", ring_seeks);
     assert(ring_seeks == 0);
 
+    if (side_reads != 1)
+    {
+        fprintf(stderr, "Expected one ALAC table read, got %u\n", side_reads);
+        return 1;
+    }
+
     /* A truncated side read must return no packet size and leave playback
      * in place so the caller can fall back to the ARM decoder. */
     assert(ftruncate(ring_fd, TABLE + 4 * 8) == 0);
-    cache.count = 0;
     off_t packet = ci->curpos;
+    assert(alac_size(&cache, &demux, FRAMES - 1) == FRAMES - 1 + 0x1000);
+    assert(alac_size(&cache, &demux, FRAMES) == 0);
+    cache = (struct alac_sizes){0};
+    assert(!alac_preload_sizes(&cache, &demux));
+    assert(side_reads == 2);
+    heap_room = 64;
+    assert(!alac_preload_sizes(&cache, &demux));
+    assert(side_reads == 2);
     assert(!alac_size(&cache, &demux, 0));
     assert(ci->curpos == packet && ring_seeks == 0);
 
@@ -97,7 +135,7 @@ int main(int argc, char **argv)
     const demux_res_t tiny = { 8, TABLE };
     assert(alac_size(&cache, &tiny, 0) == 0x1000);
     assert(ci->curpos == packet && ring_seeks == 2);
-    puts("ALAC: seven full windows and tail, zero playback seeks, short read and offline restore PASS");
+    puts("ALAC: one preload read, zero playback seeks, fallback and offline restore PASS");
 }
 '''
 

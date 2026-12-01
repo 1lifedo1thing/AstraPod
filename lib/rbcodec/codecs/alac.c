@@ -25,46 +25,71 @@
 #ifdef HAVE_SM1_ALAC_API
 #include "alac_packet.h"
 
-/* Fetch stsz in groups without resetting the streaming audio handle. */
 struct alac_sizes {
+    const unsigned char *playback;
     unsigned char bytes[128 * 4];
     uint32_t first, count;
 };
 
+/* Load the table before decoding. A cold storage read during playback
+ * can empty the PCM buffer even when the audio packets are buffered. */
+static bool alac_preload_sizes(struct alac_sizes *cache,
+                               const demux_res_t *demux)
+{
+    uint64_t pos = (uint32_t)demux->sample_byte_sizes_offset;
+    uint64_t size = 4ULL * demux->num_sample_byte_sizes;
+    size_t available;
+    codec_malloc_spare(&available);
+    if (!ci->alac_read_at || !size || size > MEM_ALIGN_DOWN(available) ||
+        ci->filesize < 0 || pos + size > (uint64_t)ci->filesize)
+        return false;
+
+    unsigned char *table = codec_malloc(size);
+    if (!table || ci->alac_read_at(pos, table, size) != size)
+        return false;
+
+    cache->playback = table;
+    return true;
+}
+
 static unsigned alac_size(struct alac_sizes *cache, const demux_res_t *demux,
                           uint32_t index)
 {
-    if (index < cache->first || index - cache->first >= cache->count)
-    {
-        uint64_t pos = (uint64_t)(uint32_t)demux->sample_byte_sizes_offset
-                       + 4ULL * index;
-        unsigned count = demux->num_sample_byte_sizes - index;
-        if (count > 128)
-            count = 128;
-        size_t size = count * 4;
-        if (ci->filesize < 0 || pos + size > (uint64_t)ci->filesize)
-            return 0;
+    if (index >= demux->num_sample_byte_sizes)
+        return 0;
 
-        if (ci->audio_hid >= 0)
-        {
-            if (!ci->alac_read_at ||
-                ci->alac_read_at(pos, cache->bytes, size) != size)
-                return 0;
-        }
-        else
+    const unsigned char *p;
+    if (ci->audio_hid >= 0)
+    {
+        if (!cache->playback)
+            return 0;
+        p = cache->playback + (size_t)index * 4;
+    }
+    else
+    {
+        if (index < cache->first || index - cache->first >= cache->count)
         {
             /* The offline converter owns its input stream. */
+            uint64_t pos = (uint32_t)demux->sample_byte_sizes_offset
+                           + 4ULL * index;
+            unsigned count = demux->num_sample_byte_sizes - index;
+            if (count > 128)
+                count = 128;
+            size_t size = count * 4;
+            if (ci->filesize < 0 || pos + size > (uint64_t)ci->filesize)
+                return 0;
+
             off_t saved = ci->curpos;
             if (!ci->seek_buffer(pos))
                 return 0;
             size_t got = ci->read_filebuf(cache->bytes, size);
             if (!ci->seek_buffer(saved) || got != size)
                 return 0;
+            cache->first = index;
+            cache->count = count;
         }
-        cache->first = index;
-        cache->count = count;
+        p = cache->bytes + (index - cache->first) * 4;
     }
-    unsigned char *p = cache->bytes + (index - cache->first) * 4;
     return ((unsigned)p[0] << 24) | ((unsigned)p[1] << 16) |
            ((unsigned)p[2] << 8) | p[3];
 }
@@ -161,6 +186,7 @@ enum codec_status codec_run(void)
     struct alac_sizes sizes = { .count = 0 };
     bool accelerated = ci->alac_begin && alac.setinfo_max_samples_per_frame == 4096 &&
         alac.setinfo_7a == 0 && (ci->audio_hid < 0 || ci->id3->frequency <= 48000) &&
+        (ci->audio_hid < 0 || alac_preload_sizes(&sizes, &demux_res)) &&
         ci->alac_begin(alac.setinfo_sample_size, alac.setinfo_7f,
                        alac.setinfo_rice_historymult, alac.setinfo_rice_kmodifier,
                        alac.setinfo_rice_initialhistory);
