@@ -73,6 +73,7 @@
 #include "screens/system/probe_debug.h"
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
 #include "lcd_te_debug.h"
+#include "sleep-6g.h"
 #include "ui/pace.h"
 #endif
 #ifdef HAVE_USB_PODLINK
@@ -2553,6 +2554,14 @@ static bool dbg_podlink(void)
 }
 #endif
 
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
+static bool dbg_light_sleep(void)
+{
+    ipod6g_sleep_request(IPOD6G_SLEEP_TEST);
+    return false;
+}
+#endif
+
 /** The menu **/
 /* Grouped, in this order: playback, library, display, accessories, hardware.
  * A saved shortcut names its screen by desc, so renaming one strands it. */
@@ -2574,6 +2583,9 @@ static const struct {
         { "Cider cover store", cider_store_debug_show, false, NULL },
 #endif
         { "Threads", dbg_os, false, NULL },
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
+        { "Light sleep test", dbg_light_sleep, false, NULL },
+#endif
 #if defined(CPU_PP502x) || CONFIG_CPU == S5L8702
         { "Deadlock test", dbg_deadlock_test, false, NULL },
 #endif

@@ -1353,7 +1353,7 @@ A font used only by the lyrics screen. Unset uses the interface font.
 
 [backlight timeout]
 How long the backlight stays on after the last button press. The single biggest
-lever on battery life.
+lever on battery life. The iPod Classic default is 10 seconds.
 
 [backlight timeout plugged]
 How long the backlight stays on after the last button press while the player

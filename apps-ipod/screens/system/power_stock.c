@@ -23,6 +23,9 @@
 #include "lang.h"
 #include "power.h"
 #include "powermgmt.h"
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
+#include "sleep-6g.h"
+#endif
 #include "rbpaths.h"
 #include "draw/viewport.h"
 #include "input/action.h"
@@ -549,6 +552,11 @@ int power_stock_sleep_now(void)
             default_event_handler(ev);
         return 0;
     }
-    sys_poweroff();
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
+    if (!IPOD6G_SLEEP_DIAGNOSTIC_ONLY)
+        ipod6g_sleep_request(IPOD6G_SLEEP_MENU);
+    else
+#endif
+        sys_poweroff();
     return 0;
 }

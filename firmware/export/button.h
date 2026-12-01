@@ -49,6 +49,10 @@ void button_init (void) INIT_ATTR;
 void button_close(void);
 
 int button_status(void);
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+/* Reset debouncing after the wheel's sleep transition, with IRQs masked. */
+void ipod6g_sleep_reset_buttons(void);
+#endif
 /* The tick at which the buttons button_status() reports were first read
  * down, before any chord window delays their event. */
 long button_down_tick(void);

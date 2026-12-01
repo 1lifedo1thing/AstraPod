@@ -48,6 +48,10 @@
 #include "pmu-target.h"
 #include "clocking-s5l8702.h"
 #endif
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+#include "sleep-6g.h"
+static bool wheel_consume_wake_key;
+#endif
 #ifdef HAVE_MIKEY_REMOTE
 #include "mikey-target.h"    /* inline earphone remote */
 #endif
@@ -124,6 +128,21 @@ static inline int ipod_4g_button_read(void)
     {
 #endif
         unsigned status = CLICKWHEEL_DATA;
+
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+        if (wheel_consume_wake_key)
+        {
+            if ((status & 0x8000ffff) == 0x8000023a)
+            {
+                semaphore_release(&button_init_wakeup);
+                if (!(status & 0x001f0000))
+                    wheel_consume_wake_key = false;
+            }
+            else if ((status & 0xc0001fff) == 0x8000001a)
+                wheel_consume_wake_key = false;
+            return BUTTON_NONE;
+        }
+#endif
 
         if ((status & 0x800000ff) == 0x8000001a) 
         {
@@ -447,6 +466,29 @@ static void s5l_clickwheel_init(void)
     WHEEL04 |= 1;
 #endif
 }
+
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+void ipod6g_wheel_suspend(void)
+{
+    /* Park the two wheel drive lines in the stock mode-0 state. */
+    if (!button_hold())
+        WHEEL00 = 0;
+    GPIOCMD = 0x000e040e;
+    udelay(1000);
+    GPIOCMD = 0x000e020e;
+    clockgate_enable(CLOCKGATE_CWHEEL, false);
+}
+
+void ipod6g_wheel_resume(bool consume_key)
+{
+    int_btn = BUTTON_NONE;
+    old_wheel_value = -1;
+    wheel_is_touched = false;
+    wheel_consume_wake_key = consume_key;
+    if (!button_hold())
+        s5l_clickwheel_init();
+}
+#endif
 
 #ifdef IPOD_NANO4G
 static volatile bool wheel_shutting_down;

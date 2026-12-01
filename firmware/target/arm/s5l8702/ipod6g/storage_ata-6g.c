@@ -96,6 +96,10 @@ static const bool ata_error_srst = true;
 
 static int ata_reset(void);
 
+#ifndef BOOTLOADER
+#include "sleep-6g.h"
+#endif
+
 #include "motion_sched.h"
 #ifdef HAVE_MOTION_SCHED
 #define ATA_CLASSIC_MOTION
@@ -1215,6 +1219,38 @@ standby_failed:
     mutex_unlock(&ata_mutex);
 }
 
+#ifndef BOOTLOADER
+/* Keep the ATA lock across the transition so another request cannot restart
+ * the controller after the standby and cache checks. */
+bool ipod6g_ata_suspend(void)
+{
+    mutex_lock(&ata_mutex);
+    ata_sleepnow();
+    if (ata_powered)
+    {
+        mutex_unlock(&ata_mutex);
+        return false;
+    }
+
+    if (ata_ssd_mode && !ata_needs_full_init)
+    {
+        PCON(7) = 0;
+        PCON(8) = 0;
+        PCON(9) = 0;
+        PCON(10) &= ~0xffff;
+        PCON(11) &= ~0xf;
+        ide_power_enable(false);
+        ata_needs_full_init = true;
+    }
+    return true;
+}
+
+void ipod6g_ata_resume(void)
+{
+    mutex_unlock(&ata_mutex);
+}
+#endif
+
 void ata_spin(void)
 {
 #ifdef HAVE_MOTION_SCHED
@@ -1441,7 +1477,7 @@ int ata_event(long id, intptr_t data)
         if (motion_sched_active())
             return 0;
 #endif
-        if (ata_ssd_mode && !ata_powered)
+        if ((ata_ssd_mode || data) && !ata_powered)
         {
             mutex_lock(&ata_mutex);
             if (!ata_powered)

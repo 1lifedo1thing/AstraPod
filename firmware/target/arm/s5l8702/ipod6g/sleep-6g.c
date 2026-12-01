@@ -1,0 +1,289 @@
+/* iPod Classic light sleep. GPL version 2 or later. */
+
+#include <string.h>
+
+#include "config.h"
+#include "system.h"
+#include "kernel.h"
+#include "hang_catch.h"
+#include "audio.h"
+#include "backlight.h"
+#include "backlight-target.h"
+#include "button.h"
+#include "file.h"
+#include "dir.h"
+#include "lcd.h"
+#include "lcd-s5l8702.h"
+#include "pcm.h"
+#include "pcm-internal.h"
+#include "pmu-target.h"
+#include "powermgmt.h"
+#include "power.h"
+#include "rtc.h"
+#include "storage.h"
+#include "timefuncs.h"
+#include "usb.h"
+#include "sleep-6g.h"
+
+#define WHEEL_GPIO 0x04
+#define WHEEL_WAKE (1u << EIC_INDEX(WHEEL_GPIO))
+#define WHEEL_EIC EIC_GROUP(WHEEL_GPIO)
+#define PMU_WAKE (1u << EIC_INDEX(GPIO_EINT_PMU))
+#define PMU_EIC EIC_GROUP(GPIO_EINT_PMU)
+
+#define LOG_DIR ROCKBOX_DIR "/logs"
+#define TEST_ALARM_SECONDS 20
+
+bool s5l8702_suspend(void);
+
+struct sleep_pmu
+{
+    unsigned char alarm[7];
+    unsigned char masks[4];
+    bool restore_alarm;
+    bool restore_masks;
+};
+
+static time_t sleep_rtc_read(void)
+{
+    struct tm now;
+    if (rtc_read_datetime(&now) < 0 || !valid_time(&now) ||
+        now.tm_year > 137)
+        return -1;
+
+    time_t stamp = clock_civil_seconds(&now);
+    struct tm checked;
+    gmtime_r(&stamp, &checked);
+    return checked.tm_mday == now.tm_mday ? stamp : -1;
+}
+
+static bool pmu_arm_alarm(time_t utc)
+{
+    struct tm when;
+    gmtime_r(&utc, &when);
+    unsigned char alarm[7] = {
+        DEC2BCD(when.tm_sec), DEC2BCD(when.tm_min),
+        DEC2BCD(when.tm_hour), 0x07,
+        DEC2BCD(when.tm_mday), DEC2BCD(when.tm_mon + 1),
+        DEC2BCD(when.tm_year - 100),
+    };
+
+    unsigned char checked[sizeof(alarm)];
+    return !pmu_write_multiple(PCF5063X_REG_RTCSCA, sizeof(alarm), alarm) &&
+           !pmu_read_multiple(PCF5063X_REG_RTCSCA, sizeof(checked), checked) &&
+           memcmp(alarm, checked, sizeof(alarm)) == 0;
+}
+
+static bool pmu_prepare(struct sleep_pmu *state, bool test)
+{
+    unsigned char masks[4];
+
+    if (pmu_read_multiple(PCF5063X_REG_INT1M, sizeof(state->masks),
+                          state->masks))
+        return false;
+    memcpy(masks, state->masks, sizeof(masks));
+    masks[0] &= ~(PCF5063X_INT1_USBINS | PCF5063X_INT1_ADPINS);
+    masks[1] &= ~(PCF5063X_INT2_ONKEYR | PCF5063X_INT2_ONKEYF |
+                  PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F);
+    masks[3] &= ~(PCF5063X_INT4_LOWBAT | PCF5063X_INT4_LOWSYS);
+
+    if (test)
+    {
+        /* An existing unmasked user alarm owns these registers. */
+        if (!(masks[0] & PCF5063X_INT1_ALARM) ||
+            pmu_read_multiple(PCF5063X_REG_RTCSCA, sizeof(state->alarm),
+                              state->alarm))
+            return false;
+        state->restore_alarm = true;
+
+        time_t utc = sleep_rtc_read();
+        if (utc < 0 || !pmu_arm_alarm(utc + 2))
+            return false;
+        masks[0] &= ~PCF5063X_INT1_ALARM;
+    }
+
+    state->restore_masks = true;
+    unsigned int prior = ipod6g_rtc_alarm_events;
+    if (pmu_write_multiple(PCF5063X_REG_INT1M, sizeof(masks), masks))
+        return false;
+    if (!test)
+        return true;
+
+    /* Prove the fallback reaches the stock PMU IRQ before stopping clocks. */
+    long deadline = current_tick + 3 * HZ;
+    while (ipod6g_rtc_alarm_events == prior &&
+           TIME_BEFORE(current_tick, deadline))
+        sleep(1);
+    if (ipod6g_rtc_alarm_events == prior)
+        return false;
+
+    return true;
+}
+
+static void pmu_restore(struct sleep_pmu *state)
+{
+    if (state->restore_masks)
+        pmu_write_multiple(PCF5063X_REG_INT1M, sizeof(state->masks),
+                           state->masks);
+    if (state->restore_alarm)
+        pmu_write_multiple(PCF5063X_REG_RTCSCA, sizeof(state->alarm),
+                           state->alarm);
+}
+
+static bool audio_quiet(void)
+{
+    return !pcm_is_playing()
+#ifdef HAVE_RECORDING
+           && !pcm_is_recording()
+#endif
+           ;
+}
+
+static void log_wake(enum ipod6g_sleep_reason reason, bool slept,
+                     time_t before, time_t after, int before_mv,
+                     int before_pct, uint32_t wake, uint32_t frame_us)
+{
+    int after_pct, after_mv;
+    battery_read_info(&after_mv, &after_pct);
+
+    mkdir(LOG_DIR);
+    int fd = open(LOG_DIR "/light-sleep.log", O_WRONLY | O_CREAT | O_APPEND,
+                  0666);
+    if (fd < 0)
+        return;
+
+    uint32_t pmu = ipod6g_pmu_wake_status;
+    fdprintf(fd, "reason=%d slept=%d rtc_before=%ld rtc_after=%ld "
+             "battery_before_pct=%d battery_before_mv=%d "
+             "battery_after_pct=%d battery_after_mv=%d "
+             "ext0=%d pmu=%d usb_irq=%d "
+             "pmu_int1=%02x pmu_int2=%02x pmu_int4=%02x pmu_int6=%02x "
+             "resume_to_frame_us=%lu\n",
+             reason, slept, (long)before, (long)after, before_pct, before_mv,
+             after_pct, after_mv, !!(wake & (1u << IRQ_EXT0)),
+             !!(wake & (1u << IRQ_EXT3)), !!(wake & (1u << IRQ_USB_FUNC)),
+             (unsigned)(pmu & 0xff), (unsigned)((pmu >> 8) & 0xff),
+             (unsigned)((pmu >> 16) & 0xff), (unsigned)(pmu >> 24),
+             (unsigned long)frame_us);
+    close(fd);
+}
+
+bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
+{
+    const bool test = reason == IPOD6G_SLEEP_TEST;
+    struct sleep_pmu pmu = {0};
+    bool slept = false, panel_sleep = false, attempted = false;
+    bool lcd_was_active = lcd_active();
+    bool backlight_was_on = is_backlight_on(true);
+    uint32_t wake = 0, resume_at = 0;
+    int before_mv, before_pct;
+    time_t before = -1;
+    long tick_before = 0;
+    unsigned long activity = ipod6g_sleep_activity();
+
+    if (!ipod6g_sleep_eligible() || !audio_quiet())
+        return false;
+    if (!pmu_prepare(&pmu, test))
+        goto finish;
+    if (!ipod6g_sleep_eligible() || ipod6g_sleep_activity() != activity)
+        goto finish;
+
+    /* Use the regular panel and storage shutdown paths while IRQs can run. */
+    backlight_off();
+    backlight_hw_off();
+    lcd_sleep();
+    panel_sleep = true;
+    if (lcd_active())
+        goto finish;
+
+    battery_read_info(&before_mv, &before_pct);
+    before = sleep_rtc_read();
+    tick_before = current_tick;
+    if (!ipod6g_ata_suspend())
+        goto finish;
+
+    if (test)
+    {
+        time_t now = sleep_rtc_read();
+        if (now < 0 || !pmu_arm_alarm(now + TEST_ALARM_SECONDS))
+            goto storage_ready;
+    }
+
+    int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
+    /* PMU's active-low handler is removed while its thread drains IRQs. */
+    if (ipod6g_sleep_eligible() && audio_quiet() && !lcd_active() &&
+        ipod6g_sleep_activity() == activity &&
+        (EIC_INTEN(PMU_EIC) & PMU_WAKE))
+    {
+        uint32_t wheel_enable = EIC_INTEN(WHEEL_EIC);
+        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+        EIC_INTEN(WHEEL_EIC) = WHEEL_WAKE;
+        ipod6g_wheel_suspend();
+        attempted = true;
+        slept = s5l8702_suspend();
+        resume_at = USEC_TIMER;
+        wake = VIC0RAWINTR;
+        ipod6g_pmu_capture_sleep_irq(wake & (1u << IRQ_EXT3));
+
+        EIC_INTEN(WHEEL_EIC) = wheel_enable;
+        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+        ipod6g_sleep_reset_buttons();
+        ipod6g_wheel_resume(slept && (wake & ((1u << IRQ_EXT0) |
+                                             (1u << IRQ_EXT3))));
+    }
+    restore_interrupt(flags);
+
+storage_ready:
+    ipod6g_ata_resume();
+finish:
+    if (panel_sleep)
+    {
+        if ((slept || lcd_was_active) && !lcd_active())
+            lcd_awake();
+        if ((slept || backlight_was_on) &&
+            backlight_get_current_timeout() >= 0)
+        {
+            backlight_hw_on();
+            backlight_on();
+        }
+    }
+    uint32_t frame_us = attempted ? USEC_TIMER - resume_at : 0;
+
+    pmu_restore(&pmu);
+    time_t after = attempted ? sleep_rtc_read() : -1;
+    if (slept)
+    {
+        /* The PMU RTC keeps UTC while the SoC interval timer is gated.
+         * Advance absolute kernel deadlines once, without replaying ticks. */
+        if (before >= 0 && after > before &&
+            (unsigned long)(after - before) < INT32_MAX / HZ)
+        {
+            int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
+            long awake_ticks = current_tick - tick_before;
+            long elapsed_ticks = (after - before) * HZ;
+            if (elapsed_ticks > awake_ticks)
+                current_tick += elapsed_ticks - awake_ticks;
+#ifdef HAVE_HANG_CATCH_FIQ
+            hang_ui_ran = current_tick;
+#endif
+            restore_interrupt(flags);
+        }
+        if (ipod6g_pmu_wake_status &
+            ((PCF5063X_INT4_LOWBAT | PCF5063X_INT4_LOWSYS) << 16))
+        {
+            if (ipod6g_sleep_battery_critical())
+            {
+                sys_poweroff();
+                return true;
+            }
+        }
+        storage_post_event(Q_STORAGE_PRE_WAKE, 1);
+    }
+    if (attempted)
+        log_wake(reason, slept, before, after, before_mv, before_pct, wake,
+                 frame_us);
+    else if (test && before >= 0)
+        log_wake(reason, false, before, -1, before_mv, before_pct, 0, 0);
+
+    return slept;
+}

@@ -110,7 +110,7 @@ void pmu_hdd_power(bool on);
 void pmu_set_cpu_voltage(bool high);
 #endif 
 #if (CONFIG_RTC == RTC_NANO2G)
-void pmu_read_rtc(unsigned char* buffer);
+int pmu_read_rtc(unsigned char* buffer);
 void pmu_write_rtc(unsigned char* buffer);
 #endif
 

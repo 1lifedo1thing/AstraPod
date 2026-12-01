@@ -256,6 +256,12 @@ static const char graphic_numeric[] = "graphic,numeric";
 #define DEFAULT_BACKLIGHT_TIMEOUT 15
 #endif
 
+#if defined(IPOD_6G) && !defined(SIMULATOR)
+#define DEFAULT_BATTERY_BACKLIGHT_TIMEOUT 10
+#else
+#define DEFAULT_BATTERY_BACKLIGHT_TIMEOUT DEFAULT_BACKLIGHT_TIMEOUT
+#endif
+
 # if !defined(TARGET_USB_CHARGING_DEFAULT)
 #  define TARGET_USB_CHARGING_DEFAULT USB_CHARGING_ENABLE
 # endif
@@ -897,7 +903,7 @@ const struct settings_list settings[] = {
     /* LCD */
     TABLE_SETTING_LIST(F_TIME_SETTING | F_ALLOW_ARBITRARY_VALS,
                     backlight_timeout, LANG_BACKLIGHT,
-                    DEFAULT_BACKLIGHT_TIMEOUT, "backlight timeout",
+                    DEFAULT_BATTERY_BACKLIGHT_TIMEOUT, "backlight timeout",
                     off_on, UNIT_SEC, formatter_time_unit_0_is_always,
                     getlang_time_unit_0_is_always, backlight_set_timeout,
                     23, timeout_sec_common),

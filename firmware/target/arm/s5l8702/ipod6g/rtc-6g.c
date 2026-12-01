@@ -33,7 +33,8 @@ int rtc_read_datetime(struct tm *tm)
     unsigned int i;
     unsigned char buf[7];
 
-    pmu_read_rtc(buf);
+    if (pmu_read_rtc(buf))
+        return -1;
 
     for (i = 0; i < sizeof(buf); i++)
         buf[i] = BCD2DEC(buf[i]);

@@ -28,6 +28,7 @@
 #include "i2c-s5l8702.h"
 #include "gpio-s5l8702.h"
 #include "panic.h"
+#include <string.h>
 
 /* Keep the register and the immediate write caller for exception-mode writes.
  * Do not let mutex_lock replace them with a generic panic.
@@ -124,9 +125,9 @@ void pmu_set_cpu_voltage(bool high)
 #endif
 
 #if (CONFIG_RTC == RTC_NANO2G)
-void pmu_read_rtc(unsigned char* buffer)
+int pmu_read_rtc(unsigned char* buffer)
 {
-    pmu_read_multiple(0x59, 7, buffer);
+    return pmu_read_multiple(PCF5063X_REG_RTCSC, 7, buffer);
 }
 
 void pmu_write_rtc(unsigned char* buffer)
@@ -212,6 +213,20 @@ static long pmu_thread_stack[DEFAULT_STACK_SIZE/2/sizeof(long)];
 static struct event_queue pmu_queue;
 static unsigned char ints_msk[6];
 
+#ifdef IPOD_6G
+#include "sleep-6g.h"
+
+volatile unsigned int ipod6g_rtc_alarm_events;
+volatile uint32_t ipod6g_pmu_wake_status;
+static volatile bool sleep_capture_pmu;
+
+void ipod6g_pmu_capture_sleep_irq(bool pending)
+{
+    ipod6g_pmu_wake_status = 0;
+    sleep_capture_pmu = pending;
+}
+#endif
+
 static void pmu_eint_isr(struct eic_handler*);
 
 static struct eic_handler pmu_eint =
@@ -290,8 +305,26 @@ static void NORETURN_ATTR pmu_thread(void)
             case Q_EINT:
                 /* read (clear) PMU interrupts, this will also
                    raise the PMU IRQ pin */
+#ifdef IPOD_6G
+                if (pmu_read_multiple(PCF5063X_REG_INT1, 5, ints))
+                    memset(ints, 0, 5);
+#else
                 pmu_read_multiple(PCF5063X_REG_INT1, 2, ints);
+#endif
                 ints[5] = pmu_read(PCF50635_REG_INT6);
+
+#ifdef IPOD_6G
+                if (ints[0] & PCF5063X_INT1_ALARM)
+                    ipod6g_rtc_alarm_events++;
+                if (sleep_capture_pmu)
+                {
+                    ipod6g_pmu_wake_status = (uint32_t)ints[0] |
+                        ((uint32_t)ints[1] << 8) |
+                        ((uint32_t)ints[3] << 16) |
+                        ((uint32_t)ints[5] << 24);
+                    sleep_capture_pmu = false;
+                }
+#endif
 
 #if CONFIG_CHARGING
                 if (ints[0] & ~ints_msk[0]) pmu_read_inputs_mbcs();

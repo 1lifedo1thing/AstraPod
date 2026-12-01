@@ -642,7 +642,7 @@ Shadow Colour only while there is a shadow to colour.
 | Setting | What it does | Default | |
 |---|---|---|---|
 | Brightness | Panel brightness. Second only to the backlight timeout as a drain on the battery. | 32 (iPod Classic), 16 (iPod Video) |  |
-| Backlight ▸ On Battery | How long the backlight stays on after the last button press. The single biggest lever on battery life. | 15 s |  |
+| Backlight ▸ On Battery | How long the backlight stays on after the last button press. The single biggest lever on battery life. The iPod Classic default is 10 seconds. | 10 s (iPod Classic), 15 s (iPod Video) |  |
 | Backlight ▸ When Plugged In | How long the backlight stays on after the last button press while the player is charging. It can be set longer than On Battery without costing battery life. | 15 s |  |
 | Backlight ▸ When Locked | What the backlight does while the hold switch is on: behave normally, stay off, or stay on. | Off | **Adv** |
 | Backlight ▸ On Track Change | Wakes the backlight briefly at each track change, so you can see what started without touching anything. Costs battery on a long album. | No | **Adv** |

@@ -40,6 +40,9 @@
 #include "serial.h"
 #include "power.h"
 #include "powermgmt.h"
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+#include "sleep-6g.h"
+#endif
 #if defined(HAVE_SDL)
 #include <SDL.h>
 #if (SDL_MAJOR_VERSION > 1)
@@ -253,6 +256,21 @@ static void button_tick(void)
     bool chord_blocks_poweroff = button_chord_blocks_poweroff(btn);
 #endif
 
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+    /* Stock requests blanking about 1.64 seconds after Play goes down.
+     * The following 100 ms panel sleep is part of suspend entry. */
+    static bool sent_sleep_request;
+    if (btn != BUTTON_PLAY || lastbtn != BUTTON_PLAY)
+        sent_sleep_request = false;
+    else if (!IPOD6G_SLEEP_DIAGNOSTIC_ONLY && !sent_sleep_request &&
+             enable_sw_poweroff && !chord_blocks_poweroff &&
+             TIME_AFTER(current_tick, down_tick + 164 * HZ / 100))
+    {
+        ipod6g_sleep_request(IPOD6G_SLEEP_PLAY);
+        sent_sleep_request = true;
+    }
+#endif
+
     check_audio_peripheral_state();
 
     /* Find out if a key has been released */
@@ -353,6 +371,9 @@ static void button_tick(void)
                         repeat_count++;
 #if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
                         if (enable_sw_poweroff && !chord_blocks_poweroff &&
+#if (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+                            IPOD6G_SLEEP_DIAGNOSTIC_ONLY &&
+#endif
                             repeat_count == POWEROFF_COUNT + 1)
                             ghost_volume_poweroff_key(btn, repeat_count);
 #endif
@@ -361,6 +382,9 @@ static void button_tick(void)
                            key */
 
                         if (enable_sw_poweroff &&
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+                            IPOD6G_SLEEP_DIAGNOSTIC_ONLY &&
+#endif
                             !chord_blocks_poweroff &&
 #ifdef HAVE_MIKEY_REMOTE
                             !inline_remote_blocks_poweroff(btn) &&
@@ -678,6 +702,14 @@ int button_status(void)
 {
     return lastbtn;
 }
+
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+void ipod6g_sleep_reset_buttons(void)
+{
+    lastbtn = last_read = BUTTON_NONE;
+    lastdata = 0;
+}
+#endif
 
 long button_down_tick(void)
 {

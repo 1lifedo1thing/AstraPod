@@ -36,6 +36,11 @@
 #include "lcd.h"
 #include "rtc.h"
 #include "hang_catch.h"
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+#include "button.h"
+#include "pmu-target.h"
+#include "sleep-6g.h"
+#endif
 #if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
 #include "ghost-volume-trace.h"
 #endif
@@ -134,6 +139,10 @@ static int shutdown_timeout = 0;
 void handle_auto_poweroff(void);
 static int poweroff_timeout = 0;
 static long last_event_tick = 0;
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+static volatile long light_sleep_activity_tick;
+static volatile unsigned int light_sleep_requests;
+#endif
 
 #if BATTERY_CAPACITY_INC > 0
 static int battery_capacity = BATTERY_CAPACITY_DEFAULT;
@@ -146,7 +155,8 @@ unsigned short power_history[POWER_HISTORY_LEN] = {0};
 
 #if (CONFIG_CPU == JZ4732) || (CONFIG_CPU == JZ4760B) || \
     (CONFIG_CPU == X1000) || (CONFIG_CPU == X1600) || \
-    (CONFIG_PLATFORM & PLATFORM_HOSTED)
+    (CONFIG_PLATFORM & PLATFORM_HOSTED) || \
+    (defined(IPOD_6G) && !defined(BOOTLOADER))
 static long power_stack[DEFAULT_STACK_SIZE/sizeof(long)];
 #else
 static long power_stack[DEFAULT_STACK_SIZE/2/sizeof(long)];
@@ -1130,6 +1140,9 @@ void set_poweroff_timeout(int timeout)
 void reset_poweroff_timer(void)
 {
     last_event_tick = current_tick;
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+    light_sleep_activity_tick = last_event_tick;
+#endif
     if (sleeptimer_active && sleeptimer_key_restarts)
         set_sleep_timer(sleeptimer_duration);
 }
@@ -1278,6 +1291,96 @@ static void handle_sleep_timer(void)
 }
 #endif /* BOOTLOADER */
 
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+static bool light_sleep_external_power(void)
+{
+    return power_input_present() || usb_inserted() ||
+           usb_detect() != USB_EXTRACTED || pmu_accessory_present() ||
+           usb_host_probe_active();
+}
+
+bool ipod6g_sleep_eligible(void)
+{
+    int status = audio_status();
+    return !shutdown_timeout && battery_level_safe() &&
+           !light_sleep_external_power() && !button_status() &&
+           (status == 0 || status == (AUDIO_STATUS_PLAY | AUDIO_STATUS_PAUSE));
+}
+
+bool ipod6g_sleep_battery_critical(void)
+{
+    return !light_sleep_external_power() &&
+           _battery_voltage() < battery_level_shutoff;
+}
+
+unsigned long ipod6g_sleep_activity(void)
+{
+    return light_sleep_activity_tick;
+}
+
+void ipod6g_sleep_request(enum ipod6g_sleep_reason reason)
+{
+    if (IPOD6G_SLEEP_DIAGNOSTIC_ONLY && reason != IPOD6G_SLEEP_TEST)
+        return;
+
+    int irq = disable_irq_save();
+    light_sleep_requests |= 1u << reason;
+    restore_irq(irq);
+}
+
+static bool light_sleep_idle_due(long tick)
+{
+    static bool armed;
+    static long deadline;
+    static long armed_activity;
+    long activity = light_sleep_activity_tick;
+
+    if (light_sleep_external_power() || is_backlight_on(true))
+    {
+        armed = false;
+        return false;
+    }
+    if (!armed || armed_activity != activity)
+    {
+        armed_activity = activity;
+        deadline = tick + 120 * HZ;
+        armed = true;
+    }
+    if (TIME_BEFORE(tick, deadline))
+        return false;
+
+    /* Stock retries the blanking/eligibility gate every second. */
+    deadline = tick + HZ;
+    return true;
+}
+
+static void handle_light_sleep(void)
+{
+    long tick = current_tick;
+    bool idle = !IPOD6G_SLEEP_DIAGNOSTIC_ONLY && light_sleep_idle_due(tick);
+
+    /* A request from Select or long Play is serviced on release. */
+    if (!(light_sleep_requests || idle) || button_status())
+        return;
+
+    int irq = disable_irq_save();
+    unsigned int requests = light_sleep_requests;
+    light_sleep_requests = 0;
+    restore_irq(irq);
+
+    enum ipod6g_sleep_reason reason = IPOD6G_SLEEP_IDLE;
+    if (requests & (1u << IPOD6G_SLEEP_TEST))
+        reason = IPOD6G_SLEEP_TEST;
+    else if (requests & (1u << IPOD6G_SLEEP_MENU))
+        reason = IPOD6G_SLEEP_MENU;
+    else if (requests & (1u << IPOD6G_SLEEP_PLAY))
+        reason = IPOD6G_SLEEP_PLAY;
+
+    if (ipod6g_sleep_eligible() && ipod6g_sleep_enter(reason))
+        light_sleep_activity_tick = current_tick;
+}
+#endif
+
 /*
  * We shut off in the following cases:
  * 1) The unit is idle, not playing music
@@ -1339,5 +1442,9 @@ void handle_auto_poweroff(void)
 
     if (sleeptimer_active)
         handle_sleep_timer();
+
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+    handle_light_sleep();
+#endif
 #endif
 }
