@@ -41,6 +41,10 @@ int button_read_device(void);
 #ifdef HAS_BUTTON_HOLD
 bool button_hold(void);
 #endif
+#if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
+bool button_virtual_hold(void);
+void button_set_virtual_hold(bool enabled);
+#endif
 #ifdef HAS_REMOTE_BUTTON_HOLD
 bool remote_button_hold(void);
 #endif
