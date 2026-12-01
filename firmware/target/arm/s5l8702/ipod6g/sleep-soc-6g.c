@@ -14,6 +14,7 @@
 
 #include "config.h"
 #include "system.h"
+#include "sleep-6g.h"
 
 #define SLEEP_WAKE_IRQS ((1u << IRQ_EXT0) | (1u << IRQ_EXT3) | \
                          (1u << IRQ_USB_FUNC))
@@ -147,10 +148,10 @@ suspend_on_iram_stack(void)
 }
 
 /* Caller masks IRQ/FIQ and arms EIC wake sources before entering. */
-bool s5l8702_suspend(void)
+enum ipod6g_soc_sleep_result s5l8702_suspend(void)
 {
     if ((MIUCON & (MIU_IRAM_REMAP | MIU_SELF_REFRESH)) != MIU_IRAM_REMAP)
-        return false;
+        return IPOD6G_SOC_UNSUPPORTED_MIU;
 
     const uint32_t vic0 = VIC0INTENABLE;
     const uint32_t vic1 = VIC1INTENABLE;
@@ -158,11 +159,13 @@ bool s5l8702_suspend(void)
     VIC1INTENCLEAR = ~0u;
     VIC0INTENABLE = SLEEP_WAKE_IRQS;
 
-    const bool slept = !(VIC0RAWINTR & SLEEP_WAKE_IRQS) &&
-                       suspend_on_iram_stack();
+    enum ipod6g_soc_sleep_result result = IPOD6G_SOC_PENDING_IRQ;
+    if (!(VIC0RAWINTR & SLEEP_WAKE_IRQS))
+        result = suspend_on_iram_stack() ? IPOD6G_SOC_RESUMED :
+                                          IPOD6G_SOC_ENTRY_TIMEOUT;
 
     VIC0INTENCLEAR = SLEEP_WAKE_IRQS & ~vic0;
     VIC0INTENABLE = vic0;
     VIC1INTENABLE = vic1;
-    return slept;
+    return result;
 }

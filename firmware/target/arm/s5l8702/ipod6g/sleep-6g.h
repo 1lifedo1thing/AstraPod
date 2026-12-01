@@ -18,6 +18,16 @@ enum ipod6g_sleep_reason
     IPOD6G_SLEEP_IDLE,
 };
 
+enum ipod6g_soc_sleep_result
+{
+    IPOD6G_SOC_NOT_ATTEMPTED,
+    IPOD6G_SOC_RESUMED,
+    IPOD6G_SOC_PENDING_IRQ,
+    IPOD6G_SOC_ENTRY_TIMEOUT,
+    IPOD6G_SOC_UNSUPPORTED_MIU,
+};
+
+enum ipod6g_soc_sleep_result s5l8702_suspend(void);
 void ipod6g_sleep_request(enum ipod6g_sleep_reason reason);
 bool ipod6g_sleep_eligible(void);
 bool ipod6g_sleep_battery_critical(void);
