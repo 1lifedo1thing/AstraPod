@@ -34,6 +34,20 @@
 #define LOG_DIR ROCKBOX_DIR "/logs"
 #define TEST_ALARM_SECONDS 20
 
+struct sleep_irq_trace
+{
+    uint32_t parked;
+    uint32_t armed;
+    uint32_t vic_raw;
+    uint32_t pending[EIC_N_GROUPS];
+    uint32_t enabled[EIC_N_GROUPS];
+    uint32_t wheel_type;
+    uint32_t wheel_level;
+    uint8_t gpio[GPIO_N_GROUPS];
+    int oocwake;
+    int oocstat;
+};
+
 struct sleep_pmu
 {
     unsigned char alarm[7];
@@ -137,10 +151,31 @@ static bool audio_quiet(void)
            ;
 }
 
+static int read_pmu_reg(int reg)
+{
+    unsigned char value;
+    return pmu_read_multiple(reg, 1, &value) ? -1 : value;
+}
+
+static void capture_sleep_irqs(struct sleep_irq_trace *trace)
+{
+    trace->vic_raw = VIC0RAWINTR;
+    for (int group = 0; group < EIC_N_GROUPS; group++)
+    {
+        trace->pending[group] = EIC_INTSTAT(group);
+        trace->enabled[group] = EIC_INTEN(group);
+    }
+    trace->wheel_type = EIC_INTTYPE(WHEEL_EIC);
+    trace->wheel_level = EIC_INTLEVEL(WHEEL_EIC);
+    for (int port = 0; port < GPIO_N_GROUPS; port++)
+        trace->gpio[port] = PDAT(port);
+}
+
 static void log_wake(enum ipod6g_sleep_reason reason,
                      enum ipod6g_soc_sleep_result result,
                      time_t before, time_t after, int before_mv,
-                     int before_pct, uint32_t wake, uint32_t frame_us)
+                     int before_pct, uint32_t wake, uint32_t frame_us,
+                     const struct sleep_irq_trace *trace)
 {
     int after_pct, after_mv;
     battery_read_info(&after_mv, &after_pct);
@@ -157,7 +192,7 @@ static void log_wake(enum ipod6g_sleep_reason reason,
              "battery_after_pct=%d battery_after_mv=%d "
              "ext0=%d pmu=%d usb_irq=%d "
              "pmu_int1=%02x pmu_int2=%02x pmu_int4=%02x pmu_int6=%02x "
-             "resume_to_frame_us=%lu\n",
+             "resume_to_frame_us=%lu",
              reason, result == IPOD6G_SOC_RESUMED, result,
              (long)before, (long)after, before_pct, before_mv,
              after_pct, after_mv, !!(wake & (1u << IRQ_EXT0)),
@@ -165,6 +200,24 @@ static void log_wake(enum ipod6g_sleep_reason reason,
              (unsigned)(pmu & 0xff), (unsigned)((pmu >> 8) & 0xff),
              (unsigned)((pmu >> 16) & 0xff), (unsigned)(pmu >> 24),
              (unsigned long)frame_us);
+    if (trace)
+    {
+        fdprintf(fd, " oocwake=%d oocstat=%d vic_before=%08lx"
+                 " ext0_parked=%08lx ext0_armed=%08lx"
+                 " ext0_type=%08lx ext0_level=%08lx",
+                 trace->oocwake, trace->oocstat, (unsigned long)trace->vic_raw,
+                 (unsigned long)trace->parked, (unsigned long)trace->armed,
+                 (unsigned long)trace->wheel_type,
+                 (unsigned long)trace->wheel_level);
+        for (int group = 0; group < EIC_N_GROUPS; group++)
+            fdprintf(fd, " eic%d=%08lx/%08lx", group,
+                     (unsigned long)trace->pending[group],
+                     (unsigned long)trace->enabled[group]);
+        fdprintf(fd, " gpio=");
+        for (int port = 0; port < GPIO_N_GROUPS; port++)
+            fdprintf(fd, "%02x", (unsigned)trace->gpio[port]);
+    }
+    fdprintf(fd, "\n");
     close(fd);
 }
 
@@ -172,6 +225,7 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
 {
     const bool test = reason == IPOD6G_SLEEP_TEST;
     struct sleep_pmu pmu = {0};
+    struct sleep_irq_trace trace;
     enum ipod6g_soc_sleep_result result = IPOD6G_SOC_NOT_ATTEMPTED;
     bool slept = false, panel_sleep = false, attempted = false;
     bool lcd_was_active = lcd_active();
@@ -210,6 +264,12 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
             goto storage_ready;
     }
 
+    if (test)
+    {
+        trace.oocwake = read_pmu_reg(PCF5063X_REG_OOCWAKE);
+        trace.oocstat = read_pmu_reg(PCF5063X_REG_OOCSTAT);
+    }
+
     int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
     /* PMU's active-low handler is removed while its thread drains IRQs. */
     if (ipod6g_sleep_eligible() && audio_quiet() && !lcd_active() &&
@@ -217,12 +277,19 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
         (EIC_INTEN(PMU_EIC) & PMU_WAKE))
     {
         uint32_t wheel_enable = EIC_INTEN(WHEEL_EIC);
-        /* Discard GPIO edges caused by parking the wheel before arming
-         * its wake line. PMU and USB pending events remain untouched. */
         EIC_INTEN(WHEEL_EIC) = 0;
         ipod6g_wheel_suspend();
-        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+        if (test)
+            trace.parked = EIC_INTSTAT(WHEEL_EIC);
+
+        /* Stock clears the edge latches after arming the wake sources.
+         * Clear only the wheel bit, leaving unrelated pending sources. */
         EIC_INTEN(WHEEL_EIC) = WHEEL_WAKE;
+        if (test)
+            trace.armed = EIC_INTSTAT(WHEEL_EIC);
+        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+        if (test)
+            capture_sleep_irqs(&trace);
         attempted = true;
         result = s5l8702_suspend();
         slept = result == IPOD6G_SOC_RESUMED;
@@ -286,9 +353,9 @@ finish:
     }
     if (attempted)
         log_wake(reason, result, before, after, before_mv, before_pct, wake,
-                 frame_us);
+                 frame_us, test ? &trace : NULL);
     else if (test && before >= 0)
-        log_wake(reason, result, before, -1, before_mv, before_pct, 0, 0);
+        log_wake(reason, result, before, -1, before_mv, before_pct, 0, 0, NULL);
 
     return slept;
 }
