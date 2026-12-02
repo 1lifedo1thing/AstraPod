@@ -38,8 +38,9 @@ static uint8_t suspend_stack[SLEEP_STACK_BYTES]
 static inline __attribute__((always_inline)) void
 set_cp15_control(uint32_t control)
 {
-    asm volatile("mcr p15, 0, %0, c1, c0, 0\n"
-                 "mcr p15, 0, %0, c7, c5, 4"
+    /* ARM926EJ-S flushes the prefetch buffer when the MMU changes state.
+     * CP15 c7,c5,4 is not defined on this core. */
+    asm volatile("mcr p15, 0, %0, c1, c0, 0"
                  : : "r"(control) : "memory");
 }
 
