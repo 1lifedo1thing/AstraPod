@@ -18,6 +18,9 @@ long default_event_handler_ex(long event, void (*callback)(void *), void *parame
 long default_event_handler(long event);
 bool list_stop_handler(void);
 void car_adapter_mode_init(void) INIT_ATTR;
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+void light_sleep_prepare(void);
+#endif
 
 #ifdef BOOTFILE
 void check_bootfile(bool do_rolo);

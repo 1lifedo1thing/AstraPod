@@ -341,6 +341,14 @@ static void shortcuts_ata_idle_callback(void)
         first_idx_to_writeback = -1;
 }
 
+void shortcuts_flush(void)
+{
+    if (first_idx_to_writeback < 0 || buflib_move_lock > 0)
+        return;
+    unregister_storage_idle_func(shortcuts_ata_idle_callback, false);
+    shortcuts_ata_idle_callback();
+}
+
 void shortcuts_add(enum shortcut_type type, const char* value)
 {
     struct shortcut* sc = get_shortcut(shortcut_count++, NULL);

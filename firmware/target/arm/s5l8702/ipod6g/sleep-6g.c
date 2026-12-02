@@ -295,6 +295,13 @@ static void log_wake(enum ipod6g_sleep_reason reason,
     close(fd);
 }
 
+static void (*sleep_prepare_callback)(void);
+
+void ipod6g_sleep_set_prepare_callback(void (*callback)(void))
+{
+    sleep_prepare_callback = callback;
+}
+
 static bool sleep_wake_aborted(unsigned long activity, bool hold_initial)
 {
     return !ipod6g_sleep_eligible() || !audio_quiet() ||
@@ -361,6 +368,18 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
     panel_sleep = true;
     if (lcd_active())
         goto finish;
+
+    /* Flush dirty app state before parking storage so a later reset or empty
+     * battery does not lose settings or playback position. */
+    if (sleep_prepare_callback && battery_level_safe())
+    {
+        sleep_prepare_callback();
+        if (sleep_wake_aborted(activity, hold_initial))
+        {
+            wake_aborted = true;
+            goto finish;
+        }
+    }
 
     battery_read_info(&before_mv, &before_pct);
     before = sleep_rtc_read();

@@ -5159,6 +5159,12 @@ static void command_queue_sync_callback(void)
 
     mutex_lock(&command_queue_mutex);
 
+    if (COMMAND_QUEUE_IS_EMPTY)
+    {
+        mutex_unlock(&command_queue_mutex);
+        return;
+    }
+
     /* While a USB stamp is held, a host's change is looked for before this
      * writes, and the stamp moves past this write after. A changed database
      * has no entries these name. */
@@ -5224,7 +5230,10 @@ static void run_command_queue(bool force)
         return;
 
     if (force || command_queue_is_full())
+    {
+        unregister_storage_idle_func(command_queue_sync_callback, false);
         command_queue_sync_callback();
+    }
     else
         register_storage_idle_func(command_queue_sync_callback);
 }

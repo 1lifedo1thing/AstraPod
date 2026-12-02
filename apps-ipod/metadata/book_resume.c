@@ -652,6 +652,26 @@ static bool copy_one(const struct entry *e, void *data)
     return ctx->ok;
 }
 
+/* The last top entry written by rewrite(): repeated saves while paused at the
+ * same position skip rewriting the file and waking storage. */
+static struct
+{
+    bool valid;
+    uint64_t book;
+    struct book_resume pos;
+} last_saved;
+
+static bool last_saved_matches(const struct entry *e)
+{
+    return last_saved.valid &&
+           last_saved.book == e->book &&
+           last_saved.pos.track == e->pos.track &&
+           last_saved.pos.index == e->pos.index &&
+           last_saved.pos.elapsed == e->pos.elapsed &&
+           last_saved.pos.offset == e->pos.offset &&
+           last_saved.pos.left == e->pos.left;
+}
+
 /* 'first' at the top and the other books after it in the order they were
  * last played, which is what makes the cap drop the one heard longest ago.
  * A failed write anywhere leaves the file as it was. */
@@ -663,11 +683,21 @@ static bool rewrite(const struct entry *first)
 
     if (!libfile_begin(&w, BOOK_RESUME_FILE, LIB_BOOKS_MAGIC,
                        LIB_BOOKS_VERSION, 1, NULL))
+    {
+        last_saved.valid = false;
         return false;
+    }
     writes++;
 
     ctx.ok = write_entry(&w, first) && scan(copy_one, &ctx) && ctx.ok;
-    return libfile_finish(&w, ctx.ok);
+    bool ok = libfile_finish(&w, ctx.ok);
+    last_saved.valid = ok;
+    if (ok)
+    {
+        last_saved.book = first->book;
+        last_saved.pos = first->pos;
+    }
+    return ok;
 }
 
 static bool convert_one(const struct entry *e, void *data)
@@ -683,6 +713,7 @@ bool book_resume_convert(const char *text_file)
     struct libfile_writer w;
     struct copy_ctx ctx = { .out = &w, .ok = true };
 
+    last_saved.valid = false;
     if (!libfile_begin(&w, BOOK_RESUME_FILE, LIB_BOOKS_MAGIC,
                        LIB_BOOKS_VERSION, 1, NULL))
         return false;
@@ -761,8 +792,13 @@ void book_resume_save(void)
     int discnum = 0, tracknum = 0;
 
     mutex_lock(&book_mutex);
-    rekey();
     id3 = loaded_book(&name, &book);
+    if (id3 == NULL && !ended_pending)
+    {
+        mutex_unlock(&book_mutex);
+        listen_stats_flush();
+        return;
+    }
 
     /* The playing track copied out at once: the rewrite below yields, and
      * a track change then would save this book's key with the next one's
@@ -804,7 +840,10 @@ void book_resume_save(void)
         /* A chapter that ended into the next one of the same book is not the
          * book ending: the save below puts the book where it is now. */
         if (id3 == NULL || book != e.book)
+        {
+            rekey();
             rewrite(&e);
+        }
     }
 
     if (id3 != NULL)
@@ -819,7 +858,11 @@ void book_resume_save(void)
             : book_shelf_near_end(name, discnum, tracknum, cur.pos.elapsed))
             cur.pos.left = BOOK_LEFT_FINISHED;
 
-        rewrite(&cur);
+        if (!last_saved_matches(&cur))
+        {
+            rekey();
+            rewrite(&cur);
+        }
     }
     mutex_unlock(&book_mutex);
     listen_stats_flush();

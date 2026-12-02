@@ -53,6 +53,7 @@
 #include "screens/system/usb_screen.h"
 #include "screens/system/power_stock.h"
 #include "screens/fruit_menu.h"
+#include "screens/shortcuts.h"
 #include "metadata/book_resume.h"
 #include "screens/playback/wps.h"      /* pause_action, unpause_action */
 #include "screens/browse/browser.h"  /* browser_flush, browser_restore */
@@ -86,6 +87,26 @@ static void system_restore(void)
 {
     browser_restore();
 }
+
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+/* Persist dirty settings, playback resume state, logs, and database updates
+ * before light sleep parks storage. Leaves playback paused in RAM and does no
+ * disk I/O when nothing is dirty. */
+void light_sleep_prepare(void)
+{
+    if (audio_status() & AUDIO_STATUS_PLAY)
+    {
+        struct mp3entry *id3 = audio_current_track();
+        if (id3 != NULL)
+            playlist_update_resume_info(id3);
+    }
+    book_resume_save();
+    playback_log_flush();
+    tagcache_shutdown();
+    shortcuts_flush();
+    settings_flush();
+}
+#endif
 
 static bool clean_shutdown(enum shutdown_type sd_type,
                            void (*callback)(void *), void *parameter)

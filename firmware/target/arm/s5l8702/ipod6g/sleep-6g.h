@@ -28,6 +28,7 @@ bool ipod6g_sleep_eligible(void);
 bool ipod6g_sleep_battery_critical(void);
 unsigned long ipod6g_sleep_activity(void);
 void ipod6g_sleep_note_activity(void);
+void ipod6g_sleep_set_prepare_callback(void (*callback)(void));
 bool ipod6g_sleep_quiesce_pcm(bool reset);
 bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason);
 

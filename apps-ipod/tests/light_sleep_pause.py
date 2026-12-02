@@ -338,12 +338,224 @@ int main(void)
 }
 """
 
+enter_source = """
+#include <assert.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <time.h>
+
+#define HZ 100
+#define TIME_BEFORE(a, b) ((long)(a) - (long)(b) < 0)
+#define IRQ_FIQ_STATUS 0
+#define EIC_N_GROUPS 1
+#define GPIO_N_GROUPS 1
+#define PMU_EIC 0
+#define PMU_WAKE 1u
+#define WHEEL_EIC 0
+#define WHEEL_WAKE 2u
+#define IRQ_EXT0 0
+#define IRQ_EXT3 3
+#define PCF5063X_REG_OOCWAKE 0
+#define PCF5063X_REG_OOCSTAT 0
+#define PCF5063X_INT4_LOWBAT 1u
+#define PCF5063X_INT4_LOWSYS 2u
+#define Q_STORAGE_PRE_WAKE 1
+#define TEST_ALARM_SECONDS 60
+
+enum ipod6g_sleep_reason
+{
+    IPOD6G_SLEEP_TEST,
+    IPOD6G_SLEEP_PLAY,
+    IPOD6G_SLEEP_MENU,
+    IPOD6G_SLEEP_IDLE,
+};
+
+enum ipod6g_soc_sleep_result
+{
+    IPOD6G_SOC_NOT_ATTEMPTED,
+    IPOD6G_SOC_RESUMED,
+    IPOD6G_SOC_PENDING_IRQ,
+    IPOD6G_SOC_ENTRY_TIMEOUT,
+    IPOD6G_SOC_UNSUPPORTED_MIU,
+};
+
+struct sleep_irq_trace
+{
+    uint32_t parked;
+    uint32_t armed;
+    uint32_t vic_raw;
+    uint32_t pending[EIC_N_GROUPS];
+    uint32_t enabled[EIC_N_GROUPS];
+    uint32_t wheel_type;
+    uint32_t wheel_level;
+    uint8_t gpio[GPIO_N_GROUPS];
+    int oocwake;
+    int oocstat;
+};
+
+struct sleep_pmu
+{
+    unsigned char alarm[7];
+    unsigned char masks[4];
+    bool restore_alarm;
+    bool restore_masks;
+};
+
+static long current_tick = 1000;
+static uint32_t eic_inten = PMU_WAKE;
+static uint32_t eic_intstat;
+static uint32_t VIC0RAWINTR;
+static uint32_t USEC_TIMER;
+static volatile uint32_t ipod6g_pmu_wake_status;
+#define EIC_INTEN(g) (eic_inten)
+#define EIC_INTSTAT(g) (eic_intstat)
+
+static bool mock_eligible = true;
+static bool mock_battery_safe = true;
+static bool mock_lcd_active = true;
+static bool mock_hold;
+static unsigned long mock_activity = 1;
+static int seq;
+static int lcd_sleep_seq;
+static int prepare_seq;
+static int ata_suspend_seq;
+static int soc_suspend_seq;
+static int prepare_calls;
+static int ata_suspend_calls;
+static int soc_suspend_calls;
+static int wake_note_calls;
+static bool abort_in_prepare;
+
+static bool ipod6g_sleep_eligible(void) { return mock_eligible; }
+static bool audio_quiet(void) { return true; }
+static bool battery_level_safe(void) { return mock_battery_safe; }
+static bool lcd_active(void) { return mock_lcd_active; }
+static bool is_backlight_on(bool ignore) { (void)ignore; return true; }
+static bool button_hold(void) { return mock_hold; }
+static unsigned long ipod6g_sleep_activity(void) { return mock_activity; }
+static void ipod6g_sleep_note_activity(void) { wake_note_calls++; mock_activity++; }
+static void ipod6g_wheel_ignore_play_touch(bool ignore) { (void)ignore; }
+static bool pmu_prepare(struct sleep_pmu *pmu, bool test) { (void)pmu; (void)test; return true; }
+static void pmu_restore(const struct sleep_pmu *pmu) { (void)pmu; }
+static bool pmu_arm_alarm(time_t when) { (void)when; return true; }
+static long backlight_hw_fade_off_start(void) { return 0; }
+static void backlight_hw_suspend_panel(void) {}
+static void backlight_hw_resume_panel(void) {}
+static void backlight_off(void) {}
+static void backlight_hw_on(void) {}
+static void backlight_on(void) {}
+static int backlight_get_current_timeout(void) { return 10; }
+static void lcd_sleep(void) { lcd_sleep_seq = ++seq; mock_lcd_active = false; }
+static void lcd_awake(void) { mock_lcd_active = true; }
+static void sleep(unsigned ticks) { current_tick += ticks; }
+static void battery_read_info(int *mv, int *pct) { *mv = 4000; *pct = 80; }
+static time_t sleep_rtc_read(void) { return 1000; }
+static bool ipod6g_ata_suspend(void) { ata_suspend_calls++; ata_suspend_seq = ++seq; return true; }
+static void ipod6g_ata_resume(void) {}
+static int read_pmu_reg(int reg) { (void)reg; return 0; }
+static int disable_interrupt_save(int mask) { (void)mask; return 0; }
+static void restore_interrupt(int flags) { (void)flags; }
+static void ipod6g_wheel_suspend(void) {}
+static void capture_sleep_irqs(struct sleep_irq_trace *t) { (void)t; }
+static enum ipod6g_soc_sleep_result s5l8702_suspend(uint32_t *resume_at)
+{
+    soc_suspend_calls++;
+    soc_suspend_seq = ++seq;
+    *resume_at = USEC_TIMER;
+    return IPOD6G_SOC_RESUMED;
+}
+static void ipod6g_pmu_capture_sleep_irq(bool pending) { (void)pending; }
+static void ipod6g_sleep_reset_buttons(void) {}
+static void ipod6g_wheel_resume(bool consume) { (void)consume; }
+static bool ipod6g_sleep_battery_critical(void) { return false; }
+static void sys_poweroff(void) {}
+static void storage_post_event(int ev, int data) { (void)ev; (void)data; }
+static void log_wake(enum ipod6g_sleep_reason r, enum ipod6g_soc_sleep_result res,
+                     time_t before, time_t after, int mv, int pct, uint32_t wake,
+                     uint32_t frame_us, const struct sleep_irq_trace *t)
+{
+    (void)r; (void)res; (void)before; (void)after; (void)mv; (void)pct;
+    (void)wake; (void)frame_us; (void)t;
+}
+static void (*sleep_prepare_callback)(void);
+"""
+
+for name in (
+    "ipod6g_sleep_set_prepare_callback",
+    "sleep_wake_aborted",
+    "ipod6g_sleep_enter",
+):
+    enter_source += extract_fn(sleep_c, name)
+
+enter_source += """
+static void mock_prepare(void)
+{
+    prepare_calls++;
+    prepare_seq = ++seq;
+    if (abort_in_prepare)
+        mock_activity++;
+}
+
+static void reset_enter(void)
+{
+    mock_eligible = true;
+    mock_battery_safe = true;
+    mock_lcd_active = true;
+    mock_hold = false;
+    mock_activity = 1;
+    seq = 0;
+    lcd_sleep_seq = prepare_seq = ata_suspend_seq = soc_suspend_seq = 0;
+    prepare_calls = ata_suspend_calls = soc_suspend_calls = wake_note_calls = 0;
+    abort_in_prepare = false;
+    ipod6g_sleep_set_prepare_callback(NULL);
+}
+
+int main(void)
+{
+    /* 1. Prepare runs after lcd_sleep and before ipod6g_ata_suspend. */
+    reset_enter();
+    ipod6g_sleep_set_prepare_callback(mock_prepare);
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_PLAY));
+    assert(prepare_calls == 1 && ata_suspend_calls == 1 && soc_suspend_calls == 1);
+    assert(lcd_sleep_seq < prepare_seq && prepare_seq < ata_suspend_seq &&
+           ata_suspend_seq < soc_suspend_seq);
+
+    /* 2. Critical battery skips prepare callback (no disk writes). */
+    reset_enter();
+    mock_battery_safe = false;
+    ipod6g_sleep_set_prepare_callback(mock_prepare);
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+    assert(prepare_calls == 0 && ata_suspend_calls == 1 && soc_suspend_calls == 1);
+
+    /* 3. Wake activity during prepare aborts before ATA suspend and SoC sleep. */
+    reset_enter();
+    abort_in_prepare = true;
+    ipod6g_sleep_set_prepare_callback(mock_prepare);
+    assert(!ipod6g_sleep_enter(IPOD6G_SLEEP_MENU));
+    assert(prepare_calls == 1 && ata_suspend_calls == 0 && soc_suspend_calls == 0);
+    assert(wake_note_calls == 1 && mock_lcd_active);
+
+    /* 4. NULL prepare callback sleeps normally. */
+    reset_enter();
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+    assert(prepare_calls == 0 && ata_suspend_calls == 1 && soc_suspend_calls == 1);
+
+    puts("light_sleep_prepare_hook: all 4 cases PASS");
+    return 0;
+}
+"""
+
 with tempfile.TemporaryDirectory() as tmp:
     directory = Path(tmp)
-    (directory / "probe.c").write_text(source)
-    subprocess.run([
-        os.environ.get("CC", "cc"), "-std=gnu11", "-Wall", "-Wextra",
-        "-Werror", "-fsanitize=address,undefined",
-        str(directory / "probe.c"), "-o", str(directory / "probe"),
-    ], check=True)
-    subprocess.run([str(directory / "probe")], check=True, cwd=tmp)
+    for stem, text in (("probe", source), ("probe_enter", enter_source)):
+        c_file = directory / f"{stem}.c"
+        exe = directory / stem
+        c_file.write_text(text)
+        subprocess.run([
+            os.environ.get("CC", "cc"), "-std=gnu11", "-Wall", "-Wextra",
+            "-Werror", "-fsanitize=address,undefined",
+            str(c_file), "-o", str(exe),
+        ], check=True)
+        subprocess.run([str(exe)], check=True, cwd=tmp)

@@ -41,6 +41,9 @@
 #endif
 #include "wifi.h"
 #include "powermgmt.h"
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+#include "sleep-6g.h"
+#endif
 #include "system/battery_calibration.h"
 #include "adc.h"
 #include "i2c.h"
@@ -1018,6 +1021,9 @@ static void init(void)
     cpu_boost(false);
 
     car_adapter_mode_init();
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+    ipod6g_sleep_set_prepare_callback(light_sleep_prepare);
+#endif
     announce_init();
     output_pause_init();
     iap_setup(global_settings.serial_bitrate);

@@ -29,6 +29,7 @@ enum shortcut_type {
 
 void shortcuts_add(enum shortcut_type type, const char* value);
 void shortcuts_init(void);
+void shortcuts_flush(void);
 int do_shortcut_menu(void*ignored);
 /* True if at least one shortcut is defined (cheap file-head probe). */
 bool shortcuts_available(void);
