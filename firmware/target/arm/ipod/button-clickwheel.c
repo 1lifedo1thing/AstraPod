@@ -51,6 +51,7 @@
 #if defined(IPOD_6G) && !defined(BOOTLOADER)
 #include "sleep-6g.h"
 static bool wheel_consume_wake_key;
+static volatile bool wheel_ignore_play_touch;
 #endif
 #ifdef HAVE_MIKEY_REMOTE
 #include "mikey-target.h"    /* inline earphone remote */
@@ -171,6 +172,19 @@ static inline int ipod_4g_button_read(void)
                 btn |= BUTTON_PLAY;
             if (status & 0x00001000)
                 btn |= BUTTON_MENU;
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+            if (wheel_ignore_play_touch)
+            {
+                if (!(btn & BUTTON_PLAY) && !(status & 0x40000000))
+                {
+                    wheel_ignore_play_touch = false;
+                    wheel_is_touched = false;
+                    old_wheel_value = -1;
+                }
+                else if ((btn & ~BUTTON_PLAY) == 0)
+                    return btn;
+            }
+#endif
 #if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
             if (virtual_hold)
             {
@@ -493,8 +507,17 @@ static void s5l_clickwheel_init(void)
 }
 
 #if defined(IPOD_6G) && !defined(BOOTLOADER)
+void ipod6g_wheel_ignore_play_touch(bool ignore)
+{
+    int irq = disable_irq_save();
+    wheel_ignore_play_touch = ignore &&
+                              ((int_btn & BUTTON_PLAY) || wheel_is_touched);
+    restore_irq(irq);
+}
+
 void ipod6g_wheel_suspend(void)
 {
+    wheel_ignore_play_touch = false;
     /* Park the two wheel drive lines in the stock mode-0 state. */
     if (!button_hold())
         WHEEL00 = 0;
@@ -509,6 +532,7 @@ void ipod6g_wheel_resume(bool consume_key)
     int_btn = BUTTON_NONE;
     old_wheel_value = -1;
     wheel_is_touched = false;
+    wheel_ignore_play_touch = false;
     wheel_consume_wake_key = consume_key;
     if (!button_hold())
         s5l_clickwheel_init();

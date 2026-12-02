@@ -221,7 +221,10 @@ static void backlight_lcd_sleep_countdown(bool start)
 #if (CONFIG_BACKLIGHT_FADING == BACKLIGHT_FADING_PWM)
             queue_post(&backlight_queue, LCD_SLEEP, 0);
 #else
-            lcd_sleep();
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+            if (!backlight_hw_panel_suspended())
+#endif
+                lcd_sleep();
 #endif
         }
     }

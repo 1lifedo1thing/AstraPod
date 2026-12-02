@@ -140,7 +140,7 @@ void handle_auto_poweroff(void);
 static int poweroff_timeout = 0;
 static long last_event_tick = 0;
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
-static volatile long light_sleep_activity_tick;
+static volatile unsigned long light_sleep_activity_seq;
 static volatile unsigned int light_sleep_requests;
 static struct semaphore light_sleep_wakeup;
 static void handle_light_sleep(void);
@@ -1161,7 +1161,7 @@ void reset_poweroff_timer(void)
 {
     last_event_tick = current_tick;
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
-    light_sleep_activity_tick = last_event_tick;
+    ipod6g_sleep_note_activity();
 #endif
     if (sleeptimer_active && sleeptimer_key_restarts)
         set_sleep_timer(sleeptimer_duration);
@@ -1335,7 +1335,14 @@ bool ipod6g_sleep_battery_critical(void)
 
 unsigned long ipod6g_sleep_activity(void)
 {
-    return light_sleep_activity_tick;
+    return light_sleep_activity_seq;
+}
+
+void ipod6g_sleep_note_activity(void)
+{
+    int irq = disable_irq_save();
+    light_sleep_activity_seq++;
+    restore_irq(irq);
 }
 
 void ipod6g_sleep_request(enum ipod6g_sleep_reason reason)
@@ -1351,8 +1358,8 @@ static bool light_sleep_idle_due(long tick)
 {
     static bool armed;
     static long deadline;
-    static long armed_activity;
-    long activity = light_sleep_activity_tick;
+    static unsigned long armed_activity;
+    unsigned long activity = light_sleep_activity_seq;
 
     if (light_sleep_external_power() || is_backlight_on(true))
     {
@@ -1397,7 +1404,7 @@ static void handle_light_sleep(void)
 
     unsigned long activity = ipod6g_sleep_activity();
     if (ipod6g_sleep_eligible() && ipod6g_sleep_enter(reason))
-        light_sleep_activity_tick = current_tick;
+        ipod6g_sleep_note_activity();
     else if ((reason == IPOD6G_SLEEP_PLAY || reason == IPOD6G_SLEEP_MENU) &&
              !shutdown_timeout && ipod6g_sleep_activity() == activity &&
              (reason == IPOD6G_SLEEP_PLAY || !light_sleep_external_power()))

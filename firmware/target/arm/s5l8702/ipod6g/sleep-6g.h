@@ -27,10 +27,12 @@ void ipod6g_sleep_request(enum ipod6g_sleep_reason reason);
 bool ipod6g_sleep_eligible(void);
 bool ipod6g_sleep_battery_critical(void);
 unsigned long ipod6g_sleep_activity(void);
+void ipod6g_sleep_note_activity(void);
 bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason);
 
 bool ipod6g_ata_suspend(void);
 void ipod6g_ata_resume(void);
+void ipod6g_wheel_ignore_play_touch(bool ignore);
 void ipod6g_wheel_suspend(void);
 void ipod6g_wheel_resume(bool consume_key);
 void ipod6g_pmu_capture_sleep_irq(bool pending);

@@ -236,6 +236,13 @@ static void log_wake(enum ipod6g_sleep_reason reason,
     close(fd);
 }
 
+static bool sleep_wake_aborted(unsigned long activity, bool hold_initial)
+{
+    return !ipod6g_sleep_eligible() || !audio_quiet() ||
+           ipod6g_sleep_activity() != activity ||
+           button_hold() != hold_initial;
+}
+
 bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
 {
     const bool test = reason == IPOD6G_SLEEP_TEST;
@@ -243,8 +250,10 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
     struct sleep_irq_trace trace;
     enum ipod6g_soc_sleep_result result = IPOD6G_SOC_NOT_ATTEMPTED;
     bool slept = false, panel_sleep = false, attempted = false;
+    bool backlight_faded = false, wake_aborted = false;
     bool lcd_was_active = lcd_active();
     bool backlight_was_on = is_backlight_on(true);
+    bool hold_initial = button_hold();
     uint32_t wake = 0, resume_at = 0;
     int before_mv, before_pct;
     time_t before = -1;
@@ -253,10 +262,38 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
 
     if (!ipod6g_sleep_eligible() || !audio_quiet())
         return false;
+    if (reason == IPOD6G_SLEEP_PLAY)
+        ipod6g_wheel_ignore_play_touch(true);
     if (!pmu_prepare(&pmu, test))
         goto finish;
-    if (!ipod6g_sleep_eligible() || ipod6g_sleep_activity() != activity)
+    if (sleep_wake_aborted(activity, hold_initial))
+    {
+        wake_aborted = true;
         goto finish;
+    }
+
+    /* Fade the backlight out with the panel still active so the display
+     * darkens smoothly without flashing white, then sleep the panel. */
+    long fade_ticks = backlight_hw_fade_off_start();
+    backlight_faded = true;
+    if (fade_ticks > 0)
+    {
+        long deadline = current_tick + fade_ticks;
+        while (TIME_BEFORE(current_tick, deadline))
+        {
+            if (sleep_wake_aborted(activity, hold_initial))
+            {
+                wake_aborted = true;
+                goto finish;
+            }
+            sleep(1);
+        }
+        if (sleep_wake_aborted(activity, hold_initial))
+        {
+            wake_aborted = true;
+            goto finish;
+        }
+    }
 
     /* Use the regular panel and storage shutdown paths while IRQs can run. */
     backlight_hw_suspend_panel();
@@ -287,8 +324,7 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
 
     int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
     /* PMU's active-low handler is removed while its thread drains IRQs. */
-    if (ipod6g_sleep_eligible() && audio_quiet() && !lcd_active() &&
-        ipod6g_sleep_activity() == activity &&
+    if (!sleep_wake_aborted(activity, hold_initial) && !lcd_active() &&
         (EIC_INTEN(PMU_EIC) & PMU_WAKE))
     {
         uint32_t wheel_enable = EIC_INTEN(WHEEL_EIC);
@@ -318,17 +354,23 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
                             (slept && (wake & ((1u << IRQ_EXT0) |
                                                (1u << IRQ_EXT3)))));
     }
+    else if (sleep_wake_aborted(activity, hold_initial))
+        wake_aborted = true;
     restore_interrupt(flags);
 
 storage_ready:
     ipod6g_ata_resume();
 finish:
-    if (panel_sleep)
+    if (reason == IPOD6G_SLEEP_PLAY)
+        ipod6g_wheel_ignore_play_touch(false);
+    if (wake_aborted)
+        ipod6g_sleep_note_activity();
+    if (panel_sleep || backlight_faded)
     {
-        if ((slept || lcd_was_active) && !lcd_active())
+        if (panel_sleep && (slept || lcd_was_active) && !lcd_active())
             lcd_awake();
         backlight_hw_resume_panel();
-        if ((slept || backlight_was_on) &&
+        if ((slept || backlight_was_on || wake_aborted) &&
             backlight_get_current_timeout() >= 0)
         {
             backlight_hw_on();
