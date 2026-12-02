@@ -649,7 +649,7 @@ Shadow Colour only while there is a shadow to colour.
 | Backlight ▸ Fade In | How long the backlight takes to come up rather than snapping on. | 300 ms | **Adv** |
 | Backlight ▸ Fade Out | How long it takes to go down. A slow fade is gentler in the dark. | 2 s | **Adv** |
 | Backlight ▸ Screen Off After | Powers the panel down entirely a while after the backlight goes out. Saves more than the backlight alone, and costs a moment to wake. | 5 s | **Adv** |
-| Backlight ▸ First Button Press | Only Lights Screen: the press that wakes the screen does nothing else, so you cannot change a setting you could not see. Costs one extra press each time. Also Acts lets that press do its job as well. A remote's or dock's buttons always act. | Only Lights Screen | **Adv** |
+| Backlight ▸ First Button Press | Only Lights Screen: the press that wakes the screen does nothing else, so you cannot change a setting you could not see. Costs one extra press each time. Also Acts lets that press do its job as well. A remote's or dock's buttons always act. | Also Acts | **Adv** |
 | Backlight ▸ Exemptions ▸ Enabled | Lets the presses chosen in Exemptions -- play, seek, skip or volume on the Now Playing screen and main menu -- work without lighting the screen. Saves battery when you control playback blind. | No | **Adv** |
 | Idle Poweroff | How long the player sits idle, not playing, before switching itself off. Zero never does. | 10 min |  |
 | Storage ▸ Disk Spindown | How long the drive sits idle before it is allowed to stop. The single largest battery saving on a player with a spinning disk, and it does nothing at all on one with an SSD fitted. | 5 s | **Adv** |

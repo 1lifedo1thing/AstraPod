@@ -1,1 +1,2 @@
 - In Fruit Company, pressing **Play/Pause** while stopped starts All Songs from Main, Music or Videos, and plays the highlighted song, album, artist, genre, playlist or audiobook from media lists (while stopped or paused).
+- **Backlight > First Button Press** now defaults to **Also Acts**, as on the original iPod: the press that lights the screen also plays, pauses or moves. A player that already has a saved setting keeps it.
