@@ -1319,12 +1319,21 @@ static bool light_sleep_external_power(void)
            usb_host_probe_active();
 }
 
+static bool light_sleep_audio_idle(int status)
+{
+    return status == 0 || status == (AUDIO_STATUS_PLAY | AUDIO_STATUS_PAUSE);
+}
+
+static bool light_sleep_system_ready(void)
+{
+    return !shutdown_timeout && battery_level_safe() &&
+           !light_sleep_external_power() && !button_status();
+}
+
 bool ipod6g_sleep_eligible(void)
 {
-    int status = audio_status();
-    return !shutdown_timeout && battery_level_safe() &&
-           !light_sleep_external_power() && !button_status() &&
-           (status == 0 || status == (AUDIO_STATUS_PLAY | AUDIO_STATUS_PAUSE));
+    return light_sleep_system_ready() &&
+           light_sleep_audio_idle(audio_status());
 }
 
 bool ipod6g_sleep_battery_critical(void)
@@ -1380,6 +1389,58 @@ static bool light_sleep_idle_due(long tick)
     return true;
 }
 
+static bool light_sleep_prepare_audio(enum ipod6g_sleep_reason reason,
+                                      unsigned long activity)
+{
+    int status = audio_status();
+    if (!light_sleep_system_ready() ||
+        (!light_sleep_audio_idle(status) && status != AUDIO_STATUS_PLAY))
+        return false;
+    if (light_sleep_audio_idle(status) && ipod6g_sleep_quiesce_pcm(true))
+        return true;
+
+    bool hold_initial = button_hold();
+    if (reason == IPOD6G_SLEEP_PLAY)
+        ipod6g_wheel_ignore_play_touch(true);
+
+    if (status == AUDIO_STATUS_PLAY)
+        audio_pause();
+
+    /* Wait boundedly for playback to pause and PCM DMA to drain. */
+    long deadline = current_tick + 2 * HZ;
+    bool reset = true;
+    bool ready = false;
+    while (1)
+    {
+        if (ipod6g_sleep_activity() != activity ||
+            button_hold() != hold_initial || button_status() ||
+            light_sleep_external_power())
+        {
+            ipod6g_sleep_note_activity();
+            break;
+        }
+        if (shutdown_timeout || !battery_level_safe())
+            break;
+        if (light_sleep_audio_idle(audio_status()))
+        {
+            bool quiet = ipod6g_sleep_quiesce_pcm(reset);
+            reset = false;
+            if (quiet)
+            {
+                ready = true;
+                break;
+            }
+        }
+        if (!TIME_BEFORE(current_tick, deadline))
+            break;
+        sleep(1);
+    }
+
+    if (!ready && reason == IPOD6G_SLEEP_PLAY)
+        ipod6g_wheel_ignore_play_touch(false);
+    return ready;
+}
+
 static void handle_light_sleep(void)
 {
     long tick = current_tick;
@@ -1403,9 +1464,14 @@ static void handle_light_sleep(void)
         reason = IPOD6G_SLEEP_PLAY;
 
     unsigned long activity = ipod6g_sleep_activity();
-    if (ipod6g_sleep_eligible() && ipod6g_sleep_enter(reason))
+    bool explicit_sleep = reason == IPOD6G_SLEEP_PLAY ||
+                          reason == IPOD6G_SLEEP_MENU;
+    bool ready = explicit_sleep ?
+                 light_sleep_prepare_audio(reason, activity) :
+                 ipod6g_sleep_eligible();
+    if (ready && ipod6g_sleep_enter(reason))
         ipod6g_sleep_note_activity();
-    else if ((reason == IPOD6G_SLEEP_PLAY || reason == IPOD6G_SLEEP_MENU) &&
+    else if (explicit_sleep &&
              !shutdown_timeout && ipod6g_sleep_activity() == activity &&
              (reason == IPOD6G_SLEEP_PLAY || !light_sleep_external_power()))
         sys_poweroff();

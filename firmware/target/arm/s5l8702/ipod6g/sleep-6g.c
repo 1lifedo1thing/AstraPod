@@ -16,6 +16,7 @@
 #include "lcd-s5l8702.h"
 #include "pcm.h"
 #include "pcm-internal.h"
+#include "pcm_mixer.h"
 #include "pmu-target.h"
 #include "powermgmt.h"
 #include "power.h"
@@ -151,6 +152,64 @@ static bool audio_quiet(void)
            ;
 }
 
+static bool mixer_any_channel_playing(void)
+{
+    for (int ch = 0; ch < PCM_MIXER_NUM_CHANNELS; ch++)
+    {
+        if (mixer_channel_status(ch) == CHANNEL_PLAYING)
+            return true;
+    }
+    return false;
+}
+
+/* Return true once PCM DMA is stopped. When all mixer channels are inactive,
+ * let silence frames flush for 100 ms before cutting the 3 s idle tail. */
+bool ipod6g_sleep_quiesce_pcm(bool reset)
+{
+    static bool silence_armed;
+    static long silence_until;
+
+    if (reset)
+        silence_armed = false;
+
+#ifdef HAVE_RECORDING
+    if (pcm_is_recording())
+    {
+        silence_armed = false;
+        return false;
+    }
+#endif
+    if (!pcm_is_playing())
+    {
+        silence_armed = false;
+        return true;
+    }
+    if (mixer_any_channel_playing())
+    {
+        silence_armed = false;
+        return false;
+    }
+    if (!silence_armed)
+    {
+        silence_armed = true;
+        silence_until = current_tick + HZ / 10;
+        return false;
+    }
+    if (TIME_BEFORE(current_tick, silence_until))
+        return false;
+
+    silence_armed = false;
+    pcm_play_lock();
+    if (!mixer_any_channel_playing() && pcm_is_playing()
+#ifdef HAVE_RECORDING
+        && !pcm_is_recording()
+#endif
+    )
+        pcm_play_stop_int();
+    pcm_play_unlock();
+    return audio_quiet();
+}
+
 static int read_pmu_reg(int reg)
 {
     unsigned char value;
@@ -261,7 +320,7 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
     unsigned long activity = ipod6g_sleep_activity();
 
     if (!ipod6g_sleep_eligible() || !audio_quiet())
-        return false;
+        goto finish;
     if (reason == IPOD6G_SLEEP_PLAY)
         ipod6g_wheel_ignore_play_touch(true);
     if (!pmu_prepare(&pmu, test))
