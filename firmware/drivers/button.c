@@ -262,7 +262,7 @@ static void button_tick(void)
     static bool sent_sleep_request;
     if (btn != BUTTON_PLAY || lastbtn != BUTTON_PLAY)
         sent_sleep_request = false;
-    else if (!IPOD6G_SLEEP_DIAGNOSTIC_ONLY && !sent_sleep_request &&
+    else if (!sent_sleep_request &&
              enable_sw_poweroff && !chord_blocks_poweroff &&
              TIME_AFTER(current_tick, down_tick + 164 * HZ / 100))
     {
@@ -372,7 +372,7 @@ static void button_tick(void)
 #if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
                         if (enable_sw_poweroff && !chord_blocks_poweroff &&
 #if (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
-                            IPOD6G_SLEEP_DIAGNOSTIC_ONLY &&
+                            !sent_sleep_request &&
 #endif
                             repeat_count == POWEROFF_COUNT + 1)
                             ghost_volume_poweroff_key(btn, repeat_count);
@@ -383,7 +383,7 @@ static void button_tick(void)
 
                         if (enable_sw_poweroff &&
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
-                            IPOD6G_SLEEP_DIAGNOSTIC_ONLY &&
+                            !sent_sleep_request &&
 #endif
                             !chord_blocks_poweroff &&
 #ifdef HAVE_MIKEY_REMOTE

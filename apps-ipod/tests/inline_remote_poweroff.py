@@ -75,13 +75,13 @@ int main(void)
     assert(shutdown_requests == 0 && sleep_requests == 0);
     press(BUTTON_PLAY, 2);
     assert(shutdown_requests == 0);
-    assert(sleep_requests == !IPOD6G_SLEEP_DIAGNOSTIC_ONLY);
+    assert(sleep_requests == 1);
     press(BUTTON_PLAY, 220);
-    assert((shutdown_requests > 0) == IPOD6G_SLEEP_DIAGNOSTIC_ONLY);
-    assert(sleep_requests == !IPOD6G_SLEEP_DIAGNOSTIC_ONLY);
+    assert(shutdown_requests == 0);
+    assert(sleep_requests == 1);
     press(0, 1);
     press(BUTTON_PLAY, 200);
-    assert(sleep_requests == 2 * !IPOD6G_SLEEP_DIAGNOSTIC_ONLY);
+    assert(sleep_requests == 2);
 }
 """
 
@@ -100,14 +100,12 @@ with tempfile.TemporaryDirectory() as tmp:
 #define PLATFORM_NATIVE 1
 #define CONFIG_PLATFORM PLATFORM_NATIVE
 """)
-    for diagnostic in (0, 1):
-        subprocess.run([
-            os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
-            f"-DIPOD6G_SLEEP_DIAGNOSTIC_ONLY={diagnostic}",
-            "-include", directory / "probe_config.h",
-            "-I", tmp, "-I", ROOT / "firmware/export",
-            "-I", ROOT / "firmware/target/arm/ipod",
-            "-I", ROOT / "firmware/target/arm/s5l8702/ipod6g",
-            directory / "probe.c", "-o", directory / "probe",
-        ], check=True)
-        subprocess.run([directory / "probe"], check=True, cwd=tmp)
+    subprocess.run([
+        os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
+        "-include", directory / "probe_config.h",
+        "-I", tmp, "-I", ROOT / "firmware/export",
+        "-I", ROOT / "firmware/target/arm/ipod",
+        "-I", ROOT / "firmware/target/arm/s5l8702/ipod6g",
+        directory / "probe.c", "-o", directory / "probe",
+    ], check=True)
+    subprocess.run([directory / "probe"], check=True, cwd=tmp)

@@ -1323,9 +1323,6 @@ unsigned long ipod6g_sleep_activity(void)
 
 void ipod6g_sleep_request(enum ipod6g_sleep_reason reason)
 {
-    if (IPOD6G_SLEEP_DIAGNOSTIC_ONLY && reason != IPOD6G_SLEEP_TEST)
-        return;
-
     int irq = disable_irq_save();
     light_sleep_requests |= 1u << reason;
     restore_irq(irq);
@@ -1360,7 +1357,7 @@ static bool light_sleep_idle_due(long tick)
 static void handle_light_sleep(void)
 {
     long tick = current_tick;
-    bool idle = !IPOD6G_SLEEP_DIAGNOSTIC_ONLY && light_sleep_idle_due(tick);
+    bool idle = light_sleep_idle_due(tick);
 
     /* A request from Select or long Play is serviced on release. */
     if (!(light_sleep_requests || idle) || button_status())
@@ -1379,8 +1376,13 @@ static void handle_light_sleep(void)
     else if (requests & (1u << IPOD6G_SLEEP_PLAY))
         reason = IPOD6G_SLEEP_PLAY;
 
+    unsigned long activity = ipod6g_sleep_activity();
     if (ipod6g_sleep_eligible() && ipod6g_sleep_enter(reason))
         light_sleep_activity_tick = current_tick;
+    else if ((reason == IPOD6G_SLEEP_PLAY || reason == IPOD6G_SLEEP_MENU) &&
+             !shutdown_timeout && ipod6g_sleep_activity() == activity &&
+             (reason == IPOD6G_SLEEP_PLAY || !light_sleep_external_power()))
+        sys_poweroff();
 }
 #endif
 

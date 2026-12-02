@@ -5,11 +5,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Enable automatic entry only after the RTC and physical wake tests pass. */
-#ifndef IPOD6G_SLEEP_DIAGNOSTIC_ONLY
-#define IPOD6G_SLEEP_DIAGNOSTIC_ONLY 1
-#endif
-
 enum ipod6g_sleep_reason
 {
     IPOD6G_SLEEP_TEST,
@@ -27,7 +22,7 @@ enum ipod6g_soc_sleep_result
     IPOD6G_SOC_UNSUPPORTED_MIU,
 };
 
-enum ipod6g_soc_sleep_result s5l8702_suspend(void);
+enum ipod6g_soc_sleep_result s5l8702_suspend(uint32_t *wake_at);
 void ipod6g_sleep_request(enum ipod6g_sleep_reason reason);
 bool ipod6g_sleep_eligible(void);
 bool ipod6g_sleep_battery_critical(void);

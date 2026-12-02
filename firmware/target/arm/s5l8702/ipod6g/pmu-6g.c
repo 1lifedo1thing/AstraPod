@@ -316,7 +316,8 @@ static void NORETURN_ATTR pmu_thread(void)
 #ifdef IPOD_6G
                 if (ints[0] & PCF5063X_INT1_ALARM)
                     ipod6g_rtc_alarm_events++;
-                if (sleep_capture_pmu)
+                bool sleep_irq = sleep_capture_pmu;
+                if (sleep_irq)
                 {
                     ipod6g_pmu_wake_status = (uint32_t)ints[0] |
                         ((uint32_t)ints[1] << 8) |
@@ -329,7 +330,12 @@ static void NORETURN_ATTR pmu_thread(void)
 #if CONFIG_CHARGING
                 if (ints[0] & ~ints_msk[0]) pmu_read_inputs_mbcs();
 #endif
-                if (ints[1] & ~ints_msk[1]) pmu_read_inputs_ooc();
+                if ((ints[1] & ~ints_msk[1])
+#ifdef IPOD_6G
+                    || (sleep_irq && (ints[0] & PCF5063X_INT1_USBINS))
+#endif
+                   )
+                    pmu_read_inputs_ooc();
                 if (ints[5] & ~ints_msk[5]) pmu_read_inputs_gpio();
 
                 eint_register(&pmu_eint);

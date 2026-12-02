@@ -32,6 +32,8 @@
 #define SLEEP_STRING_(value) #value
 #define SLEEP_STRING(value) SLEEP_STRING_(value)
 
+static uint32_t suspend_wake_at IBSS_ATTR;
+
 static uint8_t suspend_stack[SLEEP_STACK_BYTES]
     IBSS_ATTR USED_ATTR __attribute__((aligned(8)));
 
@@ -116,6 +118,9 @@ static bool ICODE_ATTR USED_ATTR suspend_iram(void)
     CLKCON4 = clk4;
     CLKCON5 = clk5;
     ALVCON = alv;
+    /* Timer E is gated in WFI. Sample at its first usable point in SRAM. */
+    if (slept)
+        suspend_wake_at = USEC_TIMER;
 
     /* Losing the wake handshake leaves SDRAM access untrusted. */
     if (!resumed)
@@ -149,10 +154,13 @@ suspend_on_iram_stack(void)
 }
 
 /* Caller masks IRQ/FIQ and arms EIC wake sources before entering. */
-enum ipod6g_soc_sleep_result s5l8702_suspend(void)
+enum ipod6g_soc_sleep_result s5l8702_suspend(uint32_t *wake_at)
 {
     if ((MIUCON & (MIU_IRAM_REMAP | MIU_SELF_REFRESH)) != MIU_IRAM_REMAP)
+    {
+        *wake_at = USEC_TIMER;
         return IPOD6G_SOC_UNSUPPORTED_MIU;
+    }
 
     const uint32_t vic0 = VIC0INTENABLE;
     const uint32_t vic1 = VIC1INTENABLE;
@@ -168,5 +176,6 @@ enum ipod6g_soc_sleep_result s5l8702_suspend(void)
     VIC0INTENCLEAR = SLEEP_WAKE_IRQS & ~vic0;
     VIC0INTENABLE = vic0;
     VIC1INTENABLE = vic1;
+    *wake_at = result == IPOD6G_SOC_RESUMED ? suspend_wake_at : USEC_TIMER;
     return result;
 }

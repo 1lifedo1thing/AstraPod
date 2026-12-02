@@ -32,7 +32,7 @@
 #define PMU_EIC EIC_GROUP(GPIO_EINT_PMU)
 
 #define LOG_DIR ROCKBOX_DIR "/logs"
-#define TEST_ALARM_SECONDS 20
+#define TEST_ALARM_SECONDS 60
 
 struct sleep_irq_trace
 {
@@ -187,6 +187,9 @@ static void log_wake(enum ipod6g_sleep_reason reason,
         return;
 
     uint32_t pmu = ipod6g_pmu_wake_status;
+    unsigned int int1 = pmu & 0xff;
+    unsigned int int2 = (pmu >> 8) & 0xff;
+    unsigned int int6 = pmu >> 24;
     fdprintf(fd, "reason=%d slept=%d soc_result=%d rtc_before=%ld rtc_after=%ld "
              "battery_before_pct=%d battery_before_mv=%d "
              "battery_after_pct=%d battery_after_mv=%d "
@@ -200,6 +203,18 @@ static void log_wake(enum ipod6g_sleep_reason reason,
              (unsigned)(pmu & 0xff), (unsigned)((pmu >> 8) & 0xff),
              (unsigned)((pmu >> 16) & 0xff), (unsigned)(pmu >> 24),
              (unsigned long)frame_us);
+    if (result == IPOD6G_SOC_RESUMED)
+        fdprintf(fd, " wake_irq_to_frame_us=%lu wake_wheel=%d wake_hold=%d"
+                 " wake_usb=%d wake_rtc=%d",
+                 (unsigned long)frame_us,
+                 !!((wake & (1u << IRQ_EXT0)) ||
+                    (int2 & (PCF5063X_INT2_ONKEYR | PCF5063X_INT2_ONKEYF |
+                             PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F))),
+                 !!(int6 & PCF50635_INT6_GPIO2),
+                 !!((wake & (1u << IRQ_USB_FUNC)) ||
+                    (int1 & PCF5063X_INT1_USBINS) ||
+                    (int2 & PCF5063X_INT2_EXTON2R)),
+                 !!(int1 & PCF5063X_INT1_ALARM));
     if (trace)
     {
         fdprintf(fd, " oocwake=%d oocstat=%d vic_before=%08lx"
@@ -291,9 +306,8 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
         if (test)
             capture_sleep_irqs(&trace);
         attempted = true;
-        result = s5l8702_suspend();
+        result = s5l8702_suspend(&resume_at);
         slept = result == IPOD6G_SOC_RESUMED;
-        resume_at = USEC_TIMER;
         wake = VIC0RAWINTR;
         ipod6g_pmu_capture_sleep_irq(wake & (1u << IRQ_EXT3));
 

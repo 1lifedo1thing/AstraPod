@@ -553,10 +553,9 @@ int power_stock_sleep_now(void)
         return 0;
     }
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE)
-    if (!IPOD6G_SLEEP_DIAGNOSTIC_ONLY)
-        ipod6g_sleep_request(IPOD6G_SLEEP_MENU);
-    else
+    ipod6g_sleep_request(IPOD6G_SLEEP_MENU);
+#else
+    sys_poweroff();
 #endif
-        sys_poweroff();
     return 0;
 }
