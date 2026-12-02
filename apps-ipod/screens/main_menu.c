@@ -79,6 +79,8 @@ int main_menu_reset_settings(void)
             global_settings.album_covers_articles_carried = true;
             settings_save();
             settings_apply(true);
+            if (battery_level_safe())
+                settings_flush();
             break;
         case YESNO_TMO:
         case YESNO_NO:

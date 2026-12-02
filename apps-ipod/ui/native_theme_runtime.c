@@ -6,6 +6,7 @@
 #include "font.h"
 #include "lang.h"
 #include "logfile.h"
+#include "powermgmt.h"
 #include "rbpaths.h"
 #include "root_menu.h"
 #include "draw/viewport.h"
@@ -436,6 +437,12 @@ int ui_theme_choose(void)
                 to_root = false;
             }
         }
+        /* Persist the chosen theme right away: switching to a theme whose
+         * fonts are already in RAM does not wake storage, so the deferred
+         * idle save may never fire before a sleep or reset. */
+        if (strcmp(global_settings.native_theme, previous) != 0 &&
+            battery_level_safe())
+            settings_flush();
     }
     if (files)
     {

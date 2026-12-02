@@ -451,7 +451,9 @@ static int legal(void)
 
 static int reset(void)
 {
-    return main_menu_reset_settings() ? MENU_ATTACHED_USB : 0;
+    if (main_menu_reset_settings())
+        return MENU_ATTACHED_USB;
+    return fruit_menu_active() ? 0 : GO_TO_ROOT;
 }
 
 static int language(void)

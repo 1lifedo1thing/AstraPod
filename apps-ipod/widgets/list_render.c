@@ -268,15 +268,16 @@ static void refresh_tokens(struct native_list *render)
     render->theme_generation = generation;
     render->colors_current = false;
     render->bar_rows.height = render->thumb_rows.height = 0;
+    int old_icon_font = render->icon_font;
     font_unload(render->text_font);
     font_unload(render->title_font);
-    font_unload(render->icon_font);
     font_unload(render->value_font);
     font_unload(render->subtitle_font);
     int glyphs = global_settings.glyphs_to_cache;
     render->text_font = ui_theme_font_load(&render->theme, UI_FONT_LIST, glyphs);
     render->title_font = ui_theme_font_load(&render->theme, UI_FONT_TITLE, glyphs);
     render->icon_font = ui_theme_font_load(&render->theme, UI_FONT_ICON, glyphs);
+    font_unload(old_icon_font);
     /* Only rows that show their value in words draw it. */
     render->value_font = render->theme.style[UI_STYLE_ACCESSORY] ==
                          UI_ACCESSORY_SELECTED ?

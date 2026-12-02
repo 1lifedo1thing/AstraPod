@@ -732,22 +732,28 @@ static bool settings_write_config(const char* filename, int options)
     return ok;
 }
 
+static bool config_dirty = false;
+static bool status_dirty = false;
+
 static void flush_global_status_callback(void)
 {
     if (TIME_AFTER(current_tick, next_status_update_tick))
     {
+        status_dirty = false;
         next_status_update_tick = current_tick + SYSTEM_STATUS_UPDATE_TICKS;
         update_runtime();
 
         DEBUGF("Writing system_status to disk\n");
         logf("Writing system_status to disk");
 
-        settings_write_config(RESUMEFILE_TEMP, SETTINGS_SAVE_RESUMEINFO);
+        if (!settings_write_config(RESUMEFILE_TEMP, SETTINGS_SAVE_RESUMEINFO))
+            status_dirty = true;
     }
 }
 
 static void flush_config_block_callback(void)
 {
+    config_dirty = false;
     if (settings_crc_changed())
     {
         DEBUGF("Writing changed user_settings to disk\n");
@@ -756,6 +762,7 @@ static void flush_config_block_callback(void)
         if (!settings_write_config(CONFIGFILE_TEMP, SETTINGS_SAVE_CHANGED))
         {
             user_settings_crc = 0;
+            config_dirty = true;
             DEBUGF("Error failed to write settings to disk\n");
             logf("Error failed to write settings to disk");
         }
@@ -798,21 +805,40 @@ void zero_runtime(void)
 
 void status_save(bool force)
 {
-    if(force)
+    if (force)
     {
         settings_save(); /* will force a status flush */
     }
     else
+    {
+        status_dirty = true;
         register_storage_idle_func(flush_global_status_callback);
+    }
 }
 
 int settings_save(void)
 {
     logf("%s", __func__);
+    config_dirty = true;
     /* remove any oustanding status_cb we will call it in the config_block_cb */
     unregister_storage_idle_func(flush_global_status_callback, false);
     register_storage_idle_func(flush_config_block_callback);
     return 0;
+}
+
+void settings_flush(void)
+{
+    if (config_dirty)
+    {
+        unregister_storage_idle_func(flush_config_block_callback, false);
+        flush_config_block_callback();
+    }
+    else if (status_dirty)
+    {
+        next_status_update_tick = current_tick - 1;
+        unregister_storage_idle_func(flush_global_status_callback, false);
+        flush_global_status_callback();
+    }
 }
 
 bool settings_save_config(int options)

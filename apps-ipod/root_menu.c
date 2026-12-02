@@ -2555,6 +2555,7 @@ int root_menu_run_screen(int screen)
      * parent painter draw Home in its place. */
     static struct ui_scene row_scene;
     static const char row_menu;
+    bool was_fruit = fruit_menu_active();
     bool cover_row = screen == GO_TO_ALBUM_COVERS;
     ui_scene_cancel(&row_scene);
     /* Root history can still hold the last screen run by a different row. */
@@ -2615,7 +2616,10 @@ int root_menu_run_screen(int screen)
         return GO_TO_ROOT;
     }
     /* A screen's own way out is GO_TO_ROOT, its parent being Home in
-     * AstraPod's tree: here the menu that opened it is the parent. */
+     * AstraPod's tree: here the menu that opened it is the parent, unless
+     * the theme's menu tree changed while the screen was open. */
+    if (was_fruit != fruit_menu_active())
+        return ret == GO_TO_PREVIOUS ? GO_TO_ROOT : ret;
     if (ret != GO_TO_PREVIOUS && ret != GO_TO_ROOT)
         return ret;
     scene_enter(&row_scene, from, GO_TO_ROOT, false, &row_menu);

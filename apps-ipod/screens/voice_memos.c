@@ -970,7 +970,7 @@ static char *memo_row_name(int index, void *data, char *buf, size_t size)
 
 static const struct menu_func memo_func = { .function = open_memo };
 static const struct menu_get_name_and_icon memo_name_desc = {
-    row_callback, memo_row_name, NULL, NULL, Icon_NOICON };
+    row_callback, memo_row_name, NULL, NULL, ICON_GLYPH(0x0183) };
 /* Every memo row is the same but for where it is */
 static const struct menu_item_ex memo_rows[LISTED] = {
     [0 ... LISTED - 1] = {

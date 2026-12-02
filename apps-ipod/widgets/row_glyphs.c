@@ -534,6 +534,11 @@ static const struct
     { LANG_FRUIT_PHOTOS, 0x0078 },
     { LANG_FRUIT_EXTRAS, 0x018F }, /* widgets */
     { LANG_FRUIT_SLEEP, 0x00C6 },
+    { LANG_FRUIT_VOICE_MEMOS, 0x005A },
+    /* Original menus > Voice Memos */
+    { LANG_FRUIT_START_RECORDING, 0x005A },
+    { LANG_FRUIT_QUALITY, 0x01B8 }, /* waves */
+    { LANG_FRUIT_DELETE_ALL, 0x01CF }, /* folder_delete */
     /* Original menus > Videos */
     { LANG_FRUIT_MOVIES, 0x0109 },
     { LANG_FRUIT_RENTALS, 0x018B }, /* local_activity */
