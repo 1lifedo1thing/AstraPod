@@ -6,6 +6,7 @@
 #include "config.h"
 #include "core_alloc.h"
 #include "action.h"
+#include "audio.h"
 #include "button.h"
 #include "database/genius_mixes.h"
 #include "database/tagcache.h"
@@ -16,6 +17,7 @@
 #include "lang.h"
 #include "lcd.h"
 #include "metadata/art_cache.h"
+#include "screens/playback/cider.h"
 #include "screens/playback/wps.h"
 #include "playlist/playlist.h"
 #include "root_menu.h"
@@ -399,6 +401,19 @@ int genius_screen(void *param)
                                        timeout, genius_keymap);
         if (action == ACTION_WPS_PLAY)
         {
+            int status = audio_status();
+            if (!message && ui_wheel_navigation() && !cider_active() &&
+                !(status & AUDIO_STATUS_RECORD) &&
+                (!(status & AUDIO_STATUS_PLAY) ||
+                 (status & AUDIO_STATUS_PAUSE)))
+            {
+                ui_scene_cancel(&pan);
+                result = play_mix();
+                if (result != GO_TO_PREVIOUS)
+                    break;
+                redraw = true;
+                continue;
+            }
             wps_wheel_transport(action);
             continue;
         }

@@ -71,6 +71,11 @@ void browser_db_init(void) INIT_ATTR;
 /* False when tagnavi.config is missing or did not parse: no menus to show */
 bool browser_db_ready(void);
 int browser_db_enter(struct browser_context* c, bool is_visible);
+/* Whether the highlighted row is a playable track or media container. */
+bool browser_db_can_play_selection(struct browser_context *c);
+/* Play the highlighted track in its list context or all tracks under the
+ * highlighted container, returning GO_TO_WPS when playback starts. */
+int browser_db_play_selection(struct browser_context *c);
 void browser_db_exit(struct browser_context* c, bool is_visible);
 int browser_db_load(struct browser_context* c);
 /* True when BACK should leave the browser rather than pop a level: the

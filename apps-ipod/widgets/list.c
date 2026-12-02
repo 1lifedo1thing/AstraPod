@@ -55,6 +55,8 @@
 #include "speech/speech.h"
 #include "draw/viewport.h"
 #include "system/appevents.h"
+#include "audio.h"
+#include "screens/playback/cider.h"
 #include "ui/frame.h"
 #include "ui/native_theme_runtime.h"
 #include "ui/statusbar.h"
@@ -1090,7 +1092,17 @@ bool simplelist_show_list(struct simplelist_info *info)
         context |= CONTEXT_FRUIT_NAV;
     while(1)
     {
+        int status = audio_status();
+        int sel = gui_synclist_get_sel_pos(&lists);
+        bool page_play = info->fruit_nav && info->fruit_play_from >= 0 &&
+                         sel >= info->fruit_play_from &&
+                         ui_wheel_navigation() && !cider_active() &&
+                         !(status & AUDIO_STATUS_RECORD) &&
+                         (!(status & AUDIO_STATUS_PLAY) ||
+                          (status & AUDIO_STATUS_PAUSE));
+        action_set_page_play(page_play);
         list_do_action(context, info->timeout, &lists, &action);
+        action_set_page_play(false);
 
         /* We must yield in this case or no other thread can run */
         if (info->timeout == TIMEOUT_NOBLOCK)
@@ -1183,6 +1195,7 @@ void simplelist_info_init(struct simplelist_info *info, char* title,
     info->speak_onshow = true;
     info->page_with_left_right = false;
     info->fruit_nav = false;
+    info->fruit_play_from = -1;
     info->wps_on_play = false;
     info->timeout = HZ/10;
     info->selection = 0;

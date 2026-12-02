@@ -89,9 +89,11 @@
 #include "widgets/splash.h"
 #include "files/file_ops.h"   /* the ticked rows' Delete */
 #include "screens/music_menu_config.h"
+#include "screens/playback/cider.h"
 #include "screens/playback/quick_screen.h"
 #include "screens/shortcuts.h"
 #include "system/appevents.h"
+#include "ui/native_theme_runtime.h"
 #include "ui/scene.h"
 #include "ui/stock_art.h"
 
@@ -1600,6 +1602,38 @@ static int select_menu(void)
     return ret;
 }
 
+static bool browser_fruit_can_play(bool id3db, int numentries)
+{
+    if (!ui_wheel_navigation() || list_select_active() || cider_active())
+        return false;
+    int status = audio_status();
+    if ((status & AUDIO_STATUS_RECORD) ||
+        ((status & AUDIO_STATUS_PLAY) && !(status & AUDIO_STATUS_PAUSE)))
+        return false;
+    if (id3db)
+        return numentries > 0 && browser_db_can_play_selection(&tc);
+    if (tc.browse->flags & BROWSE_FRUIT_PLAYLISTS)
+        return true;
+    if (*tc.dirfilter < NUM_FILTER_MODES &&
+        !(tc.browse->flags & (BROWSE_SELECTONLY | BROWSE_PLUGIN_PICKER)) &&
+        numentries > 0)
+    {
+        struct entry *entry =
+            get_valid_entry(__func__, &tc, tc.selected_item);
+        int attr = entry->attr & FILE_ATTR_MASK;
+        if (attr == FILE_ATTR_M3U)
+            return true;
+        if (attr == FILE_ATTR_AUDIO)
+        {
+            char path[MAX_PATH];
+            browser_disk_assemble_path(path, sizeof(path),
+                                       tc.currdir, entry->name);
+            return !filetype_is_video(path, entry->attr);
+        }
+    }
+    return false;
+}
+
 /* main loop, handles key events */
 static int browse_loop(struct browser_album_panel *panel, struct ui_scene *scene)
 {
@@ -1648,10 +1682,14 @@ static int browse_loop(struct browser_album_panel *panel, struct ui_scene *scene
         int previous_depth = tc.dirlevel;
         keyclick_set_callback(gui_synclist_keyclick_callback, &browser_lists);
         int timeout = list_do_action_timeout(&browser_lists, HZ/2);
+        bool fruit_media_play = browser_fruit_can_play(id3db, numentries);
+        action_set_page_play(fruit_media_play);
         button = get_action(list_select_context(CONTEXT_TREE | CONTEXT_FRUIT_NAV) | ALLOW_SOFTLOCK,
                             ui_scene_timeout(scene, timeout));
+        action_set_page_play(false);
         bool home_library = tc.browse->flags & BROWSE_HOME_LIBRARY;
-        if (tc.browse->flags & BROWSE_FRUIT_PLAYLISTS)
+        if ((tc.browse->flags & BROWSE_FRUIT_PLAYLISTS) &&
+            !(fruit_media_play && button == ACTION_TREE_WPS))
             button = fruit_list_action(button, &browser_lists);
         oldbutton = button;
         bool redrew = gui_synclist_do_button(&browser_lists, &button);
@@ -1801,6 +1839,39 @@ static int browse_loop(struct browser_album_panel *panel, struct ui_scene *scene
 
 
             case ACTION_TREE_WPS:
+                if (fruit_media_play)
+                {
+                    if (id3db)
+                    {
+                        if (browser_db_play_selection(&tc) == GO_TO_WPS)
+                            return exit_to_new_screen(GO_TO_WPS);
+                        restore = do_restore_display;
+                    }
+                    else if (numentries > 0)
+                    {
+                        struct entry *entry =
+                            get_valid_entry(__func__, &tc, tc.selected_item);
+                        int attr = entry->attr & FILE_ATTR_MASK;
+                        if (attr == FILE_ATTR_M3U)
+                        {
+                            if (browser_disk_play_playlist(tc.currdir,
+                                                           entry->name) &&
+                                playlist_amount() > 0)
+                                return exit_to_new_screen(GO_TO_WPS);
+                        }
+                        else if (attr == FILE_ATTR_OTG)
+                        {
+                            if (fruit_otg_play() == GO_TO_WPS)
+                                return exit_to_new_screen(GO_TO_WPS);
+                        }
+                        else if (attr == FILE_ATTR_AUDIO)
+                        {
+                            if (browser_disk_enter(&tc) == GO_TO_WPS)
+                                return exit_to_new_screen(GO_TO_WPS);
+                        }
+                    }
+                    break;
+                }
                 if (tc.browse->flags & BROWSE_PLUGIN_PICKER)
                     return exit_to_new_screen(GO_TO_PREVIOUS);
                 return exit_to_new_screen(GO_TO_PREVIOUS_MUSIC);

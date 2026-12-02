@@ -170,15 +170,20 @@ static int sleep_now(void)
 /* Not static in their files */
 int time_screen(void *ignored);
 
-/* Every song in the library, shuffled, as the stock main menu's row does. */
-static int shuffle_songs(void)
+/* Queue every music track in library order and open Now Playing. */
+static int play_all_songs(bool force_shuffle, bool *opened)
 {
     static char path[MAX_PATH];
     struct tagcache_search tcs;
     struct playlist_insert_context context;
+    if (opened)
+        *opened = false;
+    if (!force_shuffle && browser_db_fruit_count(FRUIT_BROWSE_SONGS) <= 0)
+        return 0;
     if (!tagcache_is_usable() || !tagcache_search(&tcs, tag_filename))
     {
-        splash(HZ, ID2P(LANG_TAGCACHE_BUSY));
+        if (force_shuffle)
+            splash(HZ, ID2P(LANG_TAGCACHE_BUSY));
         return 0;
     }
     browser_db_fruit_music_filter(&tcs);
@@ -200,9 +205,25 @@ static int shuffle_songs(void)
     cpu_boost(false);
     if (!added)
         return 0;
-    playlist_shuffle_songs(current_tick, -1);
+    if (force_shuffle)
+        playlist_shuffle_songs(current_tick, -1);
+    else if (global_settings.shuffle_mode)
+        playlist_shuffle(current_tick, -1);
     playlist_start(0, 0, 0);
+    if (opened)
+        *opened = true;
     return run(GO_TO_WPS);
+}
+
+/* Every song in the library, shuffled, as the stock main menu's row does. */
+static int shuffle_songs(void)
+{
+    return play_all_songs(true, NULL);
+}
+
+int fruit_menu_play_all_songs(bool *opened)
+{
+    return play_all_songs(false, opened);
 }
 
 /* A row of a menu: name, what it runs, and the callback that hides it. */
@@ -882,6 +903,12 @@ bool fruit_menu_is_stock(const struct menu_item_ex *menu)
 {
     return fruit_menu_owns(menu) || menu == &settings_menu ||
            menu == &date_time_menu;
+}
+
+bool fruit_menu_plays_all_songs(const struct menu_item_ex *menu)
+{
+    return menu == &home_menu || menu == &music_menu_fruit ||
+           menu == &videos_menu;
 }
 
 /* Beside a stock Extras item, stock's picture of it at stock's place, and

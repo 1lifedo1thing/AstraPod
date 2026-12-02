@@ -106,7 +106,10 @@
 #define TAGNAVI_DEFAULT_CONFIG  ROCKBOX_DIR "/tagnavi.config"
 #define TAGNAVI_USER_CONFIG     ROCKBOX_DIR "/tagnavi_user.config"
 
+static int browser_db_play_folder_mode(struct browser_context *c,
+                                       bool start_at_selected);
 static int browser_db_play_folder(struct browser_context* c);
+static void remember_loaded(struct browser_context *c);
 static int play_unplayed(struct browser_context *c);
 static int play_shuffled_albums(struct browser_context *c);
 static bool under_artist_level(struct browser_context* c);
@@ -6558,10 +6561,15 @@ static bool goto_allsubentries(int newtable)
                 break;
             }
         }
+        if (tc->filesindir <= 0)
+            return false;
         if (pick < tc->filesindir)
             tc->selected_item = pick;
 
-        newtable = browser_db_get_entry(tc, tc->selected_item)->newtable;
+        struct tagentry *entry = browser_db_get_entry(tc, tc->selected_item);
+        if (!entry)
+            return false;
+        newtable = entry->newtable;
         i++;
     }
     return (newtable == TABLE_PLAYTRACK);
@@ -6573,6 +6581,69 @@ static void reset_tc_to_prev(int dirlevel, int selected_item)
         browser_db_exit(tc, false);
     tc->selected_item = selected_item;
     browser_db_load(tc);
+}
+
+bool browser_db_can_play_selection(struct browser_context *c)
+{
+    if (!c || c->filesindir <= 0 || c->currtable == TABLE_ROOT)
+        return false;
+    struct tagentry *dptr = browser_db_get_entry(c, c->selected_item);
+    if (!dptr)
+        return false;
+    switch (dptr->newtable)
+    {
+        case TABLE_PLAYTRACK:
+        case TABLE_ALLSUBENTRIES:
+        case TABLE_ALLSUBENTRIES_SORTED_BY_ALBUMS:
+        case TABLE_BOOK_RESUME:
+        case TABLE_PLAY_UNPLAYED:
+        case TABLE_SHUFFLE_ALBUMS:
+            return true;
+        case TABLE_NAVIBROWSE:
+            return dptr->extraseek != -1;
+        default:
+            return false;
+    }
+}
+
+int browser_db_play_selection(struct browser_context *c)
+{
+    if (!browser_db_can_play_selection(c))
+        return 0;
+    struct tagentry *dptr = browser_db_get_entry(c, c->selected_item);
+    if (!dptr)
+        return 0;
+
+    if (dptr->newtable == TABLE_PLAYTRACK ||
+        dptr->newtable == TABLE_BOOK_RESUME ||
+        dptr->newtable == TABLE_PLAY_UNPLAYED ||
+        dptr->newtable == TABLE_SHUFFLE_ALBUMS)
+        return browser_db_enter(c, true);
+
+    if (global_settings.party_mode && audio_status())
+    {
+        splash(HZ, ID2P(LANG_PARTY_MODE));
+        return 0;
+    }
+    if (!warn_on_pl_erase())
+        return 0;
+
+    int dirlevel = c->dirlevel;
+    int selected_item = c->selected_item;
+    long saved_fruit_album_artist = fruit_album_artist;
+    int rc = 0;
+
+    tc = c;
+    if (goto_allsubentries(dptr->newtable) &&
+        c->filesindir > c->special_entry_count &&
+        browser_db_play_folder_mode(c, false) >= 0)
+        rc = GO_TO_WPS;
+
+    loaded_entries_crc = 0;
+    fruit_album_artist = saved_fruit_album_artist;
+    reset_tc_to_prev(dirlevel, selected_item);
+    remember_loaded(c);
+    return rc;
 }
 
 static bool browser_db_insert_selection(int position, bool queue,
@@ -7342,7 +7413,8 @@ static int play_shuffled_albums(struct browser_context *c)
     return 0;
 }
 
-static int browser_db_play_folder(struct browser_context* c)
+static int browser_db_play_folder_mode(struct browser_context *c,
+                                       bool start_at_selected)
 {
     logf( "%s", __func__);
 
@@ -7351,7 +7423,8 @@ static int browser_db_play_folder(struct browser_context* c)
      * their extraseek doesn't resolve to a track -- so playlist position is the
      * display index less the special rows, and the same correction applies to
      * the track count used for the rescale below. */
-    int start_index = c->selected_item - c->special_entry_count;
+    int start_index = start_at_selected ?
+                      c->selected_item - c->special_entry_count : 0;
     if (start_index < 0)
         start_index = 0;
     long album_seek, artist_seek;
@@ -7370,7 +7443,8 @@ static int browser_db_play_folder(struct browser_context* c)
      * above, which clears it. */
     playlist_set_from_artist(under_artist_level(c));
 
-    if (!insert_all_playlist(c, NULL, false, PLAYLIST_INSERT_LAST, false))
+    if (!insert_all_playlist(c, NULL, false, PLAYLIST_INSERT_LAST, false) ||
+        playlist_amount() <= 0)
         return -2;
 
     if (resume_armed)
@@ -7401,7 +7475,7 @@ static int browser_db_play_folder(struct browser_context* c)
 
     int n = c->filesindir - c->special_entry_count;
     bool has_playlist_been_randomized = n > playlist_get_current()->max_playlist_size;
-    if (has_playlist_been_randomized)
+    if (has_playlist_been_randomized && start_at_selected)
     {
         /* We need to recalculate the start index based on a percentage to put the user
         around its desired start position and avoid out of bounds */
@@ -7412,14 +7486,27 @@ static int browser_db_play_folder(struct browser_context* c)
 
     if (global_settings.shuffle_mode && !book)
     {
-        start_index = playlist_shuffle(current_tick, start_index);
-        if (!global_settings.play_selected)
+        if (!start_at_selected)
+        {
+            playlist_shuffle(current_tick, -1);
             start_index = 0;
+        }
+        else
+        {
+            start_index = playlist_shuffle(current_tick, start_index);
+            if (!global_settings.play_selected)
+                start_index = 0;
+        }
     }
 
     playlist_start(start_index, 0, 0);
     remember_loaded(c); /* in case we return */
     return 0;
+}
+
+static int browser_db_play_folder(struct browser_context* c)
+{
+    return browser_db_play_folder_mode(c, true);
 }
 
 static struct tagentry* browser_db_get_entry(struct browser_context *c, int id)

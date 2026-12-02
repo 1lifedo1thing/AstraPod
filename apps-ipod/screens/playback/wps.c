@@ -680,11 +680,6 @@ void wps_wheel_transport(int action)
             if (status & AUDIO_STATUS_PLAY)
                 wps_do_action(status & AUDIO_STATUS_PAUSE ?
                               WPS_PLAY : WPS_PAUSE, true);
-            else if (playlist_amount() > 0)
-                playlist_resume_track(MAX(0, global_status.resume_index),
-                                      global_status.resume_crc32,
-                                      global_status.resume_elapsed,
-                                      global_status.resume_offset);
         }
         else if (track && action == ACTION_WPS_SKIPNEXT)
             next_track(track);
