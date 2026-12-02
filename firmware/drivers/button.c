@@ -260,14 +260,23 @@ static void button_tick(void)
     /* Stock requests blanking about 1.64 seconds after Play goes down.
      * The following 100 ms panel sleep is part of suspend entry. */
     static bool sent_sleep_request;
-    if (btn != BUTTON_PLAY || lastbtn != BUTTON_PLAY)
-        sent_sleep_request = false;
-    else if (!sent_sleep_request &&
-             enable_sw_poweroff && !chord_blocks_poweroff &&
-             TIME_AFTER(current_tick, down_tick + 164 * HZ / 100))
+    if (sent_sleep_request)
     {
-        ipod6g_sleep_request(IPOD6G_SLEEP_PLAY);
+        if (!(btn & BUTTON_PLAY))
+            sent_sleep_request = false;
+        else if (btn == BUTTON_PLAY)
+            return; /* No repeat or synthetic release after the hold. */
+    }
+    else if (btn == BUTTON_PLAY && lastbtn == BUTTON_PLAY &&
+             enable_sw_poweroff && !chord_blocks_poweroff &&
+             !TIME_BEFORE(current_tick, down_tick + 164 * HZ / 100))
+    {
         sent_sleep_request = true;
+        lastbtn = BUTTON_NONE;
+        repeat = post = false;
+        count = repeat_count = 0;
+        ipod6g_sleep_request(IPOD6G_SLEEP_PLAY);
+        return;
     }
 #endif
 

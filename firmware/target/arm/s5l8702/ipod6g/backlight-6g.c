@@ -32,6 +32,12 @@ void lcd_awake(void);
 void lcd_update(void);
 #endif
 
+#define BACKLIGHT_DIMSTEP 0x14
+
+#ifndef BOOTLOADER
+static bool panel_suspended;
+#endif
+
 void backlight_hw_brightness(int brightness)
 {
     pmu_write(0x28, brightness);
@@ -39,11 +45,19 @@ void backlight_hw_brightness(int brightness)
 
 void backlight_hw_on(void)
 {
+#ifndef BOOTLOADER
+    if (panel_suspended)
+        return;
+#endif
 #ifdef HAVE_LCD_SLEEP
     if (!lcd_active())
     {
         lcd_awake();
     }
+#endif
+#ifndef BOOTLOADER
+    if (panel_suspended)
+        return;
 #endif
     pmu_write(0x29, 1);
 }
@@ -61,7 +75,7 @@ bool backlight_hw_init(void)
     /* LEDCTL: overvoltage protection enabled, OCP limit is 500mA */
     pmu_write(0x2a, 0x05);
 
-    pmu_write(0x2b, 0x14);  /* T_dimstep = 16 * value / 32768 */
+    pmu_write(0x2b, BACKLIGHT_DIMSTEP);  /* T_dimstep = 16 * value / 32768 */
     backlight_hw_brightness(DEFAULT_BRIGHTNESS_SETTING);
 
     backlight_hw_on();
@@ -75,3 +89,17 @@ void backlight_hw_kill(void)
     pmu_write(0x2b, 0);  /* T_dimstep = 0 */
     pmu_write(0x29, 0);
 }
+
+#ifndef BOOTLOADER
+void backlight_hw_suspend_panel(void)
+{
+    panel_suspended = true;
+    backlight_hw_kill();
+}
+
+void backlight_hw_resume_panel(void)
+{
+    pmu_write(0x2b, BACKLIGHT_DIMSTEP);
+    panel_suspended = false;
+}
+#endif

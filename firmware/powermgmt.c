@@ -142,6 +142,8 @@ static long last_event_tick = 0;
 #if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
 static volatile long light_sleep_activity_tick;
 static volatile unsigned int light_sleep_requests;
+static struct semaphore light_sleep_wakeup;
+static void handle_light_sleep(void);
 #endif
 
 #if BATTERY_CAPACITY_INC > 0
@@ -873,7 +875,19 @@ static void power_thread(void)
 #endif /* CONFIG_CHARGING */
         {
             /* Steady state */
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+            long now = current_tick;
+            long deadline = now + POWER_THREAD_STEP_TICKS;
+            while (TIME_BEFORE(now, deadline) &&
+                   semaphore_wait(&light_sleep_wakeup,
+                                  deadline - now) == OBJ_WAIT_SUCCEEDED)
+            {
+                handle_light_sleep();
+                now = current_tick;
+            }
+#else
             sleep(POWER_THREAD_STEP_TICKS);
+#endif
 
             /* Do common power tasks */
             power_thread_step();
@@ -1075,6 +1089,9 @@ error_loading:
 
 void powermgmt_init(void)
 {
+#if defined(IPOD_6G) && (CONFIG_PLATFORM & PLATFORM_NATIVE) && !defined(BOOTLOADER)
+    semaphore_init(&light_sleep_wakeup, 1, 0);
+#endif
     create_thread(power_thread, power_stack, sizeof(power_stack), 0,
                   power_thread_name IF_PRIO(, PRIORITY_SYSTEM)
                   IF_COP(, CPU));
@@ -1326,6 +1343,8 @@ void ipod6g_sleep_request(enum ipod6g_sleep_reason reason)
     int irq = disable_irq_save();
     light_sleep_requests |= 1u << reason;
     restore_irq(irq);
+    if (reason == IPOD6G_SLEEP_PLAY)
+        semaphore_release(&light_sleep_wakeup);
 }
 
 static bool light_sleep_idle_due(long tick)
@@ -1359,7 +1378,7 @@ static void handle_light_sleep(void)
     long tick = current_tick;
     bool idle = light_sleep_idle_due(tick);
 
-    /* A request from Select or long Play is serviced on release. */
+    /* Menu and diagnostic Select use the normal button release. */
     if (!(light_sleep_requests || idle) || button_status())
         return;
 

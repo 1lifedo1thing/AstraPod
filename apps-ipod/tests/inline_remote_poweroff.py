@@ -12,10 +12,11 @@ source = "\n".join(line for line in driver.splitlines()
 source += """
 #include "button.h"
 #include <assert.h>
-#define TIME_AFTER(a,b) ((long)(b) - (long)(a) < 0)
+#define TIME_BEFORE(a,b) ((long)(a) - (long)(b) < 0)
 
 static long lastbtn, down_tick, current_tick;
 static int lastdata, held, shutdown_requests, sleep_requests, volume_repeats;
+static int play_releases;
 static bool enable_sw_poweroff = true;
 
 static void button_remote_post(void) {}
@@ -27,6 +28,7 @@ static void power_off(void) { assert(0); }
 static void ipod6g_sleep_request(int reason)
 {
     assert(reason == IPOD6G_SLEEP_PLAY);
+    assert(held == BUTTON_PLAY && lastbtn == BUTTON_NONE);
     sleep_requests++;
 }
 
@@ -39,6 +41,8 @@ static int button_read(int *data) { (void)data; return held; }
 bool button_queue_try_post(long key, int data)
 {
     (void)data;
+    if (key == (BUTTON_PLAY | BUTTON_REL))
+        play_releases++;
     if (key == (BUTTON_MULTIMEDIA_VOLUME_UP | BUTTON_REPEAT))
         volume_repeats++;
     return true;
@@ -73,13 +77,14 @@ int main(void)
     press(0, 1);
     press(BUTTON_PLAY, 164);
     assert(shutdown_requests == 0 && sleep_requests == 0);
-    press(BUTTON_PLAY, 2);
+    press(BUTTON_PLAY, 1);
     assert(shutdown_requests == 0);
     assert(sleep_requests == 1);
     press(BUTTON_PLAY, 220);
     assert(shutdown_requests == 0);
     assert(sleep_requests == 1);
     press(0, 1);
+    assert(play_releases == 0);
     press(BUTTON_PLAY, 200);
     assert(sleep_requests == 2);
 }

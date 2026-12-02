@@ -259,8 +259,8 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
         goto finish;
 
     /* Use the regular panel and storage shutdown paths while IRQs can run. */
+    backlight_hw_suspend_panel();
     backlight_off();
-    backlight_hw_off();
     lcd_sleep();
     panel_sleep = true;
     if (lcd_active())
@@ -314,8 +314,9 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
         EIC_INTEN(WHEEL_EIC) = wheel_enable;
         EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
         ipod6g_sleep_reset_buttons();
-        ipod6g_wheel_resume(slept && (wake & ((1u << IRQ_EXT0) |
-                                             (1u << IRQ_EXT3))));
+        ipod6g_wheel_resume(reason == IPOD6G_SLEEP_PLAY ||
+                            (slept && (wake & ((1u << IRQ_EXT0) |
+                                               (1u << IRQ_EXT3)))));
     }
     restore_interrupt(flags);
 
@@ -326,6 +327,7 @@ finish:
     {
         if ((slept || lcd_was_active) && !lcd_active())
             lcd_awake();
+        backlight_hw_resume_panel();
         if ((slept || backlight_was_on) &&
             backlight_get_current_timeout() >= 0)
         {

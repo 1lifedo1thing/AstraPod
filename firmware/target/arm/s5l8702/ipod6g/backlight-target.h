@@ -26,5 +26,9 @@ void backlight_hw_off(void);
 void backlight_hw_brightness(int brightness);
 
 void backlight_hw_kill(void);
+#ifndef BOOTLOADER
+void backlight_hw_suspend_panel(void);
+void backlight_hw_resume_panel(void);
+#endif
 
 #endif
