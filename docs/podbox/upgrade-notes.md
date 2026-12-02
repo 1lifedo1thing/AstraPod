@@ -1,0 +1,1 @@
+- In Fruit Company, pressing **Play/Pause** while stopped starts All Songs from Main, Music or Videos, and plays the highlighted song, album, artist, genre, playlist or audiobook from media lists (while stopped or paused).

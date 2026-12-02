@@ -277,7 +277,7 @@ static const char *queue_subtitle(int item, void *data, char *buf, size_t size)
     return cached_artist;
 }
 
-static int play_queue(int row)
+static int play_queue(int row, bool pin_first)
 {
     audio_stop();
     if (playlist_create(NULL, NULL) < 0 ||
@@ -289,9 +289,19 @@ static int play_queue(int row)
     }
 
     if (global_settings.shuffle_mode)
-        row = playlist_shuffle(current_tick, row);
+    {
+        row = playlist_shuffle(current_tick, pin_first ? row : -1);
+        if (!pin_first)
+            row = 0;
+    }
     playlist_start(row, 0, 0);
     return GO_TO_WPS;
+}
+
+int fruit_otg_play(void)
+{
+    fruit_otg_refresh();
+    return count > 0 ? play_queue(0, false) : GO_TO_PREVIOUS;
 }
 
 /* Filter the context-dependent navigation bindings on these lists. The
@@ -379,6 +389,9 @@ static int confirm_clear(void)
 
 static int queue_action(int action, struct gui_synclist *list)
 {
+    if (action == ACTION_TREE_WPS && ui_wheel_navigation() &&
+        list->selected_item >= 2)
+        return ACTION_STD_OK;
     action = fruit_list_action(action, list);
     struct queue_screen *screen = list->data;
     if (action == ACTION_STD_OK && list->selected_item == 1)
@@ -485,6 +498,8 @@ int fruit_otg_show(char *saved_path, size_t size, int *track_selection)
         screen.clear_result = DIALOG_CANCEL;
         cached_item = -1;
         simplelist_info_init(&list, str(LANG_FRUIT_OTG), count + 2, &screen);
+        list.fruit_nav = true;
+        list.fruit_play_from = 2;
         list.get_name = queue_name;
         list.get_subtitle = queue_subtitle;
         list.action_callback = queue_action;
@@ -516,7 +531,7 @@ int fruit_otg_show(char *saved_path, size_t size, int *track_selection)
             break;
         if (selected >= 2)
         {
-            result = play_queue(selected - 2);
+            result = play_queue(selected - 2, true);
             if (result == GO_TO_WPS)
                 *track_selection = selected;
             break;

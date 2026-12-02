@@ -62,8 +62,10 @@ void action_set_page_play(bool page_play)
 
 static int wheel_transport_keys(int button)
 {
+    bool play_transport = !page_owns_play ||
+                          wheel_transport_pressed == BUTTON_PLAY;
     const int transport = BUTTON_LEFT | BUTTON_RIGHT |
-                          (page_owns_play ? 0 : BUTTON_PLAY);
+                          (play_transport ? BUTTON_PLAY : 0);
     if (!(button & transport) ||
         (button & (SYS_EVENT | BUTTON_MULTIMEDIA | BUTTON_REDRAW | BUTTON_REMOTE)))
         return BUTTON_NONE;

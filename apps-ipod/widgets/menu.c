@@ -69,9 +69,11 @@
 #include "splash.h"
 #include "screens/settings/settings_help.h"
 #include "screens/settings/sound_settings.h"
+#include "screens/playback/cider.h"
 #include "screens/playback/quick_screen.h"
 #include "screens/playback/wps.h"
 #include "screens/shortcuts.h"
+#include "ui/native_theme_runtime.h"
 #include "ui/statusbar.h"
 
 #include "draw/icon_bitmaps.h"
@@ -1195,7 +1197,12 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
         }
         else
         {
-            action_set_page_play(voice_memos_plays(menu,
+            bool all_songs_play = ui_wheel_navigation() &&
+                                  fruit_menu_plays_all_songs(menu) &&
+                                  !(audio_status() & (AUDIO_STATUS_PLAY |
+                                                      AUDIO_STATUS_RECORD)) &&
+                                  !cider_active();
+            action_set_page_play(all_songs_play || voice_memos_plays(menu,
                 current_subitems_count ?
                 menu->submenus[get_menu_selection(lists.selected_item, menu)] :
                 NULL));
@@ -1309,7 +1316,27 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
         else if (action == ACTION_TREE_WPS)
         {
             int status = audio_status();
-            if (menu == fruit_menu_root() && (status & AUDIO_STATUS_PLAY))
+            if (ui_wheel_navigation() && fruit_menu_plays_all_songs(menu) &&
+                !(status & (AUDIO_STATUS_PLAY | AUDIO_STATUS_RECORD)) &&
+                !cider_active())
+            {
+                int row = get_menu_selection(lists.selected_item, menu);
+                bool opened = false;
+                int return_value = fruit_menu_play_all_songs(&opened);
+                if (return_value != 0)
+                {
+                    ret = return_value;
+                    done = true;
+                }
+                else if (opened)
+                {
+                    init_menu_lists(menu, &lists, row, false, vps,
+                                    buf, sizeof buf);
+                    old_audio_status = audio_status();
+                    redraw_lists = true;
+                }
+            }
+            else if (menu == fruit_menu_root() && (status & AUDIO_STATUS_PLAY))
             {
                 wps_do_action(status & AUDIO_STATUS_PAUSE ? WPS_PLAY : WPS_PAUSE,
                               false);

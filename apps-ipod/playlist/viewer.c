@@ -12,6 +12,7 @@
  * Kevin Ferrare 2005/10/16
  * multi-screen support, rewrote a lot of code
  */
+#include "screens/playback/cider.h"
 #include "screens/playback/track_info.h"
 #include <string.h>
 #include "playlist.h"
@@ -1379,15 +1380,28 @@ enum playlist_viewer_result playlist_viewer_ex(const char* filename,
 
         /* Timeout so we can determine if play status has changed */
         bool res;
+        int status = audio_status();
+        bool fruit_media_play = ui_wheel_navigation() &&
+                                !list_select_active() &&
+                                viewer.moving_track < 0 &&
+                                viewer.num_tracks > 0 &&
+                                !cider_active() &&
+                                !(status & AUDIO_STATUS_RECORD) &&
+                                (!(status & AUDIO_STATUS_PLAY) ||
+                                 (status & AUDIO_STATUS_PAUSE));
+        action_set_page_play(fruit_media_play);
         if (viewer.fruit_saved)
         {
             int timeout = list_do_action_timeout(&playlist_lists, HZ / 2);
-            button = fruit_list_action(get_action(CONTEXT_TREE | CONTEXT_FRUIT_NAV, timeout), NULL);
+            button = get_action(CONTEXT_TREE | CONTEXT_FRUIT_NAV, timeout);
+            if (!(fruit_media_play && button == ACTION_TREE_WPS))
+                button = fruit_list_action(button, NULL);
             res = gui_synclist_do_button(&playlist_lists, &button);
         }
         else
             res = list_do_action(list_select_context(CONTEXT_TREE | CONTEXT_FRUIT_NAV), HZ/2,
                                  &playlist_lists, &button);
+        action_set_page_play(false);
         /* during moving, another redraw is going to be needed,
          * since viewer.selected_track is updated too late (after the first draw)
          * drawing the moving item needs it */
@@ -1433,6 +1447,39 @@ enum playlist_viewer_result playlist_viewer_ex(const char* filename,
         switch (button)
         {
             case ACTION_TREE_WPS:
+                if (fruit_media_play)
+                {
+                    struct playlist_entry *current_track =
+                        playlist_buffer_get_track(&viewer.buffer,
+                                                  viewer.selected_track);
+                    if (!global_settings.party_mode && !viewer.playlist)
+                    {
+                        playlist_start(current_track->index, 0, 0);
+                        ret = PLAYLIST_VIEWER_OK;
+                        exit = true;
+                        break;
+                    }
+                    if (!global_settings.party_mode &&
+                        (viewer.fruit_saved || warn_on_pl_erase()))
+                    {
+                        int start_index = current_track->index;
+                        int ret_val = playlist_set_current(viewer.playlist);
+                        viewer.playlist = NULL;
+                        if (!ret_val)
+                        {
+                            if (global_settings.shuffle_mode)
+                                start_index = playlist_shuffle(current_tick,
+                                                               start_index);
+                            playlist_start(start_index, 0, 0);
+                            if (viewer.initial_selection)
+                                *(viewer.initial_selection) =
+                                    viewer.selected_track;
+                        }
+                        goto exit;
+                    }
+                    break;
+                }
+                /* fall through */
             case ACTION_STD_CANCEL:
             {
                 if (viewer.moving_track >= 0)

@@ -23,6 +23,11 @@ bool fruit_menu_owns(const struct menu_item_ex *menu);
 /* Whether `menu` is any menu of the stock tree, which shows every row
  * whatever Settings Mode is. */
 bool fruit_menu_is_stock(const struct menu_item_ex *menu);
+/* Whether short Play/Pause while stopped starts All Songs on `menu`. */
+bool fruit_menu_plays_all_songs(const struct menu_item_ex *menu);
+/* Start All Songs in library order (honouring Shuffle and Repeat) and open
+ * Now Playing. Sets *opened false on an empty library without changing page. */
+int fruit_menu_play_all_songs(bool *opened);
 enum list_pane_kind fruit_menu_item_pane(const struct menu_item_ex *menu,
                                          const struct menu_item_ex *item,
                                          int *art);
