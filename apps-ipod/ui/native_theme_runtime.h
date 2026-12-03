@@ -33,6 +33,10 @@ void ui_theme_current_font_path(enum ui_font_role role, char *path,
                                 size_t size);
 void ui_theme_apply_settings(void);
 bool ui_theme_set(const char *name, bool fallback);
+/* Temporarily activate built-in theme `id` without altering saved settings.
+ * Pair every true return with ui_theme_override_pop(). */
+bool ui_theme_override_push(enum ui_theme_builtin_id id);
+void ui_theme_override_pop(void);
 int ui_theme_choose(void);
 
 /* The stock menu tree uses the click wheel for navigation. */

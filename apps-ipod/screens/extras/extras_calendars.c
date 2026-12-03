@@ -2686,6 +2686,8 @@ int extras_calendars(void)
     calendar_ics_load();
     ical_scan(idx, ICAL_DIR);
 
+    bool scrim_override = !strcmp(ui_theme_active_name(), "scrim") &&
+                          ui_theme_override_push(UI_THEME_FRUIT_COMPANY);
     ui_scene_open_page(&scene, "calendars-list-push");
     gui_synclist_init(&list, row_name, idx, false, 1, NULL);
     gui_synclist_set_title(&list, str(LANG_EXTRAS_CALENDARS), Icon_NOICON);
@@ -2738,6 +2740,11 @@ int extras_calendars(void)
     gui_synclist_scroll_stop(&list);
     ui_scene_close_modal(&scene, ret == 0, "calendars-list-pop");
     viewportmanager_theme_undo(SCREEN_MAIN, false);
+    if (scrim_override)
+    {
+        extras_bar_release();
+        ui_theme_override_pop();
+    }
     core_put_data_pinned(idx);
     core_free(handle);
     return ret;

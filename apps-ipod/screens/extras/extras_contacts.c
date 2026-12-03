@@ -1577,6 +1577,8 @@ int extras_contacts(void)
     struct vcard_contact *vc = (struct vcard_contact *)(p + 1);
 
     scan_and_sort(cs);
+    bool scrim_override = !strcmp(ui_theme_active_name(), "scrim") &&
+                          ui_theme_override_push(UI_THEME_FRUIT_COMPANY);
     push_current_activity(ACTIVITY_TEXTVIEWER);
     sub_font = ui_theme_current_font_load(UI_FONT_BODY,
                                           global_settings.glyphs_to_cache);
@@ -1588,6 +1590,11 @@ int extras_contacts(void)
         font_unload(sub_font);
     sub_font = -1;
     pop_current_activity();
+    if (scrim_override)
+    {
+        extras_bar_release();
+        ui_theme_override_pop();
+    }
 
     core_put_data_pinned(cs);
     core_free(handle);

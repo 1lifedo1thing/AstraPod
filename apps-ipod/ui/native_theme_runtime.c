@@ -18,6 +18,7 @@
 #endif
 #include "widgets/list.h"
 #include "widgets/yesno.h"
+#include "menu_pane.h"
 #include "native_theme_runtime.h"
 #include <limits.h>
 #include <stdio.h>
@@ -28,7 +29,32 @@
 
 static int current_theme;
 static char current_name[UI_THEME_NAME_MAX] = "scrim";
+static int override_theme;
+static char override_name[UI_THEME_NAME_MAX];
+static int override_depth;
 static unsigned generation;
+
+static int active_theme_handle(void)
+{
+    return override_theme > 0 ? override_theme : current_theme;
+}
+
+static void apply_active_palette(void)
+{
+    int handle = active_theme_handle();
+    if (handle > 0)
+    {
+        struct ui_theme *tokens = core_get_data_pinned(handle);
+        lcd_set_glyph_palette(tokens->color, UI_COLOR_COUNT);
+        core_put_data_pinned(tokens);
+    }
+    else
+    {
+        struct ui_theme scrim;
+        ui_theme_builtin(&scrim, UI_THEME_SCRIM);
+        lcd_set_glyph_palette(scrim.color, UI_COLOR_COUNT);
+    }
+}
 
 static bool valid_name(const char *name, size_t len)
 {
@@ -128,7 +154,7 @@ static bool select_theme(const char *name, bool fallback)
         }
         else
             valid = theme_from_file(tokens, name) && theme_has_fonts(tokens);
-        if (valid)
+        if (valid && override_theme <= 0)
             lcd_set_glyph_palette(tokens->color, UI_COLOR_COUNT);
         core_put_data_pinned(tokens);
         if (!valid)
@@ -141,7 +167,8 @@ static bool select_theme(const char *name, bool fallback)
         core_free(current_theme);
     current_theme = replacement > 0 ? replacement : 0;
     snprintf(current_name, sizeof current_name, "%s", valid ? name : "scrim");
-    ++generation;
+    if (override_theme <= 0)
+        ++generation;
 
     if (!valid)
     {
@@ -191,16 +218,60 @@ bool ui_theme_set(const char *name, bool fallback)
     return applied;
 }
 
+bool ui_theme_override_push(enum ui_theme_builtin_id id)
+{
+    const char *name = ui_theme_builtin_name(id);
+    if (!name)
+        return false;
+    if (override_depth > 0)
+    {
+        ++override_depth;
+        return true;
+    }
+    int handle = core_alloc_free_space(sizeof(struct ui_theme));
+    if (handle <= 0)
+        return false;
+    struct ui_theme *tokens = core_get_data_pinned(handle);
+    ui_theme_builtin(tokens, id);
+    lcd_set_glyph_palette(tokens->color, UI_COLOR_COUNT);
+    core_put_data_pinned(tokens);
+    override_theme = handle;
+    snprintf(override_name, sizeof override_name, "%s", name);
+    override_depth = 1;
+    ++generation;
+    settings_apply_display_colors();
+    viewportmanager_theme_changed(THEME_STATUSBAR | THEME_UI_VIEWPORT);
+    return true;
+}
+
+void ui_theme_override_pop(void)
+{
+    if (override_depth <= 0)
+        return;
+    if (--override_depth > 0)
+        return;
+    if (override_theme > 0)
+        override_theme = core_free(override_theme);
+    override_name[0] = '\0';
+    apply_active_palette();
+    ++generation;
+    if (!menu_pane_themed())
+        menu_pane_page(false);
+    settings_apply_display_colors();
+    viewportmanager_theme_changed(THEME_STATUSBAR | THEME_UI_VIEWPORT);
+}
+
 const char *ui_theme_active_name(void)
 {
-    return current_name;
+    return override_theme > 0 ? override_name : current_name;
 }
 
 void ui_theme_snapshot(struct ui_theme *out)
 {
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         *out = *theme;
         core_put_data_pinned(theme);
     }
@@ -215,9 +286,10 @@ unsigned ui_theme_generation(void)
 
 unsigned ui_theme_metric(enum ui_metric_role role)
 {
-    if (current_theme <= 0)
+    int handle = active_theme_handle();
+    if (handle <= 0)
         return ui_theme_builtin_metric(role);
-    struct ui_theme *theme = core_get_data_pinned(current_theme);
+    struct ui_theme *theme = core_get_data_pinned(handle);
     unsigned value = theme->metric[role];
     core_put_data_pinned(theme);
     return value;
@@ -229,9 +301,10 @@ unsigned ui_theme_rgb565(enum ui_color_role role)
     album_palette_snapshot(&palette);
 
     uint32_t rgb;
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         rgb = ui_theme_color(theme, role, &palette);
         core_put_data_pinned(theme);
     }
@@ -244,10 +317,11 @@ unsigned ui_theme_duration(unsigned frames)
 {
     if (!global_settings.animations)
         return 0;
-    if (current_theme <= 0)
+    int handle = active_theme_handle();
+    if (handle <= 0)
         return frames;
 
-    struct ui_theme *theme = core_get_data_pinned(current_theme);
+    struct ui_theme *theme = core_get_data_pinned(handle);
     unsigned scale = theme->motion_scale;
     core_put_data_pinned(theme);
     return ((uint64_t)frames * scale + UI_THEME_MOTION_ONE / 2) / UI_THEME_MOTION_ONE;
@@ -257,9 +331,10 @@ unsigned ui_theme_motion(enum ui_motion_role role, unsigned frames,
                          unsigned base)
 {
     unsigned motion = UI_MOTION_DEFAULT;
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         motion = theme->motion[role];
         core_put_data_pinned(theme);
     }
@@ -271,9 +346,10 @@ unsigned ui_theme_motion(enum ui_motion_role role, unsigned frames,
 unsigned ui_theme_style(enum ui_style_role role)
 {
     unsigned style = 0;
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         style = theme->style[role];
         core_put_data_pinned(theme);
     }
@@ -293,9 +369,10 @@ bool ui_theme_ultra(void)
 unsigned ui_theme_easing(void)
 {
     unsigned easing = UI_EASE_CUBIC;
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         easing = theme->easing;
         core_put_data_pinned(theme);
     }
@@ -322,9 +399,10 @@ int ui_theme_font_load(const struct ui_theme *theme, enum ui_font_role role, int
 
 void ui_theme_current_font_path(enum ui_font_role role, char *path, size_t size)
 {
-    if (current_theme > 0)
+    int handle = active_theme_handle();
+    if (handle > 0)
     {
-        struct ui_theme *theme = core_get_data_pinned(current_theme);
+        struct ui_theme *theme = core_get_data_pinned(handle);
         theme_font_path(path, size, theme->font[role], role);
         core_put_data_pinned(theme);
     }
