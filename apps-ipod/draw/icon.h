@@ -60,14 +60,21 @@ enum themable_icons {
     Icon_Book,
     Icon_Lyrics,
     Icon_Video,
+
+    /* Keep the enum wide enough for ICON_GLYPH() under ARM -fshort-enums. */
+    Icon_Glyph_Base = 0x10000,
+    Icon_Glyph_Max  = 0x1ffff,
 };
 
 /* A row that names its own glyph in the theme's icon font: ICON_GLYPH(cp)
  * draws codepoint cp. */
-#define ICON_GLYPH_BASE 0x10000
+#define ICON_GLYPH_BASE Icon_Glyph_Base
 #define ICON_GLYPH(cp) ((enum themable_icons)(ICON_GLYPH_BASE + (cp)))
 #define ICON_IS_GLYPH(icon) ((int)(icon) >= ICON_GLYPH_BASE)
 #define ICON_GLYPH_CODE(icon) ((int)(icon) - ICON_GLYPH_BASE)
+
+_Static_assert(sizeof(enum themable_icons) >= 4,
+               "enum themable_icons must hold ICON_GLYPH() codepoints");
 
 /*
  * Draws a cursor at a given position, if th

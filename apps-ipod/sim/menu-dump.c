@@ -115,6 +115,26 @@ static void dump_roots(FILE *out, bool pixels)
     {
         path[0] = '\0';
         walk(out, "home", &root_menu_, path, 0, true);
+        int count = 0;
+        struct menu_table *opts = root_menu_get_options(&count);
+        if (count > 0)
+        {
+            const struct menu_item_ex *items[64];
+            int n = count < (int)(sizeof(items) / sizeof(*items)) ?
+                    count : (int)(sizeof(items) / sizeof(*items));
+            for (int i = 0; i < n; i++)
+                items[i] = opts[i].item;
+            struct menu_callback_with_desc desc = {
+                NULL, ID2P(LANG_ROCKBOX_TITLE), Icon_Rockbox,
+            };
+            struct menu_item_ex all_home = {
+                .flags = MT_MENU | MENU_ITEM_COUNT(n) | MENU_HAS_DESC,
+                .submenus = items,
+                .callback_and_desc = &desc,
+            };
+            path[0] = '\0';
+            walk(out, "home_all", &all_home, path, 0, true);
+        }
         push_activity_without_refresh(ACTIVITY_SETTINGS);
     }
     for (unsigned i = 0; i < sizeof(roots) / sizeof(*roots); i++)
