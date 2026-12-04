@@ -219,12 +219,26 @@ static unsigned char ints_msk[6];
 volatile unsigned int ipod6g_rtc_alarm_events;
 volatile uint32_t ipod6g_pmu_wake_status;
 static volatile bool sleep_capture_pmu;
+#ifndef BOOTLOADER
+static struct semaphore pmu_sleep_irq_done;
+#endif
 
 void ipod6g_pmu_capture_sleep_irq(bool pending)
 {
     ipod6g_pmu_wake_status = 0;
     sleep_capture_pmu = pending;
 }
+
+#ifndef BOOTLOADER
+void ipod6g_pmu_wait_sleep_irq(void)
+{
+    long deadline = current_tick + HZ / 5;
+    while (sleep_capture_pmu && TIME_BEFORE(current_tick, deadline))
+        semaphore_wait(&pmu_sleep_irq_done, HZ / 10);
+    if (sleep_capture_pmu)
+        sleep_capture_pmu = false;
+}
+#endif
 #endif
 
 static void pmu_eint_isr(struct eic_handler*);
@@ -323,7 +337,9 @@ static void NORETURN_ATTR pmu_thread(void)
                         ((uint32_t)ints[1] << 8) |
                         ((uint32_t)ints[3] << 16) |
                         ((uint32_t)ints[5] << 24);
+#ifdef BOOTLOADER
                     sleep_capture_pmu = false;
+#endif
                 }
 #endif
 
@@ -339,6 +355,13 @@ static void NORETURN_ATTR pmu_thread(void)
                 if (ints[5] & ~ints_msk[5]) pmu_read_inputs_gpio();
 
                 eint_register(&pmu_eint);
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+                if (sleep_irq)
+                {
+                    sleep_capture_pmu = false;
+                    semaphore_release(&pmu_sleep_irq_done);
+                }
+#endif
                 break;
 
             case SYS_TIMEOUT:
@@ -352,6 +375,9 @@ void pmu_init(void)
 {
     mutex_init(&pmu_adc_mutex);
     queue_init(&pmu_queue, false);
+#if defined(IPOD_6G) && !defined(BOOTLOADER)
+    semaphore_init(&pmu_sleep_irq_done, 1, 0);
+#endif
 
     create_thread(pmu_thread,
             pmu_thread_stack, sizeof(pmu_thread_stack), 0,

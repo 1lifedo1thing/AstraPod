@@ -357,10 +357,33 @@ enter_source = """
 #define WHEEL_WAKE 2u
 #define IRQ_EXT0 0
 #define IRQ_EXT3 3
+#define IRQ_USB_FUNC 19
+#define HAVE_MIKEY_REMOTE
 #define PCF5063X_REG_OOCWAKE 0
 #define PCF5063X_REG_OOCSTAT 0
-#define PCF5063X_INT4_LOWBAT 1u
-#define PCF5063X_INT4_LOWSYS 2u
+#define PCF5063X_INT1_ADPINS 0x01u
+#define PCF5063X_INT1_USBINS 0x04u
+#define PCF5063X_INT1_ALARM 0x40u
+#define PCF5063X_INT2_ONKEYR 0x01u
+#define PCF5063X_INT2_ONKEYF 0x02u
+#define PCF5063X_INT2_EXTON1R 0x04u
+#define PCF5063X_INT2_EXTON1F 0x08u
+#define PCF5063X_INT2_EXTON2R 0x10u
+#define PCF5063X_INT2_EXTON2F 0x20u
+#define PCF5063X_INT2_EXTON3R 0x40u
+#define PCF5063X_INT2_EXTON3F 0x80u
+#define PCF5063X_INT4_LOWBAT 0x01u
+#define PCF5063X_INT4_LOWSYS 0x02u
+#define PCF50635_INT6_GPIO2 0x02u
+#define PMU_WAKE_INT1_OTHER (PCF5063X_INT1_USBINS | PCF5063X_INT1_ADPINS | \\
+                             PCF5063X_INT1_ALARM)
+#define PMU_WAKE_INT2_ONKEY (PCF5063X_INT2_ONKEYR | PCF5063X_INT2_ONKEYF)
+#define PMU_WAKE_INT2_OTHER (PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F | \\
+                             PCF5063X_INT2_EXTON2R | PCF5063X_INT2_EXTON2F | \\
+                             PCF5063X_INT2_EXTON3R | PCF5063X_INT2_EXTON3F)
+#define PMU_WAKE_INT4_OTHER (PCF5063X_INT4_LOWBAT | PCF5063X_INT4_LOWSYS)
+#define PMU_WAKE_INT6_OTHER PCF50635_INT6_GPIO2
+#define REMOTE_WAKE_DEBOUNCE_TICKS (HZ / 4)
 #define Q_STORAGE_PRE_WAKE 1
 #define TEST_ALARM_SECONDS 60
 
@@ -416,6 +439,9 @@ static bool mock_eligible = true;
 static bool mock_battery_safe = true;
 static bool mock_lcd_active = true;
 static bool mock_hold;
+static bool mock_mikey_supported;
+static bool mock_headphones;
+static bool mock_mikey_prepare_result = true;
 static unsigned long mock_activity = 1;
 static int seq;
 static int lcd_sleep_seq;
@@ -424,8 +450,23 @@ static int ata_suspend_seq;
 static int soc_suspend_seq;
 static int prepare_calls;
 static int ata_suspend_calls;
+static int ata_resume_calls;
+static int lcd_awake_calls;
 static int soc_suspend_calls;
 static int wake_note_calls;
+static int mikey_prepare_calls;
+static int mikey_resume_calls;
+static bool last_mikey_resume_reset;
+static int pmu_wait_calls;
+static int reset_buttons_calls;
+static bool logged_mikey_sleep;
+static unsigned int logged_remote_rejects;
+static uint32_t script_wake[4];
+static uint32_t script_pmu[4];
+static bool script_jack_after_wake[4];
+static int script_len;
+static int script_idx;
+static int abort_debounce_at_tick = -1;
 static bool abort_in_prepare;
 
 static bool ipod6g_sleep_eligible(void) { return mock_eligible; }
@@ -434,6 +475,18 @@ static bool battery_level_safe(void) { return mock_battery_safe; }
 static bool lcd_active(void) { return mock_lcd_active; }
 static bool is_backlight_on(bool ignore) { (void)ignore; return true; }
 static bool button_hold(void) { return mock_hold; }
+static bool mikey_supported(void) { return mock_mikey_supported; }
+static bool headphones_inserted(void) { return mock_headphones; }
+static bool mikey_sleep_prepare(void)
+{
+    mikey_prepare_calls++;
+    return mock_mikey_prepare_result && mock_headphones;
+}
+static void mikey_sleep_resume(bool reset_chip)
+{
+    mikey_resume_calls++;
+    last_mikey_resume_reset = reset_chip;
+}
 static unsigned long ipod6g_sleep_activity(void) { return mock_activity; }
 static void ipod6g_sleep_note_activity(void) { wake_note_calls++; mock_activity++; }
 static void ipod6g_wheel_ignore_play_touch(bool ignore) { (void)ignore; }
@@ -448,36 +501,65 @@ static void backlight_hw_on(void) {}
 static void backlight_on(void) {}
 static int backlight_get_current_timeout(void) { return 10; }
 static void lcd_sleep(void) { lcd_sleep_seq = ++seq; mock_lcd_active = false; }
-static void lcd_awake(void) { mock_lcd_active = true; }
-static void sleep(unsigned ticks) { current_tick += ticks; }
+static void lcd_awake(void) { lcd_awake_calls++; mock_lcd_active = true; }
+static void sleep(unsigned ticks)
+{
+    current_tick += ticks;
+    if (abort_debounce_at_tick >= 0 && current_tick >= abort_debounce_at_tick)
+    {
+        abort_debounce_at_tick = -1;
+        mock_activity++;
+    }
+}
 static void battery_read_info(int *mv, int *pct) { *mv = 4000; *pct = 80; }
 static time_t sleep_rtc_read(void) { return 1000; }
 static bool ipod6g_ata_suspend(void) { ata_suspend_calls++; ata_suspend_seq = ++seq; return true; }
-static void ipod6g_ata_resume(void) {}
+static void ipod6g_ata_resume(void) { ata_resume_calls++; }
 static int read_pmu_reg(int reg) { (void)reg; return 0; }
 static int disable_interrupt_save(int mask) { (void)mask; return 0; }
 static void restore_interrupt(int flags) { (void)flags; }
 static void ipod6g_wheel_suspend(void) {}
 static void capture_sleep_irqs(struct sleep_irq_trace *t) { (void)t; }
+static uint32_t pending_pmu_status;
 static enum ipod6g_soc_sleep_result s5l8702_suspend(uint32_t *resume_at)
 {
     soc_suspend_calls++;
     soc_suspend_seq = ++seq;
     *resume_at = USEC_TIMER;
+    if (script_idx < script_len)
+    {
+        VIC0RAWINTR = script_wake[script_idx];
+        pending_pmu_status = script_pmu[script_idx];
+        mock_headphones = script_jack_after_wake[script_idx];
+        script_idx++;
+    }
     return IPOD6G_SOC_RESUMED;
 }
-static void ipod6g_pmu_capture_sleep_irq(bool pending) { (void)pending; }
-static void ipod6g_sleep_reset_buttons(void) {}
+static void ipod6g_pmu_capture_sleep_irq(bool pending)
+{
+    ipod6g_pmu_wake_status = 0;
+    if (!pending)
+        pending_pmu_status = 0;
+}
+static void ipod6g_pmu_wait_sleep_irq(void)
+{
+    pmu_wait_calls++;
+    ipod6g_pmu_wake_status = pending_pmu_status;
+}
+static void ipod6g_sleep_reset_buttons(void) { reset_buttons_calls++; }
 static void ipod6g_wheel_resume(bool consume) { (void)consume; }
 static bool ipod6g_sleep_battery_critical(void) { return false; }
 static void sys_poweroff(void) {}
 static void storage_post_event(int ev, int data) { (void)ev; (void)data; }
 static void log_wake(enum ipod6g_sleep_reason r, enum ipod6g_soc_sleep_result res,
                      time_t before, time_t after, int mv, int pct, uint32_t wake,
-                     uint32_t frame_us, const struct sleep_irq_trace *t)
+                     uint32_t frame_us, bool mikey_sleep,
+                     unsigned int remote_rejects, const struct sleep_irq_trace *t)
 {
     (void)r; (void)res; (void)before; (void)after; (void)mv; (void)pct;
     (void)wake; (void)frame_us; (void)t;
+    logged_mikey_sleep = mikey_sleep;
+    logged_remote_rejects = remote_rejects;
 }
 static void (*sleep_prepare_callback)(void);
 """
@@ -485,6 +567,8 @@ static void (*sleep_prepare_callback)(void);
 for name in (
     "ipod6g_sleep_set_prepare_callback",
     "sleep_wake_aborted",
+    "sleep_wake_is_onkey_only",
+    "sleep_reject_onkey_wake",
     "ipod6g_sleep_enter",
 ):
     enter_source += extract_fn(sleep_c, name)
@@ -500,14 +584,29 @@ static void mock_prepare(void)
 
 static void reset_enter(void)
 {
+    current_tick = 1000;
+    VIC0RAWINTR = 0;
+    ipod6g_pmu_wake_status = 0;
+    pending_pmu_status = 0;
     mock_eligible = true;
     mock_battery_safe = true;
     mock_lcd_active = true;
     mock_hold = false;
+    mock_mikey_supported = false;
+    mock_headphones = false;
+    mock_mikey_prepare_result = true;
     mock_activity = 1;
     seq = 0;
     lcd_sleep_seq = prepare_seq = ata_suspend_seq = soc_suspend_seq = 0;
-    prepare_calls = ata_suspend_calls = soc_suspend_calls = wake_note_calls = 0;
+    prepare_calls = ata_suspend_calls = ata_resume_calls = 0;
+    lcd_awake_calls = soc_suspend_calls = wake_note_calls = 0;
+    mikey_prepare_calls = mikey_resume_calls = pmu_wait_calls = 0;
+    reset_buttons_calls = 0;
+    last_mikey_resume_reset = false;
+    logged_mikey_sleep = false;
+    logged_remote_rejects = 0;
+    script_len = script_idx = 0;
+    abort_debounce_at_tick = -1;
     abort_in_prepare = false;
     ipod6g_sleep_set_prepare_callback(NULL);
 }
@@ -542,7 +641,102 @@ int main(void)
     assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
     assert(prepare_calls == 0 && ata_suspend_calls == 1 && soc_suspend_calls == 1);
 
-    puts("light_sleep_prepare_hook: all 4 cases PASS");
+    /* 5. ONKEY + jack present -> wait 250ms, wake cleanly, reset/re-arm Mikey. */
+    reset_enter();
+    mock_mikey_supported = true;
+    mock_headphones = true;
+    script_wake[0] = 1u << IRQ_EXT3;
+    script_pmu[0] = PCF5063X_INT2_ONKEYF << 8;
+    script_jack_after_wake[0] = true;
+    script_len = 1;
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_PLAY));
+    assert(soc_suspend_calls == 1);
+    assert(pmu_wait_calls == 1);
+    assert(current_tick == 1025); /* 250 ms debounce */
+    assert(mikey_prepare_calls == 1 && mikey_resume_calls == 1);
+    assert(last_mikey_resume_reset);
+    assert(logged_mikey_sleep && logged_remote_rejects == 0);
+    assert(reset_buttons_calls == 1 && lcd_awake_calls == 1 && ata_resume_calls == 1);
+
+    /* 6. ONKEY + jack empty -> wait 250ms, reject and go back to sleep without
+     * waking LCD or storage; subsequent wheel wake completes normally. */
+    reset_enter();
+    mock_mikey_supported = true;
+    mock_headphones = true;
+    script_wake[0] = 1u << IRQ_EXT3;
+    script_pmu[0] = PCF5063X_INT2_ONKEYR << 8;
+    script_jack_after_wake[0] = false; /* unplugged */
+    script_wake[1] = 1u << IRQ_EXT0;
+    script_pmu[1] = 0;
+    script_jack_after_wake[1] = false;
+    script_len = 2;
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+    assert(soc_suspend_calls == 2);
+    assert(pmu_wait_calls == 1);
+    assert(current_tick == 1025);
+    assert(ata_suspend_calls == 1 && ata_resume_calls == 1);
+    assert(lcd_awake_calls == 1 && mock_lcd_active);
+    assert(mikey_prepare_calls == 1 && mikey_resume_calls == 1);
+    assert(logged_mikey_sleep && logged_remote_rejects == 1);
+
+    /* 7. ONKEY + simultaneous wheel/USB/Hold/lowbat -> wake immediately, no 250ms wait. */
+    uint32_t combo_wakes[] = {
+        (1u << IRQ_EXT3) | (1u << IRQ_EXT0),
+        (1u << IRQ_EXT3) | (1u << IRQ_USB_FUNC),
+        1u << IRQ_EXT3,
+        1u << IRQ_EXT3,
+    };
+    uint32_t combo_pmus[] = {
+        PCF5063X_INT2_ONKEYF << 8,
+        PCF5063X_INT2_ONKEYF << 8,
+        (PCF5063X_INT2_ONKEYF << 8) | (PCF50635_INT6_GPIO2 << 24),
+        (PCF5063X_INT2_ONKEYF << 8) | PCF5063X_INT1_USBINS,
+    };
+    for (int i = 0; i < 4; i++)
+    {
+        reset_enter();
+        mock_mikey_supported = true;
+        mock_headphones = true;
+        script_wake[0] = combo_wakes[i];
+        script_pmu[0] = combo_pmus[i];
+        script_jack_after_wake[0] = false;
+        script_len = 1;
+        assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+        assert(soc_suspend_calls == 1);
+        assert(current_tick == 1000);
+        assert(logged_remote_rejects == 0);
+    }
+
+    /* 8. Activity during 250ms ONKEY debounce aborts rejection and wakes. */
+    reset_enter();
+    mock_mikey_supported = true;
+    mock_headphones = true;
+    script_wake[0] = 1u << IRQ_EXT3;
+    script_pmu[0] = PCF5063X_INT2_ONKEYF << 8;
+    script_jack_after_wake[0] = false;
+    script_len = 1;
+    abort_debounce_at_tick = 1010;
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+    assert(soc_suspend_calls == 1);
+    assert(current_tick == 1010);
+    assert(logged_remote_rejects == 0);
+
+    /* 9. Models without Mikey (!mikey_supported): never touch Mikey, never
+     * reject or delay ONKEY wakes even when jack is empty. */
+    reset_enter();
+    mock_mikey_supported = false;
+    mock_headphones = false;
+    script_wake[0] = 1u << IRQ_EXT3;
+    script_pmu[0] = PCF5063X_INT2_ONKEYF << 8;
+    script_jack_after_wake[0] = false;
+    script_len = 1;
+    assert(ipod6g_sleep_enter(IPOD6G_SLEEP_IDLE));
+    assert(soc_suspend_calls == 1);
+    assert(current_tick == 1000);
+    assert(mikey_prepare_calls == 0 && mikey_resume_calls == 0);
+    assert(!logged_mikey_sleep && logged_remote_rejects == 0);
+
+    puts("light_sleep_prepare_hook: all 9 cases PASS");
     return 0;
 }
 """

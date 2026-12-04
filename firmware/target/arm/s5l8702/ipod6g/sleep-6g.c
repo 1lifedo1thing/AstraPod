@@ -24,6 +24,9 @@
 #include "storage.h"
 #include "timefuncs.h"
 #include "usb.h"
+#ifdef HAVE_MIKEY_REMOTE
+#include "mikey-target.h"
+#endif
 #include "sleep-6g.h"
 
 #define WHEEL_GPIO 0x04
@@ -31,6 +34,17 @@
 #define WHEEL_EIC EIC_GROUP(WHEEL_GPIO)
 #define PMU_WAKE (1u << EIC_INDEX(GPIO_EINT_PMU))
 #define PMU_EIC EIC_GROUP(GPIO_EINT_PMU)
+
+#define PMU_WAKE_INT1_OTHER (PCF5063X_INT1_USBINS | PCF5063X_INT1_ADPINS | \
+                             PCF5063X_INT1_ALARM)
+#define PMU_WAKE_INT2_ONKEY (PCF5063X_INT2_ONKEYR | PCF5063X_INT2_ONKEYF)
+#define PMU_WAKE_INT2_OTHER (PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F | \
+                             PCF5063X_INT2_EXTON2R | PCF5063X_INT2_EXTON2F | \
+                             PCF5063X_INT2_EXTON3R | PCF5063X_INT2_EXTON3F)
+#define PMU_WAKE_INT4_OTHER (PCF5063X_INT4_LOWBAT | PCF5063X_INT4_LOWSYS)
+#define PMU_WAKE_INT6_OTHER PCF50635_INT6_GPIO2
+
+#define REMOTE_WAKE_DEBOUNCE_TICKS (HZ / 4) /* 250 ms, matching stock 2.0.5 */
 
 #define LOG_DIR ROCKBOX_DIR "/logs"
 #define TEST_ALARM_SECONDS 60
@@ -234,6 +248,7 @@ static void log_wake(enum ipod6g_sleep_reason reason,
                      enum ipod6g_soc_sleep_result result,
                      time_t before, time_t after, int before_mv,
                      int before_pct, uint32_t wake, uint32_t frame_us,
+                     bool mikey_sleep, unsigned int remote_rejects,
                      const struct sleep_irq_trace *trace)
 {
     int after_pct, after_mv;
@@ -249,6 +264,12 @@ static void log_wake(enum ipod6g_sleep_reason reason,
     unsigned int int1 = pmu & 0xff;
     unsigned int int2 = (pmu >> 8) & 0xff;
     unsigned int int6 = pmu >> 24;
+#ifdef HAVE_MIKEY_REMOTE
+    bool mikey_on = mikey_supported();
+#else
+    bool mikey_on = false;
+#endif
+    bool onkey = !!(int2 & PMU_WAKE_INT2_ONKEY);
     fdprintf(fd, "reason=%d slept=%d soc_result=%d rtc_before=%ld rtc_after=%ld "
              "battery_before_pct=%d battery_before_mv=%d "
              "battery_after_pct=%d battery_after_mv=%d "
@@ -264,16 +285,19 @@ static void log_wake(enum ipod6g_sleep_reason reason,
              (unsigned long)frame_us);
     if (result == IPOD6G_SOC_RESUMED)
         fdprintf(fd, " wake_irq_to_frame_us=%lu wake_wheel=%d wake_hold=%d"
-                 " wake_usb=%d wake_rtc=%d",
+                 " wake_usb=%d wake_rtc=%d wake_remote=%d"
+                 " mikey_sleep=%d remote_reject=%u",
                  (unsigned long)frame_us,
                  !!((wake & (1u << IRQ_EXT0)) ||
-                    (int2 & (PCF5063X_INT2_ONKEYR | PCF5063X_INT2_ONKEYF |
-                             PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F))),
+                    (int2 & (PCF5063X_INT2_EXTON1R | PCF5063X_INT2_EXTON1F)) ||
+                    (!mikey_on && onkey)),
                  !!(int6 & PCF50635_INT6_GPIO2),
                  !!((wake & (1u << IRQ_USB_FUNC)) ||
                     (int1 & PCF5063X_INT1_USBINS) ||
                     (int2 & PCF5063X_INT2_EXTON2R)),
-                 !!(int1 & PCF5063X_INT1_ALARM));
+                 !!(int1 & PCF5063X_INT1_ALARM),
+                 mikey_on && onkey,
+                 mikey_sleep, remote_rejects);
     if (trace)
     {
         fdprintf(fd, " oocwake=%d oocstat=%d vic_before=%08lx"
@@ -309,6 +333,53 @@ static bool sleep_wake_aborted(unsigned long activity, bool hold_initial)
            button_hold() != hold_initial;
 }
 
+static bool sleep_wake_is_onkey_only(uint32_t wake, uint32_t pmu)
+{
+    unsigned int int1 = pmu & 0xff;
+    unsigned int int2 = (pmu >> 8) & 0xff;
+    unsigned int int4 = (pmu >> 16) & 0xff;
+    unsigned int int6 = pmu >> 24;
+
+    if (!(int2 & PMU_WAKE_INT2_ONKEY))
+        return false;
+    if ((wake & ((1u << IRQ_EXT0) | (1u << IRQ_USB_FUNC))) ||
+        (int1 & PMU_WAKE_INT1_OTHER) ||
+        (int2 & PMU_WAKE_INT2_OTHER) ||
+        (int4 & PMU_WAKE_INT4_OTHER) ||
+        (int6 & PMU_WAKE_INT6_OTHER))
+        return false;
+    return true;
+}
+
+/* Qualify a PMU ONKEY-only wake against headphone unplug (stock 2.0.5):
+ * wait 250 ms and sample headphone detect (PDAT10 bit 6). An empty jack
+ * rejects the wake to return to sleep; a plug completes the wake. */
+static bool sleep_reject_onkey_wake(uint32_t wake, uint32_t pmu,
+                                    unsigned long activity, bool hold_initial)
+{
+#ifdef HAVE_MIKEY_REMOTE
+    if (!mikey_supported() || !sleep_wake_is_onkey_only(wake, pmu))
+        return false;
+
+    long deadline = current_tick + REMOTE_WAKE_DEBOUNCE_TICKS;
+    while (TIME_BEFORE(current_tick, deadline))
+    {
+        if (sleep_wake_aborted(activity, hold_initial))
+            return false;
+        sleep(1);
+    }
+    if (sleep_wake_aborted(activity, hold_initial))
+        return false;
+    return !headphones_inserted();
+#else
+    (void)wake;
+    (void)pmu;
+    (void)activity;
+    (void)hold_initial;
+    return false;
+#endif
+}
+
 bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
 {
     const bool test = reason == IPOD6G_SLEEP_TEST;
@@ -317,9 +388,11 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
     enum ipod6g_soc_sleep_result result = IPOD6G_SOC_NOT_ATTEMPTED;
     bool slept = false, panel_sleep = false, attempted = false;
     bool backlight_faded = false, wake_aborted = false;
+    bool mikey_paused = false, mikey_sleep = false;
     bool lcd_was_active = lcd_active();
     bool backlight_was_on = is_backlight_on(true);
     bool hold_initial = button_hold();
+    unsigned int remote_rejects = 0;
     uint32_t wake = 0, resume_at = 0;
     int before_mv, before_pct;
     time_t before = -1;
@@ -400,41 +473,67 @@ bool ipod6g_sleep_enter(enum ipod6g_sleep_reason reason)
         trace.oocstat = read_pmu_reg(PCF5063X_REG_OOCSTAT);
     }
 
-    int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
-    /* PMU's active-low handler is removed while its thread drains IRQs. */
-    if (!sleep_wake_aborted(activity, hold_initial) && !lcd_active() &&
-        (EIC_INTEN(PMU_EIC) & PMU_WAKE))
+#ifdef HAVE_MIKEY_REMOTE
+    if (mikey_supported() && !sleep_wake_aborted(activity, hold_initial))
     {
-        uint32_t wheel_enable = EIC_INTEN(WHEEL_EIC);
-        EIC_INTEN(WHEEL_EIC) = 0;
-        ipod6g_wheel_suspend();
-        if (test)
-            trace.parked = EIC_INTSTAT(WHEEL_EIC);
-
-        /* Stock clears the edge latches after arming the wake sources.
-         * Clear only the wheel bit, leaving unrelated pending sources. */
-        EIC_INTEN(WHEEL_EIC) = WHEEL_WAKE;
-        if (test)
-            trace.armed = EIC_INTSTAT(WHEEL_EIC);
-        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
-        if (test)
-            capture_sleep_irqs(&trace);
-        attempted = true;
-        result = s5l8702_suspend(&resume_at);
-        slept = result == IPOD6G_SOC_RESUMED;
-        wake = VIC0RAWINTR;
-        ipod6g_pmu_capture_sleep_irq(wake & (1u << IRQ_EXT3));
-
-        EIC_INTEN(WHEEL_EIC) = wheel_enable;
-        EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
-        ipod6g_sleep_reset_buttons();
-        ipod6g_wheel_resume(reason == IPOD6G_SLEEP_PLAY ||
-                            (slept && (wake & ((1u << IRQ_EXT0) |
-                                               (1u << IRQ_EXT3)))));
+        mikey_sleep = mikey_sleep_prepare();
+        mikey_paused = true;
     }
-    else if (sleep_wake_aborted(activity, hold_initial))
-        wake_aborted = true;
-    restore_interrupt(flags);
+#endif
+
+    while (1)
+    {
+        bool iter_attempted = false, iter_slept = false;
+        int flags = disable_interrupt_save(IRQ_FIQ_STATUS);
+        /* PMU's active-low handler is removed while its thread drains IRQs. */
+        if (!sleep_wake_aborted(activity, hold_initial) && !lcd_active() &&
+            (EIC_INTEN(PMU_EIC) & PMU_WAKE))
+        {
+            uint32_t wheel_enable = EIC_INTEN(WHEEL_EIC);
+            EIC_INTEN(WHEEL_EIC) = 0;
+            ipod6g_wheel_suspend();
+            if (test)
+                trace.parked = EIC_INTSTAT(WHEEL_EIC);
+
+            /* Stock clears the edge latches after arming the wake sources.
+             * Clear only the wheel bit, leaving unrelated pending sources. */
+            EIC_INTEN(WHEEL_EIC) = WHEEL_WAKE;
+            if (test)
+                trace.armed = EIC_INTSTAT(WHEEL_EIC);
+            EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+            if (test)
+                capture_sleep_irqs(&trace);
+            attempted = iter_attempted = true;
+            enum ipod6g_soc_sleep_result iter_result =
+                s5l8702_suspend(&resume_at);
+            iter_slept = iter_result == IPOD6G_SOC_RESUMED;
+            if (iter_slept || !slept)
+                result = iter_result;
+            if (iter_slept)
+                slept = true;
+            wake = VIC0RAWINTR;
+            ipod6g_pmu_capture_sleep_irq(wake & (1u << IRQ_EXT3));
+
+            EIC_INTEN(WHEEL_EIC) = wheel_enable;
+            EIC_INTSTAT(WHEEL_EIC) = WHEEL_WAKE;
+            ipod6g_sleep_reset_buttons();
+            ipod6g_wheel_resume(reason == IPOD6G_SLEEP_PLAY ||
+                                (iter_slept && (wake & ((1u << IRQ_EXT0) |
+                                                        (1u << IRQ_EXT3)))));
+        }
+        else if (sleep_wake_aborted(activity, hold_initial))
+            wake_aborted = true;
+        restore_interrupt(flags);
+
+        if (iter_attempted && (wake & (1u << IRQ_EXT3)))
+            ipod6g_pmu_wait_sleep_irq();
+        if (!iter_slept)
+            break;
+        if (!sleep_reject_onkey_wake(wake, ipod6g_pmu_wake_status,
+                                     activity, hold_initial))
+            break;
+        remote_rejects++;
+    }
 
 storage_ready:
     ipod6g_ata_resume();
@@ -458,6 +557,16 @@ finish:
     uint32_t frame_us = attempted ? USEC_TIMER - resume_at : 0;
 
     pmu_restore(&pmu);
+#ifdef HAVE_MIKEY_REMOTE
+    if (mikey_paused)
+    {
+        bool onkey_wake = slept &&
+            (((ipod6g_pmu_wake_status >> 8) & PMU_WAKE_INT2_ONKEY) != 0);
+        mikey_sleep_resume((slept && mikey_sleep) || onkey_wake);
+    }
+#else
+    (void)mikey_paused;
+#endif
     time_t after = attempted ? sleep_rtc_read() : -1;
     if (slept)
     {
@@ -489,9 +598,10 @@ finish:
     }
     if (attempted)
         log_wake(reason, result, before, after, before_mv, before_pct, wake,
-                 frame_us, test ? &trace : NULL);
+                 frame_us, mikey_sleep, remote_rejects, test ? &trace : NULL);
     else if (test && before >= 0)
-        log_wake(reason, result, before, -1, before_mv, before_pct, 0, 0, NULL);
+        log_wake(reason, result, before, -1, before_mv, before_pct, 0, 0,
+                 mikey_sleep, remote_rejects, NULL);
 
     return slept;
 }

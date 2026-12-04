@@ -38,6 +38,7 @@ void ipod6g_wheel_ignore_play_touch(bool ignore);
 void ipod6g_wheel_suspend(void);
 void ipod6g_wheel_resume(bool consume_key);
 void ipod6g_pmu_capture_sleep_irq(bool pending);
+void ipod6g_pmu_wait_sleep_irq(void);
 extern volatile unsigned int ipod6g_rtc_alarm_events;
 extern volatile uint32_t ipod6g_pmu_wake_status;
 

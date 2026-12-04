@@ -67,12 +67,19 @@ extern int rec_hw_ver;   /* capture hardware version, gpio-s5l8702.c */
 
 #define MIKEY_ADDR      0x72
 #define MIKEY_REG_MODE  0       /* mic bias + detection-engine mode */
+#define MIKEY_REG_INTM  3       /* active-low interrupt mask */
 #define MIKEY_REG_BTN   4       /* center-button level */
 #define MIKEY_REG_EVT   5       /* volume press/release edge events */
+#define MIKEY_REG_INT   6       /* interrupt status; reading clears */
 
-#define MIKEY_MODE_OFF      0x05    /* reset default, mic line unpowered */
-#define MIKEY_MODE_MIC      0x07    /* mic bias raised, for recording */
-#define MIKEY_MODE_REMOTE   0x2f    /* mic bias + button detection */
+#define MIKEY_MODE_OFF          0x05    /* reset default, mic line unpowered */
+#define MIKEY_MODE_MIC          0x07    /* mic bias raised, for recording */
+#define MIKEY_MODE_REMOTE       0x2f    /* mic bias + button detection */
+#define MIKEY_MODE_SLEEP_PREP   0x65    /* sleep mode transition step 1 */
+#define MIKEY_MODE_SLEEP        0x66    /* sleep mode (PMU ONKEY wake) */
+
+#define MIKEY_INTM_REMOTE       0xdc    /* unmask centre press/rel + reg5 */
+#define MIKEY_INTM_MASK_ALL     0xff    /* polled active mode: all masked */
 
 #define MIKEY_BTN_CENTER    0x01
 #define MIKEY_BTN_LINE      0x04    /* any button loading the mic line */
@@ -603,101 +610,227 @@ const struct mikey_scope *mikey_scope_get(void)
  * the retry budget the poll backs way off to stay out of the way. */
 #define MIKEY_PROBE_TRIES   25          /* ~2.5s of HZ/10 retries */
 
+static struct mutex mikey_mutex;
+static struct semaphore mikey_wake_sem;
+static volatile bool mikey_suspended = false;
+static volatile bool mikey_rearm_pending = false;
+static bool mikey_sleep_armed = false;
+
+struct mikey_thread_state {
+    bool powered;
+    int naks;
+    int mic_polls;
+    struct mikey_decode decode;
+};
+
+/* Put Mikey into stock 2.0.5 sleep mode (reg0 = 0x65, 10 ms, reg0 = 0x66)
+ * with button interrupts unmasked in reg3 so a remote press asserts PMU
+ * ONKEY while the SoC is suspended. */
+static bool mikey_enter_sleep_mode(void)
+{
+    mikey_read(MIKEY_REG_INT);
+    mikey_read(MIKEY_REG_EVT);
+    if (mikey_write(MIKEY_REG_INTM, MIKEY_INTM_REMOTE) != 0)
+        return false;
+    mikey_read(MIKEY_REG_INT);
+
+    if (mikey_write(MIKEY_REG_MODE, MIKEY_MODE_SLEEP_PREP) != 0)
+        goto fail;
+    sleep(HZ / 100);
+    if (mikey_write(MIKEY_REG_MODE, MIKEY_MODE_SLEEP) != 0)
+        goto fail;
+    sleep(HZ / 100);
+    return true;
+
+fail:
+    mikey_write(MIKEY_REG_INTM, MIKEY_INTM_MASK_ALL);
+    return false;
+}
+
+bool mikey_sleep_prepare(void)
+{
+    if (!mikey_supported())
+        return false;
+
+    mutex_lock(&mikey_mutex);
+    mikey_suspended = true;
+    mikey_rearm_pending = true;
+    mikey_report(BUTTON_NONE);
+
+    bool armed = false;
+    if (headphones_inserted() && !mic_active)
+    {
+        unsigned char mode;
+        if (mikey_probe(&mode) == 0)
+        {
+            if (mode != MIKEY_MODE_REMOTE &&
+                mikey_write(MIKEY_REG_MODE, MIKEY_MODE_REMOTE) == 0)
+            {
+                sleep(HZ / 50);
+                mode = MIKEY_MODE_REMOTE;
+            }
+            unsigned char btn;
+            if (mode == MIKEY_MODE_REMOTE &&
+                i2c_read(0, MIKEY_ADDR, MIKEY_REG_BTN, 1, &btn) == 0 &&
+                !(btn & MIKEY_BTN_CENTER))
+            {
+                armed = mikey_enter_sleep_mode();
+            }
+        }
+    }
+    mikey_sleep_armed = armed;
+    mutex_unlock(&mikey_mutex);
+    return armed;
+}
+
+void mikey_sleep_resume(bool reset_chip)
+{
+    if (!mikey_supported())
+        return;
+
+    mutex_lock(&mikey_mutex);
+    if ((mikey_sleep_armed || reset_chip) &&
+        headphones_inserted() && !mic_active)
+    {
+        mikey_read(MIKEY_REG_INT);
+        mikey_read(MIKEY_REG_EVT);
+        mikey_write(MIKEY_REG_INTM, MIKEY_INTM_MASK_ALL);
+        mikey_write(MIKEY_REG_MODE, MIKEY_MODE_OFF);
+        sleep(HZ / 100);
+        mikey_read(MIKEY_REG_INT);
+        mikey_read(MIKEY_REG_EVT);
+    }
+    mikey_sleep_armed = false;
+    mikey_rearm_pending = true;
+    mikey_report(BUTTON_NONE);
+    mikey_suspended = false;
+    mutex_unlock(&mikey_mutex);
+    semaphore_release(&mikey_wake_sem);
+}
+
+/* One polling iteration; returns ticks to sleep, or -1 to block until
+ * mikey_sleep_resume() wakes the thread. */
+static int mikey_poll_step(struct mikey_thread_state *st)
+{
+    mutex_lock(&mikey_mutex);
+    if (mikey_suspended)
+    {
+        st->mic_polls = 0;
+        mikey_decode_reset(&st->decode);
+        mikey_clicks_reset(&st->decode);
+        mikey_report(BUTTON_NONE);
+        mutex_unlock(&mikey_mutex);
+        return -1;
+    }
+
+    if (mikey_rearm_pending)
+    {
+        mikey_rearm_pending = false;
+        st->powered = false;
+        st->naks = 0;
+        st->mic_polls = 0;
+        mikey_decode_reset(&st->decode);
+        mikey_clicks_reset(&st->decode);
+        mikey_report(BUTTON_NONE);
+    }
+
+    if (!headphones_inserted() || mic_active)
+    {
+        if (!headphones_inserted())
+            mic_seen = false;
+        st->mic_polls = 0;
+        if (st->powered && !mic_active)
+            mikey_reset();
+        st->powered = false;
+        st->naks = 0;
+        mikey_decode_reset(&st->decode);
+        mikey_clicks_reset(&st->decode);
+        mikey_report(BUTTON_NONE);
+        mutex_unlock(&mikey_mutex);
+        return HZ / 2;   /* nothing to poll, check back at leisure */
+    }
+
+    /* Re-arm when the mode readback disagrees (first pass, chip reset
+     * on jack removal, or the recording path rewrote it). Arming can
+     * flicker reg4 and emits a spurious accessory-ID event, so drop
+     * the edge state and settle for one poll. */
+    unsigned char mode;
+    if (i2c_read(0, MIKEY_ADDR, MIKEY_REG_MODE, 1, &mode) != 0)
+    {
+        /* no ACK: chip resetting around insertion, or not present */
+        st->mic_polls = 0;
+        mikey_decode_reset(&st->decode);
+        mikey_report(BUTTON_NONE);
+        int wait_ticks = (st->naks < MIKEY_PROBE_TRIES) ? HZ / 10 : HZ * 2;
+        if (st->naks < MIKEY_PROBE_TRIES)
+            st->naks++;
+        mutex_unlock(&mikey_mutex);
+        return wait_ticks;
+    }
+    st->naks = 0;
+    st->powered = true;
+    mikey_detected = true;   /* latched for the hw debug screen */
+
+    if (mode != MIKEY_MODE_REMOTE)
+    {
+        st->mic_polls = 0;
+        mikey_write(MIKEY_REG_MODE, MIKEY_MODE_REMOTE);
+        mikey_decode_reset(&st->decode);
+        mikey_report(BUTTON_NONE);
+        mutex_unlock(&mikey_mutex);
+        return HZ / 50;
+    }
+
+    unsigned char evt, btn;
+    if (scope.on)
+    {
+        /* a NAKed register decodes as zero, as mikey_read() gives */
+        mikey_scope_sweep();
+        evt = (scope.nak & (1ul << MIKEY_REG_EVT))
+            ? 0 : scope.regs[MIKEY_REG_EVT];
+        btn = (scope.nak & (1ul << MIKEY_REG_BTN))
+            ? 0 : scope.regs[MIKEY_REG_BTN];
+    }
+    else
+    {
+        evt = mikey_read(MIKEY_REG_EVT);
+        btn = mikey_read(MIKEY_REG_BTN);
+        scope.nak = 0;
+        scope.regs[MIKEY_REG_MODE] = mode;
+        scope.regs[MIKEY_REG_EVT] = evt;
+        scope.regs[MIKEY_REG_BTN] = btn;
+    }
+    int decoded = mikey_decode_poll(&st->decode, btn, evt);
+#if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
+    if (evt & (MIKEY_EVT_VOLUP | MIKEY_EVT_VOLDN))
+        ghost_volume_trace(GHOST_MIKEY_VOLUME_EDGE, btn, evt, decoded);
+#endif
+    mikey_report(decoded);
+    if (btn & MIKEY_BTN_CENTER)
+        st->mic_polls = 0;
+    else if (++st->mic_polls >= MIKEY_MIC_POLLS)
+        mic_seen = true;
+
+    mutex_unlock(&mikey_mutex);
+    /* volume edge events stay readable for under 60ms, so the poll
+     * has to come round inside that */
+    return MIKEY_POLL_TICKS;
+}
+
 static void mikey_thread(void)
 {
-    bool powered = false;
-    int naks = 0;
-    int mic_polls = 0;
-    struct mikey_decode decode;
+    struct mikey_thread_state st = {0};
 
-    mikey_decode_reset(&decode);
-    mikey_clicks_reset(&decode);
+    mikey_decode_reset(&st.decode);
+    mikey_clicks_reset(&st.decode);
 
     while (1)
     {
-        if (!headphones_inserted() || mic_active)
-        {
-            if (!headphones_inserted())
-                mic_seen = false;
-            mic_polls = 0;
-            if (powered && !mic_active)
-                mikey_reset();
-            powered = false;
-            naks = 0;
-            mikey_decode_reset(&decode);
-            mikey_clicks_reset(&decode);
-            mikey_report(BUTTON_NONE);
-            sleep(HZ/2);   /* nothing to poll, check back at leisure */
-            continue;
-        }
-
-        /* Re-arm when the mode readback disagrees (first pass, chip reset
-         * on jack removal, or the recording path rewrote it). Arming can
-         * flicker reg4 and emits a spurious accessory-ID event, so drop
-         * the edge state and settle for one poll. */
-        unsigned char mode;
-        if (i2c_read(0, MIKEY_ADDR, MIKEY_REG_MODE, 1, &mode) != 0)
-        {
-            /* no ACK: chip resetting around insertion, or not present */
-            mic_polls = 0;
-            mikey_decode_reset(&decode);
-            mikey_report(BUTTON_NONE);
-            if (naks < MIKEY_PROBE_TRIES)
-            {
-                naks++;
-                sleep(HZ/10);
-            }
-            else
-                sleep(HZ*2);
-            continue;
-        }
-        naks = 0;
-        powered = true;
-        mikey_detected = true;   /* latched for the hw debug screen */
-
-        if (mode != MIKEY_MODE_REMOTE)
-        {
-            mic_polls = 0;
-            mikey_write(MIKEY_REG_MODE, MIKEY_MODE_REMOTE);
-            mikey_decode_reset(&decode);
-            mikey_report(BUTTON_NONE);
-            sleep(HZ/50);
-            continue;
-        }
-
-        unsigned char evt, btn;
-        if (scope.on)
-        {
-            /* a NAKed register decodes as zero, as mikey_read() gives */
-            mikey_scope_sweep();
-            evt = (scope.nak & (1ul << MIKEY_REG_EVT))
-                ? 0 : scope.regs[MIKEY_REG_EVT];
-            btn = (scope.nak & (1ul << MIKEY_REG_BTN))
-                ? 0 : scope.regs[MIKEY_REG_BTN];
-        }
+        int wait = mikey_poll_step(&st);
+        if (wait < 0)
+            semaphore_wait(&mikey_wake_sem, TIMEOUT_BLOCK);
         else
-        {
-            evt = mikey_read(MIKEY_REG_EVT);
-            btn = mikey_read(MIKEY_REG_BTN);
-            scope.nak = 0;
-            scope.regs[MIKEY_REG_MODE] = mode;
-            scope.regs[MIKEY_REG_EVT] = evt;
-            scope.regs[MIKEY_REG_BTN] = btn;
-        }
-        int decoded = mikey_decode_poll(&decode, btn, evt);
-#if defined(IPOD_6G) && defined(ASTRAPOD_ROCK_COMPAT) && !defined(SIMULATOR)
-        if (evt & (MIKEY_EVT_VOLUP | MIKEY_EVT_VOLDN))
-            ghost_volume_trace(GHOST_MIKEY_VOLUME_EDGE, btn, evt, decoded);
-#endif
-        mikey_report(decoded);
-        if (btn & MIKEY_BTN_CENTER)
-            mic_polls = 0;
-        else if (++mic_polls >= MIKEY_MIC_POLLS)
-            mic_seen = true;
-
-        /* volume edge events stay readable for under 60ms, so the poll
-         * has to come round inside that */
-        sleep(MIKEY_POLL_TICKS);
+            sleep(wait);
     }
 }
 
@@ -724,6 +857,8 @@ void mikey_init(void)
      * delay a poll past Mikey's <60ms reg5 edge window. Each active poll is
      * three 1-byte I2C reads followed by sleep(), and idle states back off
      * to HZ/2..HZ*2. */
+    mutex_init(&mikey_mutex);
+    semaphore_init(&mikey_wake_sem, 1, 0);
     mikey_reset();
     create_thread(mikey_thread, mikey_stack, sizeof(mikey_stack), 0,
                   "mikey" IF_PRIO(, PRIORITY_REALTIME) IF_COP(, CPU));

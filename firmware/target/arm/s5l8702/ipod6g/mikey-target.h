@@ -50,6 +50,12 @@ int  mikey_button_read(void);
  * in the hardware debug screen. */
 bool mikey_present(void);
 
+/* Light-sleep handover: pause polling and put an attached remote into
+ * sleep mode before suspend, then reset/re-arm Mikey and resume polling
+ * after wake. No-op when !mikey_supported(). */
+bool mikey_sleep_prepare(void);
+void mikey_sleep_resume(bool reset_chip);
+
 #ifdef BUTTON_MAIN
 /* Inline-remote multimedia codes reuse BUTTON_MAIN bits (PLAYPAUSE=SELECT,
  * VOLUME_UP=PLAY, etc.), so wheel and inline-remote inputs are kept
