@@ -735,21 +735,23 @@ int main(void) {
     assert(fruit_context==REMOTE_AGENTS_FRUIT);
     struct agents_remote_state f={0};
     const int play=BUTTON_RC_PLAY, up=BUTTON_RC_PLAY|BUTTON_REL;
-    assert(agents_remote_button(&f,fruit_context,play,play,1000)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,up,0,1013)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,0,0,1040)==BUTTON_MULTIMEDIA_PLAYPAUSE);
+    const int discard=BUTTON_RC_PLAY|BUTTON_REL|BUTTON_REPEAT;
+    assert(agents_remote_button(&f,fruit_context,play,play,1000)==play);
+    assert(agents_remote_button(&f,fruit_context,up,0,1013)==discard);
+    assert(agents_remote_button(&f,fruit_context,0,0,1040)==BUTTON_SELECT);
+    assert(agents_remote_button(&f,fruit_context,0,0,1040)==(BUTTON_SELECT|BUTTON_REL));
     assert(agents_remote_button(&f,fruit_context,0,0,1041)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,play,play,1100)==BUTTON_NONE);
+    assert(agents_remote_button(&f,fruit_context,play,play,1100)==play);
     assert(agents_remote_button(&f,fruit_context,play|BUTTON_REPEAT,play,1135)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,up,0,1145)==BUTTON_MULTIMEDIA_PLAYPAUSE);
+    assert(agents_remote_button(&f,fruit_context,up,0,1145)==(BUTTON_PLAY|BUTTON_REL));
     assert(agents_remote_button(&f,fruit_context,0,0,1150)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,play,play,1200)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,up,0,1213)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,play,play,1218)==BUTTON_NONE);
-    assert(agents_remote_button(&f,fruit_context,up,0,1231)==BUTTON_NONE);
+    assert(agents_remote_button(&f,fruit_context,play,play,1200)==play);
+    assert(agents_remote_button(&f,fruit_context,up,0,1213)==discard);
+    assert(agents_remote_button(&f,fruit_context,play,play,1218)==play);
+    assert(agents_remote_button(&f,fruit_context,up,0,1231)==discard);
     assert(agents_remote_button(&f,fruit_context,0,0,1260)==REMOTE_SWITCH_BUTTON);
     assert(agents_remote_button(&f,fruit_context,0,0,1261)==BUTTON_NONE);
-    puts("Input polling: native chord, SELECT timing, Fruit remote single/hold playback and double-tap switch PASS");
+    puts("Input polling: native chord, SELECT timing, Fruit remote Play voice/select and double-tap switch PASS");
 }
 '''
 (O/'hook.c').write_text(pre+'\n#include "apps-ipod/input/agents_remote.h"\n'+hookpre+body('apps-ipod/input/remote_menu.h')+body('apps-ipod/input/agents_shortcut.c')+body('apps-ipod/input/agents_remote.c')+function(action_source,'remote_context')+function(action_source,'remote_volume_action')+function(action_source,'remote_poll')+function(action_source,'wheel_shortcut_button')+function(action_source,'agents_shortcut_get_button')+function(action_source,'action_poll_button')+hooktest)

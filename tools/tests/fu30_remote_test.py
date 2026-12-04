@@ -80,6 +80,13 @@ int main(void){
   state=(struct agents_remote_state){0};used=0;feed(context,BUTTON_RC_SELECT,BUTTON_RC_SELECT,300);feed(context,BUTTON_RC_SELECT|BUTTON_REPEAT,BUTTON_RC_SELECT,330);feed(context,BUTTON_RC_SELECT|BUTTON_REL,0,350);
   assert(used==4&&out[0]==BUTTON_RC_SELECT&&out[1]==BUTTON_PLAY&&out[2]==(BUTTON_PLAY|BUTTON_REPEAT)&&out[3]==(BUTTON_PLAY|BUTTON_REL));
  }
+ /* Fruit Company Agents keeps remote Play voice/select and raw EP0 Select. */
+ state=(struct agents_remote_state){0};used=0;feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_PLAY,BUTTON_RC_PLAY,400);feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_PLAY|BUTTON_REL,0,410);feed(REMOTE_AGENTS_FRUIT,0,0,431);
+ assert(used==4&&out[0]==BUTTON_RC_PLAY&&out[1]==(BUTTON_RC_PLAY|BUTTON_REL|BUTTON_REPEAT)&&out[2]==BUTTON_SELECT&&out[3]==(BUTTON_SELECT|BUTTON_REL));
+ state=(struct agents_remote_state){0};used=0;feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_PLAY,BUTTON_RC_PLAY,500);feed(REMOTE_AGENTS_FRUIT,0,BUTTON_RC_PLAY,530);feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_PLAY|BUTTON_REL,0,550);
+ assert(used==2&&out[0]==BUTTON_RC_PLAY&&out[1]==(BUTTON_PLAY|BUTTON_REL));
+ state=(struct agents_remote_state){0};used=0;feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_SELECT,BUTTON_RC_SELECT,600);feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_SELECT|BUTTON_REPEAT,BUTTON_RC_SELECT,630);feed(REMOTE_AGENTS_FRUIT,BUTTON_RC_SELECT|BUTTON_REL,0,650);
+ assert(used==3&&out[0]==BUTTON_RC_SELECT&&out[1]==(BUTTON_RC_SELECT|BUTTON_REPEAT)&&out[2]==(BUTTON_RC_SELECT|BUTTON_REL));
  assert(lookup(button_context_wps,BUTTON_PLAY|BUTTON_REPEAT,BUTTON_PLAY)==ACTION_WPS_CONTEXT);
  assert(lookup(button_context_standard,BUTTON_PLAY|BUTTON_REPEAT,BUTTON_PLAY)==ACTION_NONE);
  assert(lookup(button_context_agents,BUTTON_PLAY,0)==ACTION_AGENTS_TALK);assert(lookup(button_context_agents,BUTTON_PLAY|BUTTON_REL,0)==ACTION_AGENTS_TALK_END);
