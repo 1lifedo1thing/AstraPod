@@ -55,6 +55,7 @@ static volatile bool wheel_ignore_play_touch;
 #endif
 #ifdef HAVE_MIKEY_REMOTE
 #include "mikey-target.h"    /* inline earphone remote */
+static struct mikey_button_merge mikey_merge;
 #endif
 
 #define WHEEL_FAST_OFF_TIMEOUT   250000 /* timeout for acceleration = 250ms */
@@ -530,6 +531,9 @@ void ipod6g_wheel_suspend(void)
 void ipod6g_wheel_resume(bool consume_key)
 {
     int_btn = BUTTON_NONE;
+#ifdef HAVE_MIKEY_REMOTE
+    mikey_merge = (struct mikey_button_merge){ 0 };
+#endif
     old_wheel_value = -1;
     wheel_is_touched = false;
     wheel_ignore_play_touch = false;
@@ -684,10 +688,9 @@ int button_read_device(void)
                                 remote);
 #endif
     /* A multimedia code reuses the wheel buttons' bits (PLAYPAUSE carries
-     * SELECT's, VOLUME_UP PLAY's), so it replaces them rather than mixing
-     * into a code that means neither. */
-    if (remote)
-        btn = (btn & ~BUTTON_MAIN) | remote;
+     * SELECT's, VOLUME_UP PLAY's); keep the two sources mutually exclusive
+     * with a clean two-tick release boundary between handoffs. */
+    btn = mikey_merge_buttons(&mikey_merge, btn, remote);
 #endif
 #if defined(IPOD_6G) && defined(HAVE_USB_PODLINK)
     if (btn & BUTTON_REMOTE
