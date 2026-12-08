@@ -3109,8 +3109,9 @@ static void draw_list(struct gui_synclist *list, bool status_only,
     {
         render->font_epoch = epoch;
         status_only = false;
-        /* The pane's text waited for the same glyphs. */
+        /* The pane's and status bar's text waited for the same glyphs. */
         keep_pane = false;
+        sb_invalidate();
     }
     if (!same_owner)
     {
