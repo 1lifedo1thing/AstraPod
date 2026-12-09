@@ -1,4 +1,4 @@
-/* MochiPod's yes/no prompts, as 01-confirm-buttons.patch leaves them.
+/* MochiPod's yes/no prompts, as the pinned upstream source has them.
  *
  * In both control modes Center answers Yes and Menu answers No; Classic V3's
  * Right also answers No. The wheel, Left and Play leave the prompt exactly as

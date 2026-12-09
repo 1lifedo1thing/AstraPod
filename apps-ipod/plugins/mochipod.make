@@ -1,8 +1,8 @@
-# MochiPod V3 from github.com/colliderkkz/mochipod, fetched at a pinned commit
-# into $(MOCHIPOD_DIR) the first time. Its stage.py builds the same modules as
+# MochiPod V3 from github.com/colliderkkz/mochipod, branch MochiPod-AstraPod,
+# fetched at a pinned commit into $(MOCHIPOD_DIR) the first time. Its stage.py builds the same modules as
 # one translation unit.
 MOCHIPOD_URL := https://github.com/colliderkkz/mochipod.git
-MOCHIPOD_COMMIT := fd60ce6ac21f4dec5bba7aa6f462af1558200f3a
+MOCHIPOD_COMMIT := c636d3857b607ca439dfa2286ce84be127eeda58
 MOCHIPOD_DIR ?= $(HOME)/.cache/podbox-mochipod/$(MOCHIPOD_COMMIT)
 MOCHIPOD_UNITS := core/shop core/family core/rtc_guard core/growth \
     core/characters core/game core/play core/ui core/sound storage/save \
@@ -15,8 +15,8 @@ $(MOCHIPOD_DIR)/.fetched:
 	$(SILENT)git -C "$(@D)" checkout -q $(MOCHIPOD_COMMIT)
 	$(SILENT)touch $@
 
-# Our changes are the patches in mochipod/, applied in name order to a copy
-# of the fetched tree; the cache itself stays pristine. Editing a patch
+# Local changes, if any, are patches in mochipod/, applied in name order to a
+# copy of the fetched tree; the cache itself stays pristine. Editing a patch
 # re-stages the copy.
 MOCHIPOD_PATCHES := $(sort $(wildcard $(APPSDIR)/plugins/mochipod/*.patch))
 MOCHIPOD_SRC := $(ROCK_OUT)/mochipod
