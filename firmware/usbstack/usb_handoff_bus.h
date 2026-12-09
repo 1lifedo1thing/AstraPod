@@ -5,11 +5,17 @@
 #include "usb_handoff_trace.h"
 
 #ifdef HAVE_USB_HANDOFF_TRACE
+struct usb_handoff_soc_sample
+{
+    uint32_t ahb_gates, apb_gates, core_id, phy_power, phy_reset;
+};
+
 struct usb_handoff_bus_sample
 {
     long tick;
     uint32_t out_ctl, out_size, out_int, ep0_ctl, ep0_size;
     uint32_t dctl, dsts, gintsts, gintmsk, gahbcfg, pcgcctl;
+    struct usb_handoff_soc_sample soc;
 };
 
 struct usb_handoff_bus
@@ -21,6 +27,7 @@ struct usb_handoff_bus
     uint32_t out_signature, out_irq_status, irq_status;
     unsigned int wait_stage;
     uint32_t wait_value;
+    struct usb_handoff_soc_sample arm_soc;
     struct usb_handoff_bus_sample sample[2];
 };
 

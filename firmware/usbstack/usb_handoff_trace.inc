@@ -1,9 +1,11 @@
 /* Included by usb.c. GPL version 2 or later. */
 #include "usb_handoff_bus.h"
 #ifdef HAVE_USB_HANDOFF_TRACE
+#include "s5l87xx.h"
 #include "string-extra.h"
+#include "usb-designware.h"
 
-#define HANDOFF_TRACE_MAGIC 0x48544633u
+#define HANDOFF_TRACE_MAGIC 0x48544634u
 #define HANDOFF_TRACE_PENDING 4u
 
 /* As with the breadcrumbs, the uncached DRAM alias lets an interrupted
@@ -188,11 +190,31 @@ void usb_handoff_bus_config(unsigned int config)
     }
 }
 
+static struct usb_handoff_soc_sample handoff_trace_read_soc(void)
+{
+    int irq = disable_irq_save();
+    struct usb_handoff_soc_sample soc = {
+        .ahb_gates = PWRCON_AHB,
+        .apb_gates = PWRCON_APB,
+    };
+    /* A gated register block can return a stale bus value. */
+    if (!(soc.ahb_gates & (1u << CLOCKGATE_USBOTG)))
+        soc.core_id = DWC_GSNPSID;
+    if (!(soc.apb_gates & (1u << (CLOCKGATE_USBPHY - 32))))
+    {
+        soc.phy_power = OPHYPWR;
+        soc.phy_reset = ORSTCON;
+    }
+    restore_irq(irq);
+    return soc;
+}
+
 void usb_handoff_bus_arm(unsigned int ep, int result)
 {
     pending_bus.arm_tick = current_tick;
     pending_bus.ep = ep;
     pending_bus.arm_result = result;
+    pending_bus.arm_soc = handoff_trace_read_soc();
 }
 
 void usb_handoff_bus_out_irq(unsigned int ep, uint32_t status)
@@ -264,7 +286,7 @@ void usb_handoff_bus_address(void)
 static void handoff_trace_poll(void)
 {
     if (!active_bus || active_handoff->ready_tick == -1 ||
-        active_handoff->first_command >= 0 || !active_bus->ep)
+        active_handoff->first_reply >= 0 || !active_bus->ep)
         return;
 
     for (unsigned int i = 0; i < ARRAYLEN(active_bus->sample); ++i)
@@ -275,6 +297,7 @@ static void handoff_trace_poll(void)
         {
             struct usb_handoff_bus_sample sample;
             usb_handoff_bus_snapshot(active_bus->ep, &sample);
+            sample.soc = handoff_trace_read_soc();
             active_bus->sample[i] = sample;
         }
     }

@@ -34,6 +34,17 @@
 #define HANDOFF_LOG_SLOTS 20
 #define HANDOFF_LOG_SLOT_SIZE 3072
 
+static void handoff_log_soc(char *line, size_t size,
+                           const char *label,
+                           const struct usb_handoff_soc_sample *soc)
+{
+    size_t pos = strlen(line);
+    snprintf(line + pos, size - pos, " %s=%08lx/%08lx/%08lx/%08lx/%08lx",
+             label, (unsigned long)soc->ahb_gates,
+             (unsigned long)soc->apb_gates, (unsigned long)soc->core_id,
+             (unsigned long)soc->phy_power, (unsigned long)soc->phy_reset);
+}
+
 /* Fixed-size text records bound the file without rewriting older handoffs.
  * The leading hex number gives chronological order after the ring wraps. */
 static bool handoff_log_write(const struct usb_handoff_trace *record,
@@ -95,6 +106,8 @@ static bool handoff_log_write(const struct usb_handoff_trace *record,
              bus->resets_after_ready, bus->reset_tick, bus->reset_done_tick,
              bus->enum_tick, bus->address_tick, bus->wait_stage,
              (unsigned long)bus->wait_value);
+    if (bus->arm_tick != -1)
+        handoff_log_soc(line, sizeof line, "soc_arm", &bus->arm_soc);
     for (unsigned int i = 0; i < ARRAYLEN(bus->sample); ++i)
     {
         const struct usb_handoff_bus_sample *sample = &bus->sample[i];
@@ -116,6 +129,8 @@ static bool handoff_log_write(const struct usb_handoff_trace *record,
                  (unsigned long)sample->gintmsk,
                  (unsigned long)sample->gahbcfg,
                  (unsigned long)sample->pcgcctl);
+        handoff_log_soc(line, sizeof line, i == 0 ? "soc1s" : "soc5s",
+                        &sample->soc);
     }
     for (unsigned int i = 0; i < MIN(record->ack_count, MAX_NUM_QUEUES); ++i)
     {
