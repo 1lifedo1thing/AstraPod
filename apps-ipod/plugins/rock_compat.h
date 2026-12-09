@@ -56,7 +56,7 @@ void rock_usb_takeover(void);
 void rock_media_shutdown(void);
 void rock_playback_takeover(void);
 void rock_action_reset(void);
-void rock_action_handoff_wait_for_release(void);
+void rock_action_handoff_native(bool wait_for_release, bool exit_raw);
 const unsigned char *rock_widget_text(const unsigned char *text);
 #else
 static inline void rock_usb_takeover(void) {}

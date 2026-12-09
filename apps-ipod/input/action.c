@@ -396,11 +396,75 @@ void rock_action_reset(void)
                                       .context = CONTEXT_STD };
 }
 
-void rock_action_handoff_wait_for_release(void)
+#ifdef HAVE_WHEEL_WPS_CHORD
+/* Keep held raw-plugin chord keys from firing native chords after handoff. */
+static bool rock_sync_native_chords(unsigned int held, bool exit_raw)
 {
-    /* The native context must finish the keypress begun by the raw plugin. */
-    action_last.button = rock_action_last.button;
-    action_wait_for_release_preserve_queue();
+    const unsigned int wps = BUTTON_SELECT | BUTTON_PLAY;
+
+    if (!(held & BUTTON_SELECT))
+    {
+        shortcut.select_held = false;
+        shortcut.select_committed = false;
+    }
+
+    if ((held & wps) == wps)
+    {
+        shortcut.latched = true;
+        shortcut.ignored = false;
+        shortcut.remaining = wps;
+        button_chord_begin();
+#ifdef HAVE_USB_PODLINK
+        cover_chord.latched = false;
+        cover_chord.remaining = 0;
+#endif
+        return true;
+    }
+
+#ifdef HAVE_USB_PODLINK
+    const unsigned int cover = BUTTON_SELECT | BUTTON_MENU;
+    unsigned int cover_held = held & cover;
+    if (cover_held == cover || (exit_raw && cover_held))
+    {
+        cover_chord.latched = true;
+        cover_chord.remaining = cover_held;
+        shortcut.latched = false;
+        shortcut.ignored = false;
+        shortcut.remaining = 0;
+        return true;
+    }
+    cover_chord.remaining &= held;
+    if (!cover_chord.remaining && !cover_held)
+        cover_chord.latched = false;
+#else
+    (void)exit_raw;
+#endif
+
+    shortcut.remaining &= held;
+    if (!shortcut.remaining && !(held & wps))
+        shortcut.latched = false;
+    if (!(held & wps))
+        shortcut.ignored = false;
+    return false;
+}
+#endif
+
+void rock_action_handoff_native(bool wait_for_release, bool exit_raw)
+{
+    bool chord_latched = false;
+#ifdef HAVE_WHEEL_WPS_CHORD
+    chord_latched = rock_sync_native_chords(button_status(), exit_raw);
+#else
+    (void)exit_raw;
+#endif
+    if (wait_for_release && !chord_latched)
+    {
+        /* Native UI must finish the keypress begun by the raw plugin. */
+        action_last.button = rock_action_last.button;
+        action_wait_for_release_preserve_queue();
+        return;
+    }
+    action_handoff_enter();
 }
 #endif
 

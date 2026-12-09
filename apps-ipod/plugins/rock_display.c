@@ -113,8 +113,10 @@ void rock_display_stop(bool back_to_browser)
     viewportmanager_theme_undo(SCREEN_MAIN, true);
     restore_display(&caller);
 
+    /* Drop app-pop repeats while raw mode still bypasses native chords. */
+    button_clear_pressed();
     raw = false;
-    action_handoff_enter();
+    rock_action_handoff_native(false, true);
     memcpy(lcd_framebuffer_default.fb_ptr, saved_pixels, FRAMEBUFFER_SIZE);
     saved_pixels = plugin_pixels = NULL;
     ui_take_dirty(SCREEN_MAIN);
@@ -140,10 +142,7 @@ struct rock_native_scope rock_display_native_begin(bool wait_for_release)
         lcd_scroll_stop();
         memcpy(plugin_pixels, lcd_framebuffer_default.fb_ptr, FRAMEBUFFER_SIZE);
         raw = false;
-        if (wait_for_release)
-            rock_action_handoff_wait_for_release();
-        else
-            action_handoff_enter();
+        rock_action_handoff_native(wait_for_release, false);
         viewportmanager_theme_enable(SCREEN_MAIN, true, NULL);
         lcd_set_backdrop(caller.backdrop);
         viewport_set_defaults(lcd_init_viewport(NULL), SCREEN_MAIN);
